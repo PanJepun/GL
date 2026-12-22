@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SETUP LAPORAN LABA RUGI + BUDGET</title>
+<meta charset="UTF-8">
+<style>
+body{font:11pt "Courier New"; background:#C0C0C0; margin:4px; padding:4px;}
+h2{text-align:center; font-size:16pt; margin:6px 0; font-weight:bold;}
+/* === LEGEND DI ATAS BEB, SEBELUM BRS BEB, BIAR RAPI BEB === */
+.legend-top{background:#FFFFCC; border:1px solid #808080; padding:5px 10px; font-size:11pt; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;}
+.legend-top b{color:#000080; font-size:12pt;}
+.legend-top span{color:#333; white-space:nowrap;}
+.toolbar{background:#D4D0C8; padding:6px; border:1px solid #808080; font-size:11pt; white-space:nowrap; display:flex; align-items:center; flex-wrap:wrap; gap:4px;}
+.toolbar input,.toolbar select{font:11pt "Courier New"; height:26px; padding:2px 4px; margin:0 2px; border:1px inset #fff;}
+.toolbar button{font:11pt "Tahoma"; padding:3px 10px; margin:0 2px; height:28px; cursor:pointer;}
+.toolbar input[type="checkbox"]{width:18px; height:18px;}
+table{width:auto; border-collapse:collapse; background:white; font-size:11pt; table-layout:fixed;}
+th,td{border:1px solid #999; padding:4px 5px; height:26px; overflow:hidden; white-space:nowrap; cursor:default;}
+th{background:#D4D0C8; font-weight:bold; text-align:center; font-size:11pt;}
+td{text-align:right;}
+tr:hover{background:#F0F0F0;}
+.td-brs{width:55px;}
+.td-spc{width:45px;}
+.td-ket{width:220px;}
+.td-tipe{width:35px; text-align:center;}
+.td-kode{width:90px; text-align:center;}
+.td-budget{width:120px;}
+.td-real{width:120px;}
+.td-basis{width:45px; text-align:center; background:#FFFFCC;}
+.td-perrev{width:80px;}
+.td-perbud{width:80px;}
+.td-aksi{width:40px; text-align:center;}
+.x{color:red; font-weight:bold; cursor:pointer; font-size:12pt;}
+.hijau{background:#E6FFEA;}
+.basis-row{background:#FFFACD!important; font-weight:bold;}
+.edit-mode{background:#B0E0E6!important;}
+</style>
+</head>
+<body>
+<h2>SETUP LAPORAN LABA RUGI + BUDGET</h2>
+
+<!-- BEB, LEGEND DI ATAS BEB, SEBELUM BRS BEB -->
+<div class="legend-top">
+  <span>KODE TIPE :</span>
+  <span><b>J</b> = Jurnal</span> |
+  <span><b>L</b> = Ledger</span> |
+  <span><b>T</b> = Total</span> |
+  <span><b>R</b> = Revenue</span> |
+  <span><b>F</b> = Formula</span> |
+  <span><b>G</b> = Grand</span>
+</div>
+
+<div class="toolbar">
+BRS:<input type="number" id="nourut" size="4" maxlength="4" style="width:50px">
+SPC:<input type="number" id="spc" size="2" value="0" maxlength="2" style="width:40px">
+KETERANGAN:<input type="text" id="ket" size="14" maxlength="40" style="width:210px">
+TIPE:<select id="tipe" style="width:60px"><option value="J">J</option><option value="L">L</option><option value="T">T</option><option value="R">R</option><option value="F">F</option><option value="G">G</option></select>
+KODE COA:<input type="text" id="kode" size="10" maxlength="10" style="width:85px">
+BUDGET:<input type="number" id="budget" size="9" value="0" style="width:115px">
+BASIS:<input type="checkbox" id="basis">
+<button onclick="simpan()">Simpan</button>
+<button onclick="clearForm()">Batal</button>
+<button onclick="window.close()">Keluar</button>
+</div>
+
+<table id="tblSetup">
+<thead>
+<tr>
+  <th class="td-brs">BRS</th>
+  <th class="td-spc">SPC</th>
+  <th class="td-ket">KETERANGAN</th>
+  <th class="td-tipe">T</th>
+  <th class="td-kode">KODE COA</th>
+  <th class="td-budget">BUDGET</th>
+  <th class="td-real">REALISASI</th>
+  <th class="td-basis">B</th>
+  <th class="td-perrev">%REV</th>
+  <th class="td-perbud">%BUD</th>
+  <th class="td-aksi">X</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+let dataSetup = JSON.parse(localStorage.getItem('setup_lr') || '[]');
+let dataMutasi = JSON.parse(localStorage.getItem('tbl_mutasi') || '[]');
+let editIndex = -1;
+
+let saldoCOA = {};
+dataMutasi.forEach(m=>{
+  if(!saldoCOA[m.coa]) saldoCOA[m.coa] = {debet:0, kredit:0};
+  saldoCOA[m.coa].debet += Number(m.debet || 0);
+  saldoCOA[m.coa].kredit += Number(m.kredit || 0);
+});
+function getSaldo(kode){
+  if(!saldoCOA[kode]) return 0;
+  let s = saldoCOA[kode];
+  if(String(kode).startsWith('4')) return s.kredit - s.debet;
+  return s.debet - s.kredit;
+}
+function fmt(val){ return Number(val||0).toLocaleString('id-ID',{minimumFractionDigits:2}); }
+function fmtP(val){ return Number(val||0).toFixed(3) + '%'; }
+function totalRev(){
+  let tot = 0;
+  dataSetup.filter(d=>d.tipe=='L' && String(d.kode).startsWith('4')).forEach(l=> tot += getSaldo(l.kode));
+  return tot;
+}
+
+function render(){
+  dataSetup.sort((a,b)=> Number(a.nourut) - Number(b.nourut));
+  let html = '';
+  let basisVal = 0;
+  let barisBasis = dataSetup.find(d => d.BASIS == 'Y');
+  if(barisBasis){
+    if(barisBasis.tipe == 'R'){ basisVal = totalRev(); }
+  } else { basisVal = totalRev(); }
+
+  let nilaiT = {};
+  dataSetup.forEach((d,i)=>{
+    let real = 0, perRev = 0, perBud = 0;
+    if(d.tipe == 'L') real = getSaldo(d.kode);
+    if(d.tipe == 'T'){
+      let group = 0;
+      for(let j = i-1; j>=0; j--){
+        if(['J','T','R','F','G'].includes(dataSetup[j].tipe)) break;
+        if(dataSetup[j].tipe == 'L') group += getSaldo(dataSetup[j].kode);
+      }
+      real = group; nilaiT[d.nourut] = real;
+      if(d.BASIS == 'Y') basisVal = real;
+    }
+    if(d.tipe == 'R'){ real = totalRev(); if(d.BASIS == 'Y') basisVal = real; }
+    if(d.tipe == 'F'){
+      let base = 0;
+      for(let j = i-1; j>=0; j--){
+        if(dataSetup[j].tipe == 'R'){ base = totalRev(); break; }
+        if(dataSetup[j].tipe == 'F'){ base = nilaiT[dataSetup[j].nourut] || 0; break; }
+      }
+      let kurang = 0;
+      for(let j = i-1; j>=0; j--){
+        if(dataSetup[j].tipe == 'R' || dataSetup[j].tipe == 'F') break;
+        if(dataSetup[j].tipe == 'T') kurang += nilaiT[dataSetup[j].nourut] || 0;
+      }
+      real = base - kurang; nilaiT[d.nourut] = real;
+      if(d.BASIS == 'Y') basisVal = real;
+    }
+    if(basisVal!= 0) perRev = real / basisVal * 100;
+    if(Number(d.budget)!= 0) perBud = (real - Number(d.budget)) / Number(d.budget) * 100;
+
+    let classBasis = d.BASIS == 'Y'? 'basis-row' : '';
+    let classEdit = i == editIndex? 'edit-mode' : '';
+    html += `<tr class="${classBasis} ${classEdit}" data-index="${i}">
+      <td class="td-brs">${d.nourut}</td>
+      <td class="td-spc">${d.spc}</td>
+      <td class="td-ket" style="padding-left:${d.spc*10}px; text-align:left">${d.ket}</td>
+      <td class="td-tipe">${d.tipe}</td>
+      <td class="td-kode">${d.kode}</td>
+      <td class="td-budget">${fmt(d.budget)}</td>
+      <td class="td-real">${fmt(real)}</td>
+      <td class="td-basis">${d.BASIS=='Y'?'Y':''}</td>
+      <td class="td-perrev hijau">${fmtP(perRev)}</td>
+      <td class="td-perbud hijau">${fmtP(perBud)}</td>
+      <td class="td-aksi"><span class="x" data-index="${i}">X</span></td>
+    </tr>`;
+  });
+  document.querySelector('#tblSetup tbody').innerHTML = html;
+
+  document.querySelectorAll('#tblSetup tbody tr').forEach(tr=>{
+    tr.addEventListener('dblclick', function(){
+      edit(Number(this.dataset.index));
+    });
+  });
+  document.querySelectorAll('#tblSetup.x').forEach(x=>{
+    x.addEventListener('click', function(e){
+      e.stopPropagation();
+      hapus(Number(this.dataset.index));
+    });
+  });
+}
+
+function edit(i){
+  editIndex = i;
+  let d = dataSetup[i];
+  document.getElementById('nourut').value = d.nourut;
+  document.getElementById('spc').value = d.spc;
+  document.getElementById('ket').value = d.ket;
+  document.getElementById('tipe').value = d.tipe;
+  document.getElementById('kode').value = d.kode;
+  document.getElementById('budget').value = d.budget;
+  document.getElementById('basis').checked = d.BASIS == 'Y';
+  window.scrollTo(0,0);
+  render();
+}
+
+function simpan(){
+  let obj = {
+    nourut: document.getElementById('nourut').value,
+    spc: document.getElementById('spc').value,
+    ket: document.getElementById('ket').value,
+    tipe: document.getElementById('tipe').value,
+    kode: document.getElementById('kode').value,
+    budget: document.getElementById('budget').value,
+    BASIS: document.getElementById('basis').checked? 'Y' : 'N'
+  };
+  if(editIndex == -1) dataSetup.push(obj);
+  else dataSetup[editIndex] = obj;
+
+  localStorage.setItem('setup_lr', JSON.stringify(dataSetup));
+  clearForm(); render();
+}
+function hapus(i){
+  if(confirm('Hapus data ini?')){
+    dataSetup.splice(i,1);
+    localStorage.setItem('setup_lr', JSON.stringify(dataSetup));
+    render();
+  }
+}
+function clearForm(){
+  editIndex = -1;
+  document.querySelectorAll('.toolbar input').forEach(x=>{ if(x.id!='spc' && x.id!='budget') x.value=''; });
+  document.getElementById('spc').value = 0; document.getElementById('budget').value = 0;
+  document.getElementById('basis').checked = false;
+  render();
+}
+window.onload = render;
+</script>
+</body>
+</html>

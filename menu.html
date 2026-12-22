@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>SETUP PENYIMPANAN DATA BEB</h2>
+<button id="btnPilihFolder">Pilih Folder G:\dataglweb Beb</button>
+<div id="info"></div>
+
+<script>
+let dirHandle;
+document.getElementById('btnPilihFolder').onclick = async () => {
+  dirHandle = await window.showDirectoryPicker();
+  // Simpan handle ke IndexedDB biar permanen Beb
+  const db = await idb();
+  db.put('handles','setup', dirHandle);
+  
+  // Buat file config.json Beb di drive itu Beb
+  const fileHandle = await dirHandle.getFileHandle('config.json', {create:true});
+  const writable = await fileHandle.createWritable();
+  const config = {
+    storage_path: dirHandle.name,
+    full_path: "G:\\dataglweb",
+    is_public: true,
+    tanggal: new Date()
+  };
+  await writable.write(JSON.stringify(config, null, 2));
+  await writable.close();
+  
+  document.getElementById('info').innerHTML = "SUDAH BEB KESIMPEN BEB DI G:\\dataglweb\\config.json Beb!";
+};
+
+function idb(){
+  return new Promise(res=>{
+    let req = indexedDB.open('glDB',1);
+    req.onupgradeneeded = e=> e.target.result.createObjectStore('handles');
+    req.onsuccess = e=> {
+      let db = e.target.result;
+      res({
+        put: (store,key,val) => {
+          let tx = db.transaction(store,'readwrite');
+          tx.objectStore(store).put(val,key);
+        },
+        get: async (store,key)=>{
+          return new Promise(r=>{
+            let tx = db.transaction(store,'readonly');
+            let g = tx.objectStore(store).get(key);
+            g.onsuccess = ()=> r(g.result);
+          })
+        }
+      })
+    };
+  })
+}
+</script>
+</body>
+</html>

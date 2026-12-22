@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neraca - Ada No Baris + Pindah Baris</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1350px; margin: 0 auto; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { padding: 12px 22px; border: none; border-radius: 6px 6px 0 0; font-size: 14px; font-weight: 600; cursor: pointer; background-color: #dde3ec; color: #444; }
+        .tab-btn.active { background-color: #1a73e8; color: #fff; }
+        .tab-content { display: none; background: #ffffff; padding: 20px; border-radius: 0 8px 8px 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .tab-content.active { display: block; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e5e7eb; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #555; }
+        input[type="file"], input[type="text"], input[type="number"], select { padding: 7px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+        button.btn { padding: 9px 15px; border: none; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; color: white; }
+        .btn-blue { background-color: #1a73e8; } .btn-green { background-color: #2e7d32; } .btn-orange { background-color: #d97706; } .btn-purple { background-color: #6d28d9; } .btn-red { background-color: #dc2626; padding: 4px 8px; font-size: 12px; }
+        .btn-mini { padding: 4px 7px; font-size: 12px; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; }
+        .btn-up { background: #1a73e8; } .btn-down { background: #0f9d58; } .btn-plus { background: #d97706; }
+        .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 950px) { .setup-grid { grid-template-columns: 1fr; } }
+        .setup-box { border: 1px solid #d1d5db; border-radius: 6px; padding: 12px; background: #fafafa; }
+        .setup-box h3 { margin: 0 0 10px 0; font-size: 15px; color: #1f2937; display: flex; justify-content: space-between; align-items: center; }
+        table.editor-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+        table.editor-table th, table.editor-table td { border: 1px solid #e5e7eb; padding: 4px; }
+        table.editor-table th { background: #f3f4f6; text-align: left; }
+        table.editor-table input, table.editor-table select { width: 100%; box-sizing: border-box; padding: 4px; font-size: 12px; border: 1px solid #d1d5db; }
+        pre.report-text { font-family: 'Courier New', Courier, monospace; font-size: 12.5px; line-height: 1.35; margin: 0; white-space: pre; color: #000; overflow-x: auto; }
+        #debugBox { background:#fffbe6; border:1px solid #f00; padding:10px; font-size:11px; white-space:pre-wrap; margin-top:10px; }
+        @media print { body { background: none; padding: 0; } .tabs, .no-print { display: none !important; } .tab-content { box-shadow: none; padding: 0; display: block !important; } #tabSetup { display: none !important; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="tabs no-print">
+        <button class="tab-btn active" onclick="bukaTab('tabLaporan', this)">1. Cetak Laporan Neraca</button>
+        <button class="tab-btn" onclick="bukaTab('tabSetup', this)">2. Master Setup Neraca (Input & Edit COA)</button>
+    </div>
+    <div id="tabLaporan" class="tab-content active">
+        <div class="toolbar no-print">
+            <div class="form-group"><label>1. File Saldo SOxxxx (.DBF)</label><input type="file" id="fileSO" accept=".dbf,.DBF"></div>
+            <div class="form-group"><label>2. File Master COA (.DBF - untuk validasi)</label><input type="file" id="fileCOA" accept=".dbf,.DBF"></div>
+            <div class="form-group"><label>Tanggal Akhir Bulan</label><input type="text" id="tglLaporan" value="28 PEBRUARI 2024" style="width: 150px;"></div>
+            <div class="form-group"><label>Periode Bulan Berjalan</label><input type="text" id="periodeBulanIni" value="February 2024" style="width: 140px;"></div>
+            <button class="btn btn-blue" onclick="prosesNeraca()">Tampilkan Neraca</button>
+            <button class="btn btn-green" onclick="window.print()">Cetak / PDF</button>
+            <button class="btn btn-orange" onclick="downloadTXT()">Download .TXT</button>
+        </div>
+        <div id="hasilNeraca"><p style="text-align: center; color: #777;">Silakan pilih file <b>SOxxxx.DBF</b> (misal <code>So0224.dbf</code>) lalu klik <b>Tampilkan Neraca</b>.</p></div>
+        <div id="debugBox" class="no-print">DEBUG: Belum proses beb.</div>
+    </div>
+    <div id="tabSetup" class="tab-content">
+        <div class="toolbar">
+            <div class="form-group"><label>Nama Perusahaan (Header 1)</label><input type="text" id="namaPerusahaan" value="MUSEUM PURI LUKISAN" style="width: 240px;"></div>
+            <div class="form-group"><label>Judul Laporan (Header 2)</label><input type="text" id="judulLaporan" value="BALANCE SHEET STATEMENT" style="width: 240px;"></div>
+            <button class="btn btn-green" onclick="simpanKeBrowser()">Simpan Master (Browser)</button>
+            <button class="btn btn-purple" onclick="exportSetupFile()">Download Master (.JSON)</button>
+            <div class="form-group"><label>Muat File Master (.JSON)</label><input type="file" id="importSetup" accept=".json" onchange="importSetupFile(event)"></div>
+            <button class="btn btn-red" style="padding: 9px 12px;" onclick="resetDefaultSetup()">Reset Default</button>
+        </div>
+        <p style="font-size: 13px; color: #555; margin-top: 0;"><b>Cara pindah baris beb:</b> Klik <b>↑</b> buat naik 1 baris, <b>↓</b> buat turun 1 baris, <b>+</b> buat tambah baris persis di bawah baris itu! Nomor <b>No.</b> otomatis urut 1,2,3...<br><b>Contoh BCA / BNI:</b> Edit baris Bank jadi BCA, terus klik <b>+</b> di baris BCA, isi baris barunya jadi BNI, langsung di bawah BCA, nggak di paling bawah lagi!</p>
+        <div class="setup-grid">
+            <div class="setup-box"><h3><span>SISI KIRI: ASSET</span><button class="btn btn-blue" style="padding: 5px 10px; font-size: 12px;" onclick="tambahBaris('kiri')">+ Tambah Baris (di bawah)</button></h3><table class="editor-table"><thead><tr><th style="width: 35px;">No.</th><th style="width: 110px;">Tipe Baris</th><th>Keterangan / Label</th><th style="width: 125px;">Kode COA</th><th style="width: 125px;">Pindah / Tambah</th></tr></thead><tbody id="tbodyKiri"></tbody></table></div>
+            <div class="setup-box"><h3><span>SISI KANAN: LIABILITY & CAPITAL</span><button class="btn btn-blue" style="padding: 5px 10px; font-size: 12px;" onclick="tambahBaris('kanan')">+ Tambah Baris (di bawah)</button></h3><table class="editor-table"><thead><tr><th style="width: 35px;">No.</th><th style="width: 110px;">Tipe Baris</th><th>Keterangan / Label</th><th style="width: 125px;">Kode COA</th><th style="width: 125px;">Pindah / Tambah</th></tr></thead><tbody id="tbodyKanan"></tbody></table></div>
+        </div>
+    </div>
+</div>
+<script>
+const DEFAULT_SETUP = {
+    perusahaan: "MUSEUM PURI LUKISAN",
+    judul: "BALANCE SHEET STATEMENT",
+    kiri: [
+        { tipe: "HEADER", label: "A S S E T", coa: "" },
+        { tipe: "GARIS_K", label: "-----", coa: "" },
+        { tipe: "SUBHEADER", label: "CURRENT ASSET", coa: "" },
+        { tipe: "GARIS_K", label: "-------", coa: "" },
+        { tipe: "AKUN", label: " - Cash", coa: "111" },
+        { tipe: "AKUN", label: " - BCA", coa: "1121" },
+        { tipe: "AKUN", label: " - BNI", coa: "1122" },
+        { tipe: "AKUN", label: " - Account Receivable", coa: "113,114" },
+        { tipe: "AKUN", label: " - Stock", coa: "115" },
+        { tipe: "AKUN", label: " - Prepaid", coa: "116,118" },
+        { tipe: "AKUN", label: " - Operating Equipment", coa: "117" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "SUBTOTAL", label: "   Total Current Asset", coa: "" },
+        { tipe: "GARIS_DBL", label: "", coa: "" },
+        { tipe: "SUBHEADER", label: "FIXED ASSET", coa: "" },
+        { tipe: "GARIS_K", label: "-------", coa: "" },
+        { tipe: "AKUN", label: " - Land", coa: "1211" },
+        { tipe: "AKUN", label: " - Building", coa: "1221" },
+        { tipe: "AKUN", label: " - Vehicles", coa: "1241" },
+        { tipe: "AKUN", label: " - Equipment", coa: "1231,1251,13711" },
+        { tipe: "AKUN", label: " - Furniture & Office Equipment", coa: "1261" },
+        { tipe: "AKUN", label: " - Uniform", coa: "1271" },
+        { tipe: "AKUN", label: " - Parkir & Candi", coa: "1301" },
+        { tipe: "AKUN", label: " - Building 2010", coa: "13511" },
+        { tipe: "AKUN", label: " - Sekitar Gedung Timur", coa: "13611" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "SUBTOTAL", label: "   Total Fixed Asset", coa: "" },
+        { tipe: "GARIS_DBL", label: "", coa: "" },
+        { tipe: "AKUN_KURANG", label: "   Acc. Depreciation", coa: "1212,1222,1232,1242,1252,1262,1272,1302,13512,13612,13712" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "NET_VALUE", label: "   Nett Value Fixed Asset", coa: "" },
+        { tipe: "GARIS_DBL", label: "", coa: "" },
+        { tipe: "SUBHEADER", label: "OTHER ASSET", coa: "" },
+        { tipe: "AKUN", label: "   Lukisan", coa: "13311" },
+        { tipe: "AKUN", label: "   Patung", coa: "13312" },
+        { tipe: "AKUN", label: "   Computer System", coa: "13101" },
+        { tipe: "AKUN", label: "   Pre Opening", coa: "1341" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "SUBTOTAL", label: "   Total Other Asset", coa: "" },
+        { tipe: "AKUN_KURANG", label: "   Acc. Amortitation Other Assets", coa: "13201,1342" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "NET_VALUE", label: "   Nett Total Other Asset", coa: "" },
+        { tipe: "GARIS_DBL", label: "", coa: "" }
+    ],
+    kanan: [
+        { tipe: "HEADER", label: "LIABILITY", coa: "" },
+        { tipe: "GARIS_K", label: "-----", coa: "" },
+        { tipe: "SUBHEADER", label: "CURRENT LIABILITY", coa: "" },
+        { tipe: "GARIS_K", label: "-------", coa: "" },
+        { tipe: "AKUN", label: " - AP Supplier", coa: "211" },
+        { tipe: "AKUN", label: " - Accrued Expenses", coa: "21200,213" },
+        { tipe: "AKUN", label: " - Hutang PB 1", coa: "21201,215" },
+        { tipe: "AKUN", label: " - Hutang Service", coa: "212011,216" },
+        { tipe: "AKUN", label: " - Reserve Loss & Damage", coa: "217" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "SUBHEADER", label: "OTHER LOAN", coa: "" },
+        { tipe: "AKUN", label: " - Bank Loan", coa: "221" },
+        { tipe: "AKUN", label: " - Cok Putra", coa: "223" },
+        { tipe: "AKUN", label: " - Hutang PPH 21", coa: "224" },
+        { tipe: "AKUN", label: " - Hutang Pajak 25", coa: "225" },
+        { tipe: "AKUN", label: " - Hutang PPH", coa: "226" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "SUBTOTAL", label: "   Total Current Liability", coa: "" },
+        { tipe: "SUBHEADER", label: "CAPITAL", coa: "" },
+        { tipe: "GARIS_K", label: "-------", coa: "" },
+        { tipe: "AKUN", label: " - Owner's Equity", coa: "311,312" },
+        { tipe: "KOSONG", label: "", coa: "" },
+        { tipe: "AKUN", label: " - Earning", coa: "32" },
+        { tipe: "KOSONG", label: "", coa: "" },
+        { tipe: "AKUN", label: " - Prepaid Advance", coa: "34" },
+        { tipe: "KOSONG", label: "", coa: "" },
+        { tipe: "LR_LALU", label: " - Profit Last Month To Date", coa: "33" },
+        { tipe: "KOSONG", label: "", coa: "" },
+        { tipe: "LR_INI", label: " - Profit [PERIODE]", coa: "" },
+        { tipe: "GARIS_SUB", label: "", coa: "" },
+        { tipe: "SUBTOTAL", label: "   Total Capital", coa: "" },
+        { tipe: "GARIS_DBL", label: "", coa: "" }
+    ]
+};
+
+let masterSetup = JSON.parse(localStorage.getItem('master_neraca_v1')) || JSON.parse(JSON.stringify(DEFAULT_SETUP));
+let COA_SET = new Set();
+
+function bukaTab(idTab, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(idTab).classList.add('active');
+    btn.classList.add('active');
+    if (idTab === 'tabSetup') renderEditorSetup();
+}
+function renderEditorSetup() {
+    document.getElementById('namaPerusahaan').value = masterSetup.perusahaan || "MUSEUM PURI LUKISAN";
+    document.getElementById('judulLaporan').value = masterSetup.judul || "BALANCE SHEET STATEMENT";
+    renderTabelSisi('kiri', 'tbodyKiri');
+    renderTabelSisi('kanan', 'tbodyKanan');
+}
+function renderTabelSisi(sisi, tbodyId) {
+    const tbody = document.getElementById(tbodyId);
+    tbody.innerHTML = '';
+    const opsiTipe = [
+        { v: 'HEADER', t: 'Judul Utama' }, { v: 'SUBHEADER', t: 'Sub Judul' }, { v: 'GARIS_K', t: 'Garis Judul (---)' },
+        { v: 'AKUN', t: 'Akun COA (+)' }, { v: 'AKUN_KURANG', t: 'Akun Pengurang (-)' }, { v: 'GARIS_SUB', t: 'Garis Subtotal' },
+        { v: 'SUBTOTAL', t: 'Subtotal Grup' }, { v: 'NET_VALUE', t: 'Nett Value' }, { v: 'GARIS_DBL', t: 'Garis Ganda (===)' },
+        { v: 'LR_LALU', t: 'Profit Bln Lalu' }, { v: 'LR_INI', t: 'Profit Bln Ini' }, { v: 'KOSONG', t: 'Baris Kosong' }
+    ];
+    masterSetup[sisi].forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        const optionsHtml = opsiTipe.map(o => `<option value="${o.v}" ${row.tipe === o.v ? 'selected' : ''}>${o.t}</option>`).join('');
+        tr.innerHTML = `<td style="text-align:center;font-weight:bold;">${idx+1}</td><td><select onchange="ubahDataSetup('${sisi}', ${idx}, 'tipe', this.value)">${optionsHtml}</select></td><td><input type="text" value="${row.label.replace(/"/g, '&quot;')}" onchange="ubahDataSetup('${sisi}', ${idx}, 'label', this.value)"></td><td><input type="text" value="${row.coa}" placeholder="mis: 111" onchange="ubahDataSetup('${sisi}', ${idx}, 'coa', this.value)"></td><td style="text-align:center;white-space:nowrap;"><button class="btn-mini btn-up" title="Pindah ke atas" onclick="pindahBaris('${sisi}', ${idx}, -1)">↑</button> <button class="btn-mini btn-down" title="Pindah ke bawah" onclick="pindahBaris('${sisi}', ${idx}, 1)">↓</button> <button class="btn-mini btn-plus" title="Tambah baris di bawah ini" onclick="tambahBarisDiBawah('${sisi}', ${idx})">+</button> <button class="btn btn-red" title="Hapus baris" onclick="hapusBaris('${sisi}', ${idx})">X</button></td>`;
+        tbody.appendChild(tr);
+    });
+}
+function ubahDataSetup(sisi, idx, field, val) { masterSetup[sisi][idx][field] = val; }
+function tambahBaris(sisi) { masterSetup[sisi].push({ tipe: 'AKUN', label: ' - Akun Baru', coa: '' }); renderEditorSetup(); }
+function tambahBarisDiBawah(sisi, idx) { masterSetup[sisi].splice(idx+1, 0, { tipe: 'AKUN', label: ' - Akun Baru', coa: '' }); renderEditorSetup(); }
+function pindahBaris(sisi, idx, arah) {
+    const arr = masterSetup[sisi];
+    const baru = idx + arah;
+    if (baru < 0 || baru >= arr.length) return;
+    const tmp = arr[idx]; arr[idx] = arr[baru]; arr[baru] = tmp;
+    renderEditorSetup();
+}
+function hapusBaris(sisi, idx) { masterSetup[sisi].splice(idx, 1); renderEditorSetup(); }
+function simpanKeBrowser() { masterSetup.perusahaan = document.getElementById('namaPerusahaan').value; masterSetup.judul = document.getElementById('judulLaporan').value; localStorage.setItem('master_neraca_v1', JSON.stringify(masterSetup)); alert("Master Setup Neraca berhasil disimpan di browser!"); }
+function exportSetupFile() { masterSetup.perusahaan = document.getElementById('namaPerusahaan').value; masterSetup.judul = document.getElementById('judulLaporan').value; const blob = new Blob([JSON.stringify(masterSetup, null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'master_setup_neraca.json'; link.click(); }
+function importSetupFile(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { try { masterSetup = JSON.parse(e.target.result); localStorage.setItem('master_neraca_v1', JSON.stringify(masterSetup)); renderEditorSetup(); alert("File Master Setup Neraca berhasil dimuat!"); } catch (err) { alert("File setup tidak valid: " + err.message); } }; reader.readAsText(file); }
+function resetDefaultSetup() { if (confirm("Kembalikan Master Setup Neraca ke pengaturan awal default? (BCA + BNI sudah pisah!)")) { masterSetup = JSON.parse(JSON.stringify(DEFAULT_SETUP)); localStorage.setItem('master_neraca_v1', JSON.stringify(masterSetup)); renderEditorSetup(); } }
+
+document.getElementById('fileSO').addEventListener('change', function(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const match = file.name.match(/so(\d{2})(\d{2})/i);
+    if (match) {
+        const bln = parseInt(match[1], 10); const thn = 2000 + parseInt(match[2], 10);
+        const namaBulanID = ["", "JANUARI", "PEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOPEMBER", "DESEMBER"];
+        const namaBulanEN = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const tglAkhir = new Date(thn, bln, 0).getDate();
+        if (bln >= 1 && bln <= 12) { document.getElementById('tglLaporan').value = `${tglAkhir} ${namaBulanID[bln]} ${thn}`; document.getElementById('periodeBulanIni').value = `${namaBulanEN[bln]} ${thn}`; }
+    }
+});
+document.getElementById('fileCOA').addEventListener('change', async function(e){
+    const f = e.target.files[0]; if(!f) return;
+    try{ const buf = await f.arrayBuffer(); const rows = parseDBF(buf); COA_SET = new Set(rows.map(r=>String(r.KODE||'').trim()).filter(Boolean)); document.getElementById('debugBox').textContent = "COA loaded beb: "+COA_SET.size+" kode."; }catch(err){ document.getElementById('debugBox').textContent = "COA gagal dibaca: "+err.message; }
+});
+function parseDBF(arrayBuffer) {
+    const view = new DataView(arrayBuffer); const decoder = new TextDecoder('latin1');
+    const numRecords = view.getUint32(4, true); const headerLength = view.getUint16(8, true); const recordLength = view.getUint16(10, true);
+    const fields = []; let offset = 32;
+    while (offset < headerLength - 1) { if (view.getUint8(offset) === 0x0D) break; const nameBytes = new Uint8Array(arrayBuffer, offset, 11); let name = decoder.decode(nameBytes).replace(/\0.*$/g, '').trim().toUpperCase(); const type = String.fromCharCode(view.getUint8(offset + 11)).toUpperCase(); const length = view.getUint8(offset + 16); fields.push({ name, type, length }); offset += 32; }
+    const records = []; let recOffset = headerLength;
+    for (let i = 0; i < numRecords; i++) {
+        if (recOffset + recordLength > arrayBuffer.byteLength) break;
+        if (view.getUint8(recOffset) === 0x2A) { recOffset += recordLength; continue; }
+        const row = {}; let fieldOffset = recOffset + 1;
+        for (const f of fields) { const rawBytes = new Uint8Array(arrayBuffer, fieldOffset, f.length); const rawStr = decoder.decode(rawBytes).trim(); if (f.type === 'N' || f.type === 'F') { row[f.name] = rawStr === '' ? 0 : parseFloat(rawStr); } else { row[f.name] = rawStr; } fieldOffset += f.length; }
+        records.push(row); recOffset += recordLength;
+    }
+    return records;
+}
+function formatUang(nilai) { if (Math.abs(nilai) < 0.005) return "0,00"; const negatif = nilai < 0; const parts = Math.abs(nilai).toFixed(2).split('.'); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "."); const hasil = parts.join(','); return negatif ? `(${hasil})` : hasil; }
+function padRight(str, len) { str = String(str); return str.length >= len ? str.substring(0, len) : str + ' '.repeat(len - str.length); }
+function padLeft(str, len) { str = String(str); return str.length >= len ? str : ' '.repeat(len - str.length) + str; }
+function centerText(str, width) { str = String(str).trim(); if (str.length >= width) return str; const left = Math.floor((width - str.length) / 2); return ' '.repeat(left) + str; }
+async function prosesNeraca() {
+    const fileSOInput = document.getElementById('fileSO').files[0];
+    if (!fileSOInput) { alert("Harap pilih File Saldo SOxxxx (.DBF) terlebih dahulu."); return; }
+    const tglLaporanStr = document.getElementById('tglLaporan').value.trim();
+    const periodeIniStr = document.getElementById('periodeBulanIni').value.trim();
+    try {
+        const soBuffer = await fileSOInput.arrayBuffer();
+        const soData = parseDBF(soBuffer);
+        const semuaBarisAkun = [];
+        masterSetup.kiri.forEach((r, idx) => { if (r.tipe === 'AKUN' || r.tipe === 'AKUN_KURANG') semuaBarisAkun.push({ sisi: 'kiri', idx, tipe: r.tipe, coa: r.coa, label: r.label }); });
+        masterSetup.kanan.forEach((r, idx) => { if (r.tipe === 'AKUN' || r.tipe === 'AKUN_KURANG') semuaBarisAkun.push({ sisi: 'kanan', idx, tipe: r.tipe, coa: r.coa, label: r.label }); });
+        const totalPerBaris = {};
+        const tidakKecatat = [];
+        soData.forEach(row => {
+            const kode = String(row.KODE || '').trim(); if (!kode) return;
+            if (kode.startsWith('4') || kode.startsWith('5')) return;
+            let best = null; let bestLen = -1;
+            semuaBarisAkun.forEach(b => {
+                const prefs = (b.coa || '').split(',').map(s => s.trim()).filter(Boolean);
+                prefs.forEach(pref => { if (kode.startsWith(pref) && pref.length > bestLen) { best = b; bestLen = pref.length; } });
+            });
+            if (!best) { tidakKecatat.push(kode); return; }
+            const key = best.sisi + '_' + best.idx;
+            totalPerBaris[key] = (totalPerBaris[key] || 0) + Number(row.S_AKHIR || 0);
+        });
+        function ambilSaldoBaris(sisi, idx, isKanan, isKurang) {
+            const key = sisi + '_' + idx;
+            let total = totalPerBaris[key] || 0;
+            if (isKanan && !isKurang) total = Math.abs(total);
+            return total;
+        }
+        const barisLRLalu = masterSetup.kanan.find(r => r.tipe === 'LR_LALU');
+        const kodeAkunLRLalu = (barisLRLalu && barisLRLalu.coa) ? barisLRLalu.coa.trim() : '33';
+        let lrBulanLalu = 0;
+        for (const row of soData) { const kode = String(row.KODE || '').trim(); if (kode.startsWith(kodeAkunLRLalu)) lrBulanLalu += Number(row.S_AWAL || 0); }
+        let lrBulanIni = 0;
+        for (const row of soData) { const kode = String(row.KODE || '').trim(); if (!kode) continue; const mDebet = Number(row.M_DEBET || 0); const mKredit = Number(row.M_KREDIT || 0); if (kode.startsWith('4')) lrBulanIni += (mKredit - mDebet); else if (kode.startsWith('5')) lrBulanIni -= (mDebet - mKredit); }
+        function bangunSisi(daftarBaris, isSisiKanan, sisiNama) {
+            const hasil = []; let akumulasiGrup = 0; let subtotalTerakhir = 0; let akumulasiPengurang = 0; let grandTotal = 0;
+            daftarBaris.forEach((item, idx) => {
+                const tipe = item.tipe; let label = item.label || '';
+                if (tipe === 'KOSONG') { hasil.push(" ".repeat(62)); }
+                else if (tipe === 'HEADER' || tipe === 'SUBHEADER' || tipe === 'GARIS_K') { hasil.push(" " + padRight(label, 61)); }
+                else if (tipe === 'GARIS_SUB') { hasil.push(" ".repeat(40) + "-".repeat(21) + " "); }
+                else if (tipe === 'GARIS_DBL') { hasil.push(" ".repeat(40) + "=".repeat(21) + " "); }
+                else if (tipe === 'AKUN') { const val = ambilSaldoBaris(sisiNama, idx, isSisiKanan, false); akumulasiGrup += val; hasil.push(`${padRight(label, 40)}${padLeft(formatUang(val), 21)} `); }
+                else if (tipe === 'AKUN_KURANG') { const raw = ambilSaldoBaris(sisiNama, idx, false, true); const val = Math.abs(raw); akumulasiPengurang += val; const strVal = val > 0.005 ? `(${formatUang(val)})` : "0,00"; hasil.push(`${padRight(label, 40)}${padLeft(strVal, 21)} `); }
+                else if (tipe === 'LR_LALU') { akumulasiGrup += lrBulanLalu; hasil.push(`${padRight(label, 40)}${padLeft(formatUang(lrBulanLalu), 21)} `); }
+                else if (tipe === 'LR_INI') { const labelDinamis = label.replace('[PERIODE]', periodeIniStr); akumulasiGrup += lrBulanIni; hasil.push(`${padRight(labelDinamis, 40)}${padLeft(formatUang(lrBulanIni), 21)} `); }
+                else if (tipe === 'SUBTOTAL') { subtotalTerakhir = akumulasiGrup; grandTotal += subtotalTerakhir; hasil.push(`${padRight(label, 40)}${padLeft(formatUang(subtotalTerakhir), 21)} `); akumulasiGrup = 0; akumulasiPengurang = 0; }
+                else if (tipe === 'NET_VALUE') { const nett = subtotalTerakhir - akumulasiPengurang; grandTotal = grandTotal - subtotalTerakhir + nett; hasil.push(`${padRight(label, 40)}${padLeft(formatUang(nett), 21)} `); akumulasiPengurang = 0; }
+            });
+            return { lines: hasil, grandTotal };
+        }
+        const sisiKiri = bangunSisi(masterSetup.kiri, false, 'kiri');
+        const sisiKanan = bangunSisi(masterSetup.kanan, true, 'kanan');
+        const maxBaris = Math.max(sisiKiri.lines.length, sisiKanan.lines.length);
+        while (sisiKiri.lines.length < maxBaris) sisiKiri.lines.push(" ".repeat(62));
+        while (sisiKanan.lines.length < maxBaris) sisiKanan.lines.push(" ".repeat(62));
+        const totalWidth = 127;
+        const output = [];
+        output.push(centerText(masterSetup.perusahaan, totalWidth));
+        output.push(centerText(masterSetup.judul, totalWidth));
+        output.push(centerText(`PER ${tglLaporanStr}`, totalWidth));
+        output.push("=".repeat(totalWidth));
+        output.push("| " + padRight("DESCRIPTION", 44) + padLeft("AMOUNT", 15) + "  | " +
+         padRight("DESCRIPTION", 44) + padLeft("AMOUNT", 15) + "  |");
+        output.push("| " + " ".repeat(44) + padLeft("(Rp)", 15) + "  | " + " ".repeat(44) + padLeft("(Rp)", 15) + "  |");
+        output.push("|" + "-".repeat(62) + "|" + "-".repeat(62) + "|");
+        for (let i = 0; i < maxBaris; i++) { output.push(`|${sisiKiri.lines[i]}|${sisiKanan.lines[i]}|`); }
+        output.push("|" + "-".repeat(62) + "|" + "-".repeat(62) + "|");
+        const strTotalAsset = padRight("  TOTAL ASSET", 40) + padLeft(formatUang(sisiKiri.grandTotal), 21) + " ";
+        const strTotalPasiva = padRight("  TOTAL LIABILITY & CAPITAL", 40) + padLeft(formatUang(sisiKanan.grandTotal), 21) + " ";
+        output.push(`|${strTotalAsset}|${strTotalPasiva}|`);
+        const selisih = sisiKiri.grandTotal - sisiKanan.grandTotal;
+        const strSelisih = padRight("  SELISIH (HARUS 0)", 40) + padLeft(formatUang(selisih), 21) + " ";
+        const labelBalance = Math.abs(selisih) < 0.005 ? "  -> BALANCE" : "  -> TIDAK BALANCE! CEK!";
+        const strSelisih2 = padRight(labelBalance, 40) + padLeft("", 21) + " ";
+        output.push(`|${strSelisih}|${strSelisih2}|`);
+        output.push("=".repeat(totalWidth));
+        const safeText = output.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        document.getElementById('hasilNeraca').innerHTML = `<pre class="report-text">${safeText}</pre>`;
+        let dbg = "LR Bulan Ini (4 & 5): " + formatUang(lrBulanIni) + " | LR Lalu (33, S_AWAL apa adanya): " + formatUang(lrBulanLalu) + "\n";
+        dbg += "TOTAL ASSET: " + formatUang(sisiKiri.grandTotal) + " | TOTAL LIABILITY & CAPITAL: " + formatUang(sisiKanan.grandTotal) + " | SELISIH: " + formatUang(selisih) + (Math.abs(selisih)<0.005 ? " -> BALANCE" : " -> TIDAK BALANCE!") + "\n";
+        dbg += "Kode SO kepala 1-3 yang nggak kecatat di setup ("+ [...new Set(tidakKecatat)].length +"): " + [...new Set(tidakKecatat)].slice(0,30).join(", ") + "\n";
+        if (COA_SET.size > 0) { const tidakAdaDiCOA = soData.map(r=>String(r.KODE||'').trim()).filter(k=>k && !COA_SET.has(k)); dbg += "Kode SO yang nggak ada di COA ("+tidakAdaDiCOA.length+"): " + [...new Set(tidakAdaDiCOA)].slice(0,20).join(", ") + "\n"; }
+        document.getElementById('debugBox').textContent = dbg;
+    } catch (err) { console.error(err); alert("Terjadi kesalahan saat memproses file .DBF: " + err.message); }
+}
+function downloadTXT() {
+    const preElement = document.querySelector('#hasilNeraca pre.report-text');
+    if (!preElement) { alert("Silakan tampilkan laporan Neraca terlebih dahulu."); return; }
+    const kontenCRLF = preElement.textContent.replace(/\r?\n/g, '\r\n');
+    const blob = new Blob([kontenCRLF], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Balance_Sheet_${document.getElementById('tglLaporan').value.replace(/\s+/g, '_')}.txt`; link.click();
+}
+</script>
+</body>
+</html>

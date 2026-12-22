@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faktur Pajak</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.panel{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:980px;margin:0 auto 16px auto}
+.panel h3{margin:0 0 12px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;font-weight:600;color:#555}
+input,select,textarea{padding:8px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px;font-family:inherit}
+textarea{resize:vertical;min-height:52px}
+button{padding:10px 16px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8;color:#fff}.btn-print{background:#2e7d32;color:#fff}
+.btn-abu{background:#6c757d;color:#fff}.btn-oranye{background:#ef6c00;color:#fff}.btn-merah{background:#c62828;color:#fff}
+#btnIzinkan{display:none;background:#FFC107;color:#000}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.editor{width:100%;border-collapse:collapse;font-size:13px}
+table.editor th,table.editor td{border:1px solid #ccc;padding:4px}
+table.editor th{background:#e8f0fe}
+table.editor input{width:100%;box-sizing:border-box;padding:6px;border:1px solid #ddd}
+#infoSetup{max-width:980px;margin:0 auto 12px auto;background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap}
+.kertas{background:#fff;max-width:980px;margin:0 auto;padding:28px 34px;box-shadow:0 2px 10px rgba(0,0,0,.08);color:#000;font-family:Arial,sans-serif}
+.kertas h2{text-align:center;margin:0;font-size:18px;letter-spacing:1px}
+.kertas .sub{text-align:center;font-size:12px;margin:4px 0 14px 0}
+.kotak{border:1px solid #000;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.kotak b.judul{display:block;margin-bottom:4px}
+table.faktur{width:100%;border-collapse:collapse;font-size:13px}
+table.faktur th,table.faktur td{border:1px solid #000;padding:6px 8px;vertical-align:top}
+table.faktur th{background:#eee;text-align:center}
+table.faktur td.angka,table.faktur th.angka{text-align:right}
+table.total{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+table.total td{padding:5px 8px}
+table.total td.angka{text-align:right;width:200px}
+table.total tr.grand td{font-weight:bold;border-top:1px solid #000;border-bottom:3px double #000}
+.ttd{display:flex;justify-content:flex-end;margin-top:28px;font-size:13px;text-align:center}
+.ttd div{width:260px}
+.ttd .nama{margin-top:72px;font-weight:bold;text-decoration:underline}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+body{background:none;padding:0}
+.panel,#infoSetup{display:none!important}
+.kertas{box-shadow:none;max-width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="infoSetup">Memuat Setup Company beb...</div>
+
+<div class="panel">
+<h3>Data Faktur</h3>
+<div class="grid">
+<div class="form-group"><label>Nomor Faktur Pajak</label><input id="noFaktur" placeholder="Contoh: 010.000-26.00000001"></div>
+<div class="form-group"><label>Tanggal</label><input type="date" id="tglFaktur"></div>
+<div class="form-group"><label>NPWP Penjual</label><input id="npwpPenjual" placeholder="NPWP perusahaan beb"></div>
+<div class="form-group"><label>Tarif PPN (%)</label><input type="number" id="tarifPPN" value="11" step="0.01"></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Pembeli Barang Kena Pajak / Penerima Jasa Kena Pajak</h3>
+<div class="grid">
+<div class="form-group"><label>Nama Pembeli</label><input id="namaPembeli" placeholder="Nama pembeli beb"></div>
+<div class="form-group"><label>NPWP Pembeli</label><input id="npwpPembeli" placeholder="NPWP pembeli, kosongkan kalau nggak ada"></div>
+<div class="form-group" style="grid-column:1/-1"><label>Alamat Pembeli</label><textarea id="alamatPembeli" placeholder="Alamat pembeli beb"></textarea></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Barang / Jasa Kena Pajak</h3>
+<table class="editor">
+<colgroup><col style="width:36px"><col><col style="width:90px"><col style="width:90px"><col style="width:150px"><col style="width:52px"></colgroup>
+<thead><tr><th>No</th><th>Nama Barang / Jasa</th><th>Qty</th><th>Satuan</th><th>Harga Satuan (Rp)</th><th></th></tr></thead>
+<tbody id="tbodyItem"></tbody>
+</table>
+<div class="toolbar">
+<button class="btn-oranye" onclick="tambahItem()">+ Tambah Item</button>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="form-group"><label>Potongan Harga (Rp)</label><input type="number" id="potongan" value="0"></div>
+<div class="form-group"><label>Uang Muka (Rp)</label><input type="number" id="uangMuka" value="0"></div>
+<div class="form-group"><label>Nama Penandatangan</label><input id="penandatangan" placeholder="Nama yang tanda tangan beb"></div>
+<div class="form-group"><label>Kota</label><input id="kota" value="Ubud"></div>
+</div>
+<div class="toolbar">
+<button class="btn-primary" onclick="tampilFaktur()">Tampilkan Faktur</button>
+<button class="btn-print" onclick="cetakPDF()">Cetak / PDF</button>
+<button class="btn-oranye" onclick="simpanFaktur()">💾 Simpan ke Folder</button>
+<button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
+<button class="btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+</div>
+</div>
+
+<div class="kertas" id="kertasFaktur"></div>
+
+<script>
+window.savedata={folder:null,namaFolder:'',company:{nama:'',alamat:'',user:''},
+async baca(namaFile){
+for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
+try{const h=await this.folder.getFileHandle(nama);const f=await h.getFile();
+if(f.size>0)return JSON.parse(await f.text());}catch(e){}}
+return null;},
+async tulis(namaFile,isi){const h=await this.folder.getFileHandle(namaFile,{create:true});const w=await h.createWritable();await w.write(isi);await w.close();}};
+const savedata=window.savedata;const $=id=>document.getElementById(id);
+let items=[{nama:'',qty:1,satuan:'',harga:0}];
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+async function mintaIzin(){if(!savedata.folder)return window.location.href='index.html';if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){$('btnIzinkan').style.display='none';mulai();}else alert('Izin folder ditolak beb.');}
+async function mulai(){
+const folder=await ambilConfig('folderData');let periode=null;
+try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+if(!periode)periode=await ambilConfig('periodeLogin');
+if(!folder||!periode){$('infoSetup').textContent='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
+savedata.folder=folder;savedata.namaFolder=folder.name;
+if(await folder.queryPermission({mode:'readwrite'})!=='granted'){$('infoSetup').textContent='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';$('btnIzinkan').style.display='block';return;}
+$('btnIzinkan').style.display='none';
+/* Penjual dari Setup Company beb */
+let company=await savedata.baca('company.json');
+if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
+if(company&&company.nama){
+savedata.company={nama:company.nama,alamat:company.alamat||'',user:company.user||'',npwp:company.npwp||''};
+localStorage.setItem('company_login',JSON.stringify(savedata.company));
+document.title='Faktur Pajak - '+company.nama;
+if(company.npwp)$('npwpPenjual').value=company.npwp;
+if(company.user)$('penandatangan').value=company.user;
+}else alert('Nama Company belum diisi beb, isi dulu di Setup > Setup Company ya.');
+$('tglFaktur').value=new Date().toISOString().slice(0,10);
+const lama=await savedata.baca('faktur_pajak.json');
+if(lama&&lama.length){
+const f=lama[lama.length-1];
+$('noFaktur').value=f.noFaktur||'';$('npwpPenjual').value=f.npwpPenjual||$('npwpPenjual').value;
+$('tarifPPN').value=f.tarifPPN??11;$('namaPembeli').value=f.namaPembeli||'';
+$('npwpPembeli').value=f.npwpPembeli||'';$('alamatPembeli').value=f.alamatPembeli||'';
+if(f.items&&f.items.length)items=f.items;
+$('infoSetup').textContent='✅ '+savedata.company.nama+' - Faktur terakhir dimuat dari '+folder.name+'\\faktur_pajak.json beb ('+lama.length+' faktur tersimpan).';
+}else{
+$('infoSetup').textContent='✅ '+savedata.company.nama+' - Penjual dari Setup Company beb, isi pembeli sama itemnya ya.';
+}
+renderItem();tampilFaktur();}
+function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function renderItem(){
+$('tbodyItem').innerHTML=items.map((r,i)=>
+'<tr><td style="text-align:center">'+(i+1)+'</td>'
++'<td><input data-i="'+i+'" data-k="nama" value="'+esc(r.nama)+'" placeholder="Nama barang/jasa"></td>'
++'<td><input type="number" data-i="'+i+'" data-k="qty" value="'+esc(r.qty)+'"></td>'
++'<td><input data-i="'+i+'" data-k="satuan" value="'+esc(r.satuan)+'" placeholder="pcs"></td>'
++'<td><input type="number" data-i="'+i+'" data-k="harga" value="'+esc(r.harga)+'"></td>'
++'<td><button class="btn-merah" style="padding:6px 10px" onclick="hapusItem('+i+')">X</button></td></tr>'
+).join('');}
+function bacaItem(){
+document.querySelectorAll('#tbodyItem [data-i]').forEach(inp=>{
+const r=items[+inp.dataset.i],k=inp.dataset.k;
+r[k]=(k==='qty'||k==='harga')?(Number(inp.value)||0):inp.value.trim();});}
+function tambahItem(){bacaItem();items.push({nama:'',qty:1,satuan:'',harga:0});renderItem();}
+function hapusItem(i){bacaItem();items.splice(i,1);if(!items.length)items=[{nama:'',qty:1,satuan:'',harga:0}];renderItem();}
+function formatUang(n){if(Math.abs(n)<0.005)return"0,00";const p=Math.abs(n).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return n<0?'('+p.join(',')+')':p.join(',');}
+function hitung(){
+bacaItem();
+const subtotal=items.reduce((s,r)=>s+(r.qty*r.harga),0);
+const potongan=Number($('potongan').value)||0;
+const uangMuka=Number($('uangMuka').value)||0;
+const dpp=subtotal-potongan-uangMuka;
+const tarif=Number($('tarifPPN').value)||0;
+const ppn=dpp*tarif/100;
+return{subtotal,potongan,uangMuka,dpp,tarif,ppn,total:dpp+ppn};}
+function tglIndo(iso){
+if(!iso)return'';
+const b=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const[t,bl,h]=iso.split('-');return parseInt(h)+' '+b[parseInt(bl)]+' '+t;}
+function tampilFaktur(){
+const h=hitung();
+const baris=items.map((r,i)=>
+'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(r.nama)+'</td>'
++'<td class="angka">'+formatUang(r.qty)+' '+esc(r.satuan)+'</td>'
++'<td class="angka">'+formatUang(r.harga)+'</td>'
++'<td class="angka">'+formatUang(r.qty*r.harga)+'</td></tr>').join('');
+$('kertasFaktur').innerHTML=
+'<h2>FAKTUR PAJAK</h2>'
++'<div class="sub">Kode dan Nomor Seri Faktur Pajak: <b>'+esc($('noFaktur').value||'-')+'</b></div>'
++'<div class="kotak"><b class="judul">Pengusaha Kena Pajak</b>'
++'Nama: <b>'+esc(savedata.company.nama.toUpperCase())+'</b><br>'
++'Alamat: '+esc(savedata.company.alamat)+'<br>'
++'NPWP: '+esc($('npwpPenjual').value||'-')+'</div>'
++'<div class="kotak"><b class="judul">Pembeli Barang Kena Pajak / Penerima Jasa Kena Pajak</b>'
++'Nama: <b>'+esc($('namaPembeli').value||'-')+'</b><br>'
++'Alamat: '+esc($('alamatPembeli').value||'-')+'<br>'
++'NPWP: '+esc($('npwpPembeli').value||'-')+'</div>'
++'<table class="faktur"><thead><tr><th style="width:36px">No</th><th>Nama Barang Kena Pajak / Jasa Kena Pajak</th><th class="angka" style="width:110px">Qty</th><th class="angka" style="width:140px">Harga Satuan (Rp)</th><th class="angka" style="width:160px">Jumlah Harga (Rp)</th></tr></thead>'
++'<tbody>'+baris+'</tbody></table>'
++'<table class="total">'
++'<tr><td>Harga Jual / Penggantian</td><td class="angka">'+formatUang(h.subtotal)+'</td></tr>'
++'<tr><td>Dikurangi Potongan Harga</td><td class="angka">'+formatUang(h.potongan)+'</td></tr>'
++'<tr><td>Dikurangi Uang Muka yang Telah Diterima</td><td class="angka">'+formatUang(h.uangMuka)+'</td></tr>'
++'<tr><td><b>Dasar Pengenaan Pajak</b></td><td class="angka"><b>'+formatUang(h.dpp)+'</b></td></tr>'
++'<tr><td>PPN = '+h.tarif+'% x Dasar Pengenaan Pajak</td><td class="angka">'+formatUang(h.ppn)+'</td></tr>'
++'<tr class="grand"><td>Total (DPP + PPN)</td><td class="angka">'+formatUang(h.total)+'</td></tr>'
++'</table>'
++'<div class="ttd"><div>'+esc($('kota').value)+', '+tglIndo($('tglFaktur').value)+'<br>Pengusaha Kena Pajak'
++'<div class="nama">'+esc($('penandatangan').value||savedata.company.user||'-')+'</div></div></div>';}
+async function simpanFaktur(){
+if(!savedata.folder)return alert('Folder belum nyambung beb.');
+const h=hitung();
+const faktur={noFaktur:$('noFaktur').value.trim(),tanggal:$('tglFaktur').value,
+penjual:savedata.company.nama,alamatPenjual:savedata.company.alamat,
+npwpPenjual:$('npwpPenjual').value.trim(),
+namaPembeli:$('namaPembeli').value.trim(),npwpPembeli:$('npwpPembeli').value.trim(),
+alamatPembeli:$('alamatPembeli').value.trim(),
+items:JSON.parse(JSON.stringify(items)),
+subtotal:h.subtotal,potongan:h.potongan,uangMuka:h.uangMuka,
+dpp:h.dpp,tarifPPN:h.tarif,ppn:h.ppn,total:h.total,
+penandatangan:$('penandatangan').value.trim(),kota:$('kota').value.trim()};
+let daftar=await savedata.baca('faktur_pajak.json');
+if(!Array.isArray(daftar))daftar=[];
+const idx=daftar.findIndex(f=>f.noFaktur&&f.noFaktur===faktur.noFaktur);
+if(idx>=0)daftar[idx]=faktur;else daftar.push(faktur);
+await savedata.tulis('faktur_pajak.json',JSON.stringify(daftar,null,2));
+$('infoSetup').textContent='✅ Faktur tersimpan ke '+savedata.namaFolder+'\\faktur_pajak.json beb ('+daftar.length+' faktur). DPP '+formatUang(h.dpp)+', PPN '+formatUang(h.ppn)+', Total '+formatUang(h.total)+'.';
+alert('✓ Faktur Pajak tersimpan beb!\nTotal '+formatUang(h.total));
+tampilFaktur();}
+function cetakPDF(){tampilFaktur();window.print();}
+mulai();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MIGRASI VFP KE WEB</title>
+<style>
+body{font-family:Arial; padding:20px; background:#f5f5f5}
+.box{background:white; padding:20px; border-radius:8px; max-width:600px; margin:auto}
+.btn{padding:10px 20px; background:#4CAF50; color:white; border:none; border-radius:5px; cursor:pointer; margin:5px}
+.btn:disabled{background:gray}
+.log{background:#eee; padding:10px; height:300px; overflow:auto; font-size:12px; margin-top:10px; white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>MIGRASI DATA VFP -> WEB</h2>
+  <p>Cukup pilih MUTASI.CSV saja. GL akan digenerate otomatis</p>
+  <hr>
+
+  <input type="file" id="mtsFile" accept=".csv">
+  <label>MUTASI.CSV</label><br><br>
+
+  <button id="btnProses" class="btn" onclick="prosesMigrasi()">PROSES MIGRASI</button>
+  <button class="btn" style="background:red" onclick="resetData()">RESET SEMUA DATA</button>
+
+  <div id="log" class="log"></div>
+</div>
+
+<script>
+const NAMA_USER_LOGIN = "ADMIN";
+let isRunning = false;
+
+function log(txt){
+  document.getElementById('log').innerHTML += txt + "\n";
+  document.getElementById('log').scrollTop = 99999;
+}
+
+function formatTgl(tgl){
+  tgl = tgl.replace(/"/g,'').trim();
+  if(tgl.includes('/')){
+    let p = tgl.split('/');
+    if(p[2].length==2) p[2] = '20' + p[2];
+    return p[0].padStart(2,'0') + '/' + p[1].padStart(2,'0') + '/' + p[2];
+  }
+  return tgl;
+}
+
+function jamHMS(){
+  let d = new Date();
+  return d.getHours().toString().padStart(2,'0') + d.getMinutes().toString().padStart(2,'0') + d.getSeconds().toString().padStart(2,'0');
+}
+
+async function prosesMigrasi(){
+  if(isRunning) return;
+  isRunning = true;
+  document.getElementById('btnProses').disabled = true;
+  document.getElementById('log').innerHTML = '';
+  log("MULAI MIGRASI...");
+
+  let mtsF = document.getElementById('mtsFile').files[0];
+  if(!mtsF){ alert("Pilih file MUTASI.CSV dulu"); isRunning=false; document.getElementById('btnProses').disabled=false; return; }
+
+  let text = await mtsF.text();
+  let lines = text.split(/\r?\n/); lines.shift(); // buang header
+
+  let dataGL = [];
+  let dataMutasi = [];
+  let tempGL = {}; // penampung per No.Doc
+
+  lines.forEach((line, idx)=>{
+    if(line.trim()=='') return;
+    let cols = line.split(',').map(c => c.replace(/"/g,''));
+    if(cols.length < 7) return;
+
+    let tgl = formatTgl(cols[0]);
+    let nodoc = parseInt(cols[1]) || 0;
+    let voucher = cols[2];
+    let coa = cols[3];
+    let ket = cols[4];
+    let debet = parseFloat(cols[5].replace(/,/g,'')) || 0;
+    let kredit = parseFloat(cols[6].replace(/,/g,'')) || 0;
+    let key = `GL-${tgl.replace(/\//g,'')}-${nodoc}-${idx}`;
+
+    // 1. SIMPAN MUTASI 1 PER BARIS
+    dataMutasi.push({tgl,nodoc,voucher,coa,ket,debet,kredit,key,user:NAMA_USER_LOGIN});
+
+    // 2. KUMPULKAN UNTUK JADI 1 BARIS GL
+    let keyID = tgl + '-' + nodoc;
+    if(!tempGL[keyID]){
+      tempGL[keyID] = {tgl, nodoc, voucher, ket, jumlah:0, kd_debet:'', kd_kredit:'', key, user:NAMA_USER_LOGIN};
+    }
+    tempGL[keyID].jumlah += debet + kredit;
+    
+    // LOGIKA PENTING: ambil kode debet dari baris yg debet>0
+    if(debet > 0) tempGL[keyID].kd_debet = coa;
+    // ambil kode kredit dari baris yg kredit>0
+    if(kredit > 0) tempGL[keyID].kd_kredit = coa;
+  });
+
+  // 3. MASUKKAN TEMP GL KE ARRAY
+  for(let k in tempGL){
+    dataGL.push(tempGL[k]);
+  }
+
+  localStorage.setItem('tbl_gl', JSON.stringify(dataGL));
+  localStorage.setItem('tbl_mutasi', JSON.stringify(dataMutasi));
+
+  log(`SELESAI! \nGL: ${dataGL.length} data \nMutasi: ${dataMutasi.length} data`);
+  log("Silahkan buka jurnal.html");
+  alert("Migrasi Selesai!");
+  isRunning = false;
+  document.getElementById('btnProses').disabled = false;
+}
+
+function resetData(){
+  if(confirm("Hapus semua data di web?")){
+    localStorage.removeItem('tbl_gl');
+    localStorage.removeItem('tbl_mutasi');
+    document.getElementById('log').innerHTML = "DATA DIHAPUS\n";
+  }
+}
+</script>
+</body>
+</html>

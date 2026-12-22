@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DATA JURNAL HARIAN - 1 BARIS PRINT</title>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box; font-family:"MS Sans Serif", Arial, sans-serif;}
+body{margin:0; background:#008080; padding:8px; height:100vh; overflow:hidden;}
+.window{background:#C0C0C0; border:3px outset #fff; width:100%; height:98vh; display:flex; flex-direction:column;}
+.title-bar{background:#000080; color:white; padding:4px 8px; display:flex; justify-content:space-between; font-weight:bold; font-size:11pt;}
+.content{background:#C0C0C0; padding:6px; flex:1; display:flex; flex-direction:column; overflow:hidden;}
+.toolbar{background:#C0C0C0; padding:6px; border:2px outset #fff; margin-bottom:6px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;}
+.toolbar label{font-weight:bold; font-size:9pt;}.toolbar input,.toolbar select{border:2px inset #fff; padding:3px 6px; height:22px; background:white;}
+#tglAwal,#tglAkhir{width:135px;} #filterCOA{width:260px; font-weight:bold;}
+.btn-vfp{border:2px outset #fff; background:#C0C0C0; padding:4px 12px; font-weight:bold; font-size:9pt; cursor:pointer;}
+.btn-alldata{background:#C0FFFF;}.btn-cari{background:#FFFFC0;}
+#btnIzinkan{display:none;background:#FFC107;}
+#infoFolder{background:#FFFF99;border:1px solid #808080;padding:4px 8px;font-size:9pt;font-weight:bold;color:#800000;margin-bottom:6px;white-space:pre-wrap;}
+.grid-wrap{flex:1; overflow:auto; background:#FFFFE1; border:2px inset #fff;}
+table#tblLayar{border-collapse:collapse; width:100%; background:#FFFFE1;}
+#tblLayar th{background:#D4D0C8; border:1px solid #808080; padding:5px 6px; font-size:9pt; font-weight:bold; text-align:center; position:sticky; top:0;}
+#tblLayar td{border:1px solid #A0A0A0; padding:3px 6px; font-size:9.5pt; font-family:"Courier New", monospace; background:#FFFFE1;}
+td.indent{padding-left:20px;}
+#printArea{display:none;}
+</style>
+<style media="print">
+  @page{margin:15mm 10mm;}
+  body{background:white!important; padding:0!important; height:auto!important; overflow:visible!important;}
+ .window{display:none!important;}
+  #printArea{display:block!important;}
+  #printArea{font-family:"Times New Roman", Times, serif!important; font-size:8pt!important; color:black!important;}
+  #printArea h3{font-family:"Times New Roman", serif; font-size:10pt; text-align:center; margin:0 0 8px 0; letter-spacing:1px;}
+  #printArea .info{font-family:"Times New Roman", serif; font-size:8pt; margin-bottom:6px;}
+  #printArea table{width:100%; border-collapse:collapse; border:none!important; font-family:"Times New Roman", serif; font-size:8pt;}
+  #printArea th{font-family:"Times New Roman", serif; font-size:8pt; font-weight:bold; text-align:left; border:none!important; border-bottom:1px solid black!important; padding:3px 4px; white-space:nowrap;}
+  #printArea td{font-family:"Times New Roman", serif; font-size:8pt; border:none!important; padding:2px 4px; vertical-align:top;}
+  #printArea tr{border:none!important;}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="title-bar"><span>📒 DATA JURNAL HARIAN</span><div>X</div></div>
+  <div class="content">
+    <div id="infoFolder">Memuat folder data beb...</div>
+    <div class="toolbar">
+      <label>Periode :</label><input type="date" id="tglAwal"><label>s/d</label><input type="date" id="tglAkhir">
+      <label>COA :</label><select id="filterCOA"><option value="ALL">-- SEMUA COA --</option></select>
+      <button class="btn-vfp btn-cari" onclick="loadData()">Tampilkan</button>
+      <button class="btn-vfp btn-alldata" onclick="resetAll()">All Data</button>
+      <button class="btn-vfp" onclick="muatDariFolder()">Refresh Folder</button>
+      <button class="btn-vfp" onclick="cetakPrint()">🖨️ Print 1 Baris</button>
+      <button class="btn-vfp" id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
+      <button class="btn-vfp" onclick="window.location.href='dashboard.html'">Exit</button>
+    </div>
+    <div class="grid-wrap">
+      <table id="tblLayar"><thead><tr><th>Tanggal</th><th>No. Doc</th><th>Keterangan</th><th>Nama Perkiraan</th><th>Debet</th><th>Kredit</th><th>Account</th></tr></thead><tbody id="bodyJurnal"></tbody></table>
+    </div>
+    <div style="padding:6px; font-weight:bold; font-size:9pt; display:flex; justify-content:space-between;"><div id="infoFilter"></div><div><span id="totalDebet"></span> | <span id="totalKredit"></span></div></div>
+  </div>
+</div>
+
+<div id="printArea">
+  <h3>DATA JURNAL HARIAN</h3>
+  <div class="info" id="printInfo"></div>
+  <table id="tblPrint">
+    <thead>
+      <tr>
+        <th style="width:55px">Tanggal</th>
+        <th style="width:30px">No.Doc</th>
+        <th style="width:200px">Keterangan</th>
+        <th style="width:140px">Debet</th>
+        <th style="width:140px">Kredit</th>
+        <th style="width:85px; text-align:right;">Jumlah</th>
+      </tr>
+    </thead>
+    <tbody id="bodyPrint"></tbody>
+  </table>
+  <div style="margin-top:10px; text-align:right; font-size:8pt; border-top:1px solid black; padding-top:4px;">
+    Total: <span id="printTotal"></span>
+  </div>
+</div>
+
+<script>
+let dataCOA=[],dataMutasi=[],dataGL=[],dataForPrint=[];
+let folderData=null,namaFolder='';
+const $=id=>document.getElementById(id);
+
+/* ===== folder data, titipan index beb ===== */
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){if(Array.isArray(j.data))return j.data;if(Array.isArray(j.baris))return j.baris;for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
+function ambilField(m,daftar){if(!m)return '';for(const n of daftar){if(m[n]!==undefined&&m[n]!==null&&m[n]!=='')return m[n];const k=Object.keys(m).find(k=>k.toLowerCase()===n.toLowerCase());if(k!==undefined&&m[k]!==''&&m[k]!==null)return m[k];}return '';}
+function parseAngka(v){if(typeof v==='number')return v;let s=String(v||'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s.replace(/[^0-9.\-]/g,''))||0;}
+async function mintaIzin(){if(!folderData)return window.location.href='index.html';if(await folderData.requestPermission({mode:'readwrite'})==='granted'){$('btnIzinkan').style.display='none';mulai();}else alert('Izin folder ditolak beb.');}
+
+async function mulai(){
+  folderData=await ambilConfig('folderData');let periode=null;
+  try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+  if(!periode)periode=await ambilConfig('periodeLogin');
+  if(!folderData||!periode){$('infoFolder').innerText='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
+  namaFolder=folderData.name;
+  let awal=new Date(periode.tahun,parseInt(periode.bulan)-1,1);
+  let akhir=new Date(periode.tahun,parseInt(periode.bulan),0);
+  $('tglAwal').valueAsDate=awal;$('tglAkhir').valueAsDate=akhir;
+  if(await folderData.queryPermission({mode:'readwrite'})!=='granted'){
+    $('infoFolder').innerText='Folder: '+namaFolder+' - Chrome minta izin sekali beb, klik tombol kuning.';
+    $('btnIzinkan').style.display='inline-block';return;
+  }
+  $('btnIzinkan').style.display='none';
+  await muatDariFolder();
+}
+
+/* scan folder: ACCOUNT.json, GLxxxx.json, MTSxxxx.json beb */
+async function muatDariFolder(){
+  if(!folderData)return;
+  dataCOA=[];dataGL=[];dataMutasi=[];
+  let fileAccount=[],fileGL=[],fileMTS=[];
+  for await(const handle of folderData.values()){
+    if(handle.kind!=='file'||!/\.json$/i.test(handle.name))continue;
+    const nama=handle.name,atas=nama.toUpperCase();
+    const cocok=nama.match(/(\d{2})(\d{2})\.json$/i);
+    const tglFile=cocok?('01/'+cocok[1]+'/20'+cocok[2]):'';
+    let isi=null;
+    try{const f=await handle.getFile();if(f.size>0)isi=JSON.parse(await f.text());}catch(e){continue;}
+    if(!isi)continue;
+    const baris=ambilArray(isi);
+    if(atas==='ACCOUNT.JSON'){
+      fileAccount.push(nama+' ('+baris.length+')');
+      baris.forEach(m=>{
+        const kode=String(ambilField(m,['kode','COA','KODE'])||'').trim();
+        if(kode)dataCOA.push({kode,nama:String(ambilField(m,['nama','Rekening','REKENING','Keterangan'])||'')});
+      });
+    }else if(/^GL\d{4}\.JSON$/.test(atas)){
+      fileGL.push(nama+' ('+baris.length+')');
+      baris.forEach(m=>{
+        const kd=String(ambilField(m,['kd_debet','KodeDebet','KODEDEBET'])||'').trim();
+        const kk=String(ambilField(m,['kd_kredit','KodeKredit','KODEKREDIT'])||'').trim();
+        if(!kd&&!kk)return;
+        dataGL.push({
+          tgl:formatTglSlash(ambilField(m,['tgl','Tanggal','TANGGAL'])||tglFile),
+          nodoc:ambilField(m,['nodoc','No_Doc','NoDoc','NO_DOC']),
+          voucher:ambilField(m,['voucher','Voucher','VOUCHER']),
+          ket:String(ambilField(m,['ket','Keterangan','KETERANGAN'])||''),
+          kd_debet:kd,kd_kredit:kk,
+          jumlah:parseAngka(ambilField(m,['jumlah','Jumlah','JUMLAH'])),
+          key:String(ambilField(m,['key','Key','KEY'])||'')
+        });
+      });
+    }else if(/^MTS\d{4}\.JSON$/.test(atas)){
+      fileMTS.push(nama+' ('+baris.length+')');
+      baris.forEach(m=>{
+        const coa=String(ambilField(m,['coa','COA','Kode','KODE','kode'])||'').trim();
+        if(!coa)return;
+        dataMutasi.push({
+          tgl:formatTglSlash(ambilField(m,['tgl','Tanggal','TANGGAL'])||tglFile),
+          nodoc:ambilField(m,['nodoc','No_Doc','NoDoc','NO_DOC']),
+          voucher:ambilField(m,['voucher','Voucher','VOUCHER']),
+          coa,
+          ket:String(ambilField(m,['ket','Keterangan','KETERANGAN'])||''),
+          debet:parseAngka(ambilField(m,['debet','Debet','DEBET'])),
+          kredit:parseAngka(ambilField(m,['kredit','Kredit','KREDIT'])),
+          key:String(ambilField(m,['key','Key','KEY'])||'')
+        });
+      });
+    }
+  }
+  $('infoFolder').innerText='✅ Folder '+namaFolder+' beb\nMaster: '+(fileAccount.join(', ')||'belum ada ACCOUNT.json')+
+    '\nJurnal: '+(fileGL.join(', ')||'belum ada GLxxxx.json')+
+    '\nMutasi: '+(fileMTS.join(', ')||'belum ada MTSxxxx.json');
+  initCOA();loadData();
+}
+function formatTglSlash(s){
+  if(!s)return s;
+  let p=String(s).trim().split(/[\/\-]/);if(p.length!==3)return s;
+  let d,m,y;
+  if(p[0].length===4){y=p[0];m=p[1];d=p[2];}else{d=p[0];m=p[1];y=p[2];}
+  return String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;
+}
+function getNama(kode){let c=dataCOA.find(x=>x.kode==kode);return c?c.nama:kode;}
+function formatR(a){return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});}
+function parseTgl(str){
+  if(!str)return null;
+  if(str.includes('-')&&str.split('-')[0].length===4)return new Date(str);
+  let p=str.replace(/\//g,'-').split('-');if(p.length===3)return new Date(p[2],p[1]-1,p[0]);return null;
+}
+function formatIndo(d){return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function initCOA(){
+  let sel=$('filterCOA'),lama=sel.value;
+  sel.innerHTML='<option value="ALL">-- SEMUA COA --</option>';
+  [...dataCOA].sort((a,b)=>a.kode.localeCompare(b.kode)).forEach(c=>{
+    sel.innerHTML+=`<option value="${esc(c.kode)}">${esc(c.kode)} - ${esc(c.nama)}</option>`;
+  });
+  if([...sel.options].some(o=>o.value===lama))sel.value=lama;
+}
+
+function loadData(){
+  let dAwal=$('tglAwal').value?new Date($('tglAwal').value):null;
+  let dAkhir=$('tglAkhir').value?new Date($('tglAkhir').value):null;
+  if(dAkhir)dAkhir.setHours(23,59,59);
+  let coaVal=$('filterCOA').value;
+
+  let filteredMutasi=[...dataMutasi].filter(r=>{
+    let dr=parseTgl(r.tgl);if(dAwal&&dr<dAwal)return false;if(dAkhir&&dr>dAkhir)return false;
+    if(coaVal!=='ALL'&&r.coa!==coaVal)return false;return true;
+  });
+
+  let grouped={};
+  filteredMutasi.forEach(r=>{
+    let key=r.key||`${r.tgl}-${r.nodoc}`;
+    if(!grouped[key])grouped[key]={tgl:r.tgl,nodoc:r.nodoc,ket:'',rows:[]};
+    grouped[key].rows.push(r);
+    let gl=dataGL.find(g=>(r.key&&g.key===r.key)||(g.tgl===r.tgl&&String(g.nodoc)===String(r.nodoc)));
+    if(!grouped[key].ket)grouped[key].ket=gl?.ket||r.ket||'';
+  });
+
+  let groupKeys=Object.keys(grouped).sort((a,b)=>{
+    let ga=grouped[a],gb=grouped[b];
+    let da=parseTgl(ga.tgl),db=parseTgl(gb.tgl);
+    if(da-db!==0)return da-db;return ga.nodoc-gb.nodoc;
+  });
+
+  let html='',totD=0,totK=0;
+  groupKeys.forEach(gk=>{
+    let g=grouped[gk];g.rows.sort((a,b)=>b.debet-a.debet);
+    g.rows.forEach((row,idx)=>{
+      let isFirst=idx===0;
+      html+=`<tr>
+        <td>${isFirst?row.tgl:''}</td>
+        <td style="text-align:center">${isFirst?row.nodoc:''}</td>
+        <td>${isFirst?esc(g.ket):''}</td>
+        <td class="${isFirst?'':'indent'}">${isFirst?esc(getNama(row.coa)):'- '+esc(getNama(row.coa))}</td>
+        <td style="text-align:right">${row.debet?formatR(row.debet):'0,00'}</td>
+        <td style="text-align:right">${row.kredit?formatR(row.kredit):'0,00'}</td>
+        <td style="text-align:center">${esc(row.coa)}</td>
+      </tr>`;
+      totD+=+row.debet||0;totK+=+row.kredit||0;
+    });
+  });
+  $('bodyJurnal').innerHTML=html||'<tr><td colspan=7 style="text-align:center">Tidak ada data beb di periode ini, coba All Data</td></tr>';
+  $('totalDebet').innerText=formatR(totD);
+  $('totalKredit').innerText=formatR(totK);
+  $('infoFilter').innerText=`Periode: ${dAwal?formatIndo(dAwal):'-'} s/d ${dAkhir?formatIndo(dAkhir):'-'} | COA: ${coaVal} | ${groupKeys.length} transaksi`;
+
+  dataForPrint=[...dataGL].filter(r=>{
+    let dr=parseTgl(r.tgl);if(dAwal&&dr<dAwal)return false;if(dAkhir&&dr>dAkhir)return false;
+    if(coaVal!=='ALL'&&!(r.kd_debet===coaVal||r.kd_kredit===coaVal))return false;
+    return true;
+  }).sort((a,b)=>{
+    let da=parseTgl(a.tgl),db=parseTgl(b.tgl);
+    if(da-db!==0)return da-db;return a.nodoc-b.nodoc;
+  });
+}
+
+function cetakPrint(){
+  let html='',total=0;
+  dataForPrint.forEach(r=>{
+    let jml=parseFloat(r.jumlah||0);total+=jml;
+    html+=`<tr>
+      <td>${r.tgl}</td>
+      <td>${r.nodoc}</td>
+      <td>${esc(r.ket)}</td>
+      <td>${esc(getNama(r.kd_debet))}</td>
+      <td>${esc(getNama(r.kd_kredit))}</td>
+      <td style="text-align:right;">${formatR(jml)}</td>
+    </tr>`;
+  });
+  if(!html)html='<tr><td colspan=6>Tidak ada data</td></tr>';
+  $('bodyPrint').innerHTML=html;
+  $('printTotal').innerText=formatR(total);
+  let coa=$('filterCOA').value;
+  $('printInfo').innerText=`Periode: ${$('tglAwal').value||'-'} s/d ${$('tglAkhir').value||'-'} | COA: ${coa==='ALL'?'SEMUA COA':getNama(coa)} | Dicetak: ${new Date().toLocaleString('id-ID')}`;
+  window.print();
+}
+
+function resetAll(){$('tglAwal').value='';$('tglAkhir').value='';$('filterCOA').value='ALL';loadData();}
+
+mulai();
+</script>
+</body>
+</html>

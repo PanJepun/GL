@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Migrasi Uawal - Final Beb</title>
+<style>
+body{font-family:Arial; padding:20px; background:#ecf0f1;}
+.container{background:white; padding:25px; border-radius:10px; max-width:700px; margin:auto;}
+button{padding:12px 20px; background:#27ae60; color:white; border:none; border-radius:5px; cursor:pointer; margin:5px;}
+#log{background:#2c3e50; color:#2ecc71; padding:15px; height:300px; overflow:auto; font-family:monospace; font-size:11px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>✅ Fix Migrasi GL + Mutasi Uawal Beb</h2>
+<p>Struktur VFP Beb terdeteksi Beb: <code>kode_d / kode_k / nilai / kunci</code> Beb</p>
+<input type="file" id="fGL" accept=".csv"> GL.csv<br><br>
+<input type="file" id="fMut" accept=".csv"> Mutasi.csv<br><br>
+<button onclick="migrasi()">🚀 Migrasi Sekarang Beb</button>
+<button onclick="cek()" style="background:#2980b9;">Cek Hasil Beb</button>
+<div id="log">Log:<br>---<br></div>
+</div>
+<script>
+function log(m){let el=document.getElementById('log'); el.innerHTML+=m+'<br>'; el.scrollTop=el.scrollHeight;}
+function parseCSV(text){
+  let rows=[], r=[], c='', q=false;
+  for(let i=0;i<text.length;i++){
+    let ch=text[i], nx=text[i+1];
+    if(ch=='"'){ if(q&&nx=='"'){c+='"'; i++;} else q=!q; }
+    else if(ch==','&&!q){ r.push(c); c=''; }
+    else if((ch=='\n'||ch=='\r')&&!q){ if(c||r.length){r.push(c); rows.push(r); r=[]; c='';} if(ch=='\r'&&nx=='\n') i++; }
+    else c+=ch;
+  }
+  if(c||r.length){r.push(c); rows.push(r);}
+  return rows;
+}
+async function read(file){ return await file.text(); }
+
+async function migrasi(){
+  let fileGL=document.getElementById('fGL').files[0];
+  let fileMut=document.getElementById('fMut').files[0];
+  if(!fileGL||!fileMut){ alert('Pilih dua-duanya Beb GL + Mutasi Beb'); return; }
+
+  let txtGL=await read(fileGL);
+  let rowsGL=parseCSV(txtGL);
+  let hGL=rowsGL[0].map(x=>x.toLowerCase().trim());
+  let i_tgl=hGL.indexOf('tgl'), i_doc=hGL.indexOf('doc'), i_vouc=hGL.indexOf('voucher'), i_kd_d=hGL.indexOf('kode_d'), i_kd_k=hGL.indexOf('kode_k'), i_ket=hGL.indexOf('ket'), i_nil=hGL.indexOf('nilai'), i_kunci=hGL.indexOf('kunci'), i_user=hGL.indexOf('useridd');
+  log(`Header GL: ${hGL.join(', ')}`);
+
+  let dataGL=[];
+  for(let i=1;i<rowsGL.length;i++){
+    let col=rowsGL[i]; if(!col[i_tgl]) continue;
+    dataGL.push({
+      tgl: (col[i_tgl]||'').replace(/"/g,'').trim(),
+      nodoc: parseInt((col[i_doc]||'0').replace(/"/g,'').trim())||0,
+      voucher: (col[i_vouc]||'').replace(/"/g,'').trim(),
+      kd_debet: (col[i_kd_d]||'').replace(/"/g,'').trim(),
+      kd_kredit: (col[i_kd_k]||'').replace(/"/g,'').trim(),
+      ket: (col[i_ket]||'').replace(/"/g,'').trim(),
+      jumlah: parseFloat((col[i_nil]||'0').replace(/"/g,'').trim())||0,
+      key: (col[i_kunci]||'').replace(/"/g,'').trim(),
+      user: (col[i_user]||'ADMIN').replace(/"/g,'').trim()
+    });
+  }
+  log(`✅ GL terbaca ${dataGL.length} Beb! Contoh: ${dataGL[0].tgl} ${dataGL[0].kd_debet}->${dataGL[0].kd_kredit} = ${dataGL[0].jumlah}`);
+
+  let txtMut=await read(fileMut);
+  let rowsMut=parseCSV(txtMut);
+  let hMut=rowsMut[0].map(x=>x.toLowerCase().trim());
+  let mi_tgl=hMut.indexOf('tgl'), mi_vouc=hMut.indexOf('voucher'), mi_kode=hMut.indexOf('kode'), mi_deb=hMut.indexOf('debet'), mi_kre=hMut.indexOf('kredit'), mi_ket=hMut.indexOf('ket'), mi_doc=hMut.indexOf('doc'), mi_kunci=hMut.indexOf('kunci'), mi_user=hMut.indexOf('useridd');
+  log(`Header Mutasi: ${hMut.join(', ')}`);
+
+  let dataMutasi=[];
+  for(let i=1;i<rowsMut.length;i++){
+    let col=rowsMut[i]; if(!col[mi_tgl]) continue;
+    dataMutasi.push({
+      tgl: (col[mi_tgl]||'').replace(/"/g,'').trim(),
+      nodoc: parseInt((col[mi_doc]||'0').replace(/"/g,'').trim())||0,
+      voucher: (col[mi_vouc]||'').replace(/"/g,'').trim(),
+      coa: (col[mi_kode]||'').replace(/"/g,'').trim(),
+      ket: (col[mi_ket]||'').replace(/"/g,'').trim(),
+      debet: parseFloat((col[mi_deb]||'0').replace(/"/g,'').trim())||0,
+      kredit: parseFloat((col[mi_kre]||'0').replace(/"/g,'').trim())||0,
+      key: (col[mi_kunci]||'').replace(/"/g,'').trim(),
+      user: (col[mi_user]||'ADMIN').replace(/"/g,'').trim()
+    });
+  }
+  log(`✅ Mutasi terbaca ${dataMutasi.length} Beb!`);
+
+  localStorage.setItem('tbl_gl', JSON.stringify(dataGL));
+  localStorage.setItem('tbl_mutasi', JSON.stringify(dataMutasi));
+  log(`<b style="color:yellow;">SELESAI BEB! Dari uawal sampai sekarang Beb ${dataGL.length} GL + ${dataMutasi.length} Mutasi Beb masuk Beb!</b>`);
+  log(`Sekarang buka file transaksi Beb tadi Beb, Refresh Beb!`);
+  alert(`Berhasil Beb! GL=${dataGL.length}, Mutasi=${dataMutasi.length}`);
+}
+function cek(){
+  let gl=JSON.parse(localStorage.getItem('tbl_gl')||'[]');
+  let mu=JSON.parse(localStorage.getItem('tbl_mutasi')||'[]');
+  log(`--- CEK BEB --- GL:${gl.length} Mutasi:${mu.length}`);
+  if(gl.length) log(`GL[0]=${JSON.stringify(gl[0])}`);
+  if(mu.length) log(`Mutasi[0]=${JSON.stringify(mu[0])}`);
+}
+</script>
+</body>
+</html>

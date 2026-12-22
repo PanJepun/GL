@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Migrasi COA VFP -> Web</title>
+<style>
+body{font-family:Arial; padding:30px; text-align:center; background:#ecf0f1;}
+.container{background:white; padding:30px; border-radius:10px; max-width:600px; margin:auto;}
+button{padding:12px 25px; font-size:16px; background:#27ae60; color:white; border:none; border-radius:5px; cursor:pointer;}
+#log{margin-top:20px; text-align:left; background:#f4f4f4; padding:15px; border-radius:5px; height:200px; overflow:auto;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Alat Migrasi Database COA</h2>
+<p>1. Export dulu tabel COA dari VFP jadi.CSV</p>
+<p>2. Pilih file CSV di bawah ini</p>
+
+<input type="file" id="fileCsv" accept=".csv">
+<br><br>
+<button onclick="mulaiMigrasi()">Mulai Pindahkan Data</button>
+
+<div id="log">Log Migrasi:<br></div>
+</div>
+
+<script>
+function log(pesan){
+  document.getElementById('log').innerHTML += pesan + '<br>';
+}
+
+function mulaiMigrasi(){
+  let file = document.getElementById('fileCsv').files[0];
+  if(!file){ alert('Pilih file CSV dulu Beb'); return; }
+
+  let reader = new FileReader();
+  reader.onload = function(e){
+    let rows = e.target.result.split('\n');
+    let dataBaru = [];
+    log(`Ditemukan ${rows.length-1} baris data...`);
+    
+    for(let i=1; i<rows.length; i++){
+      let cols = rows[i].split(',');
+      if(cols[0]){ // kalau kode tidak kosong
+        dataBaru.push({
+          kode: cols[0].replace(/"/g,'').trim(), 
+          nama: cols[1].replace(/"/g,'').trim(), 
+          golongan: cols[2].replace(/"/g,'').trim(),
+          levell: cols[3].trim(), 
+          chat: cols[4].replace(/"/g,'').trim(), 
+          ki: cols[5].replace(/"/g,'').trim()
+        });
+        log(`Memindahkan: ${cols[0]} - ${cols[1]}`);
+      }
+    }
+    
+    // SIMPAN KE LOCALSTORAGE
+    localStorage.setItem('tbl_coa', JSON.stringify(dataBaru));
+    log(`<b>SELESAI! ${dataBaru.length} data COA berhasil dipindahkan.</b>`);
+    log(`Sekarang buka file coa.html untuk melihat datanya`);
+    alert(`Migrasi Selesai! ${dataBaru.length} data dipindahkan`);
+  }
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>

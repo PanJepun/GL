@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><title>VIEW GL</title><meta charset="UTF-8">
+<style>body{font-family:Times New Roman;font-size:8.5pt;margin:5px;background:#C0FFFF}h2{text-align:center;font-size:10pt}.tabel-wrap{overflow-x:auto;border:2px inset #808080;background:white}table{border-collapse:collapse;width:100%}thead{background:#C0C0C0}th,td{padding:2px 4px;border:1px solid #808080;white-space:nowrap}th{text-align:center;font-weight:bold;border:1px outset #FFF}td.jumlah{text-align:right;font-family:Arial}td.key{font-family:Arial;font-size:8pt}.total{font-weight:bold;background:#FFFF00;text-align:right}</style>
+</head><body>
+<h2>DAFTAR JURNAL GL</h2><div class="tabel-wrap"><table id="tabelGL"><thead><tr>
+<th>Tanggal</th><th>No Doc</th><th>Voucher</th><th>Kd Debet</th><th>Kd Kredit</th>
+<th>Keterangan</th><th>Jumlah</th><th>Key GL</th><th>User</th></tr></thead><tbody></tbody>
+<tfoot><tr><td colspan="6" class="total">TOTAL</td><td class="total" id="totalJumlah">0.00</td><td colspan="2"></td></tr></tfoot>
+</table></div>
+<script>
+let dataGL = JSON.parse(localStorage.getItem('tbl_gl')) || [];
+function formatAngka(angka){ return parseFloat(angka||0).toLocaleString('id-ID',{minimumFractionDigits:2}); }
+function loadGL(){let tb='';let total=0;
+if(dataGL.length===0){tb='<tr><td colspan="9" style="text-align:center">BELUM ADA DATA</td></tr>';}
+else{dataGL.forEach(x=>{tb+=`<tr><td>${x.tgl}</td><td>${x.nodoc}</td><td>${x.voucher}</td><td>${x.kd_debet}</td><td>${x.kd_kredit}</td><td>${x.ket}</td><td class="jumlah">${formatAngka(x.jumlah)}</td><td class="key">${x.key}</td><td>${x.user}</td></tr>`;total+=parseFloat(x.jumlah)||0;});}
+document.querySelector('#tabelGL tbody').innerHTML=tb;document.getElementById('totalJumlah').innerText=formatAngka(total);}
+window.onload=loadGL;
+</script></body></html>

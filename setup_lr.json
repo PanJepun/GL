@@ -1,0 +1,20 @@
+[
+  {
+    "nourut": "1",
+    "spc": "1",
+    "ket": "kas",
+    "tipe": "L",
+    "kode": "112",
+    "budget": "400000",
+    "BASIS": "Y"
+  },
+  {
+    "nourut": "2",
+    "spc": "1",
+    "ket": "KAS PUSAT",
+    "tipe": "L",
+    "kode": "521",
+    "budget": "200000",
+    "BASIS": "Y"
+  }
+]

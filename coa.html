@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Master COA - Folder Data Beb</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+body{background:#0a1128;color:#fff;padding:6px}
+.container{width:795px;margin:0 auto}
+.header-card{background:#1e2a47;padding:6px 10px;border-radius:8px;border:1px solid #2e3a5f;margin-bottom:6px}
+.header-card h2{font-size:13px;margin-bottom:6px}
+.form-coa{display:grid;grid-template-columns:80px 260px 120px 50px 80px 70px 60px;gap:5px}
+.form-coa input,.form-coa select{padding:4px 7px;border-radius:6px;border:1px solid #2e3a5f;background:#0a1128;color:#fff;outline:none;font-size:11px;width:100%}
+.btn{padding:4px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:11px}
+.btn-save{background:#FFC107;color:#000}.btn-cancel{background:#2e3a5f;color:#fff}
+.btn-hapus-banyak{background:#dc2626;color:#fff;display:none}
+.tools{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
+.tools input{padding:4px 7px;border-radius:6px;border:1px solid #2e3a5f;background:#0a1128;color:#fff;width:220px;font-size:11px}
+.sort-box{display:flex;gap:5px;align-items:center;background:#1e2a47;padding:3px 7px;border-radius:6px;border:1px solid #2e3a5f}
+.sort-box label{font-size:10px;font-weight:600;white-space:nowrap}
+.sort-box select{padding:3px 5px;border-radius:6px;border:1px solid #2e3a5f;background:#0a1128;color:#fff;outline:none;cursor:pointer;font-size:11px}
+.btn-sort{padding:3px 8px;border-radius:6px;border:1px solid #2e3a5f;background:#0a1128;color:#fff;cursor:pointer;font-size:10px;font-weight:600}
+.btn-sort.active{background:#FFC107;color:#000;border-color:#FFC107}
+.table-box{background:#1e2a47;border-radius:8px;border:1px solid #2e3a5f;overflow:hidden;width:fit-content}
+.table-scroll{height:calc(100vh - 175px);overflow-y:auto}
+table{border-collapse:collapse;table-layout:fixed}
+thead{background:#2e3a5f;position:sticky;top:0;z-index:1}
+th,td{padding:2px 8px;font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th{padding:5px 8px;font-size:10px;letter-spacing:.5px;text-align:left}
+tbody tr{border-bottom:1px solid #263356;cursor:pointer;transition:background .12s}
+tbody tr:nth-child(even){background:#1a2745}
+tbody tr:hover{background:#2a3a5f}
+tbody tr.selected{background:#FFC107 !important;color:#111}
+tbody tr.selected td{color:#111;font-weight:600}
+tbody tr.dicentang{background:#3b1d2a}
+tbody tr.dicentang.selected{background:#FFC107 !important}
+input[type=checkbox]{width:13px;height:13px;cursor:pointer;accent-color:#FFC107;vertical-align:middle}
+.btn-aksi{padding:1px 7px;border-radius:5px;border:1px solid #3b4a73;background:#0a1128;color:#fff;cursor:pointer;font-size:10px}
+.btn-aksi:hover{background:#3b82f6}
+tbody tr.selected .btn-aksi{background:#111;color:#FFC107;border-color:#111}
+#statusPath{font-size:10px;color:#10b981;margin-bottom:5px;background:#000;padding:4px 7px;border-radius:6px}
+#btnIzinkan{display:none;background:#FFC107;color:#000;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="statusPath">Master COA Beb - Baca folder data beb...</div>
+<button class="btn" id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+<div class="header-card">
+<h2>Master COA - <span id="totalData">0</span> Data Beb</h2>
+<div class="form-coa">
+<input type="hidden" id="editIndex" value="-1">
+<input type="text" placeholder="Kode Akun" id="kode">
+<input type="text" placeholder="Nama Akun" id="nama">
+<select id="golongan"><option value="">-- Golongan --</option><option>AKTIVA</option><option>HUTANG</option><option>PASIVA</option><option>MODAL</option><option>PENDAPATAN</option><option>BIAYA</option></select>
+<input type="number" placeholder="Level" id="level"><select id="chat"><option>Umum</option><option>Khusus</option></select>
+<button class="btn btn-save" id="btnSimpan">Simpan</button>
+<button class="btn btn-cancel" id="btnBatal">Batal</button>
+</div>
+</div>
+
+<div class="tools">
+<input type="text" placeholder="Cari Kode/Nama..." id="searchInput">
+<div class="sort-box">
+<label>Urut Berdasarkan:</label>
+<select id="sortSelect">
+<option value="kode">Urut Kode COA</option>
+<option value="nama">Urut Nama Rekening</option>
+</select>
+<button class="btn-sort active" id="btnSortKode">Urut COA</button>
+<button class="btn-sort" id="btnSortNama">Urut Nama</button>
+</div>
+<button class="btn" id="reloadBtn" style="background:#3b82f6;color:#fff">Muat Ulang dari Folder Beb</button>
+<button class="btn btn-hapus-banyak" id="btnHapusBanyak">🗑 Hapus Terpilih (0)</button>
+<button class="btn btn-cancel" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+</div>
+
+<div class="table-box"><div class="table-scroll"><table>
+<colgroup><col style="width:32px"><col style="width:70px"><col style="width:300px"><col style="width:110px"><col style="width:55px"><col style="width:80px"><col style="width:115px"></colgroup>
+<thead><tr><th><input type="checkbox" id="cekSemua" title="Centang semua yang tampil"></th><th>KODE</th><th>NAMA AKUN</th><th>GOLONGAN</th><th>LEVEL</th><th>CHAT</th><th>AKSI</th></tr></thead>
+<tbody id="tbodyCOA"></tbody></table></div></div>
+</div>
+<script>
+window.savedata={
+  folder:null,namaFolder:'',bulan:'',tahun:'',periode:'',fileACCOUNT:'ACCOUNT.json',
+  setPeriode(b,t){this.bulan=String(b).padStart(2,'0');this.tahun=String(t);
+    this.periode=this.bulan+this.tahun.slice(-2);}
+};
+const savedata=window.savedata;
+const $=id=>document.getElementById(id);
+const statusPath=$('statusPath');
+let dataCOA=[], filteredData=[], sortMode='kode', kodeTerpilih='';
+let kodeDicentang=new Set();
+
+function urutKode(a,b){
+  const ka=String(a.kode||'').trim(), kb=String(b.kode||'').trim();
+  if(ka<kb)return -1; if(ka>kb)return 1; return 0;
+}
+function sortData(arr){
+  let sorted=[...arr];
+  if(sortMode==='kode') sorted.sort(urutKode);
+  else sorted.sort((a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id',{sensitivity:'base'}));
+  return sorted;
+}
+function setSort(mode){
+  sortMode=mode;
+  $('sortSelect').value=mode;
+  $('btnSortKode').classList.toggle('active',mode==='kode');
+  $('btnSortNama').classList.toggle('active',mode==='nama');
+  filteredData=sortData(filteredData);
+  render();
+}
+$('sortSelect').onchange=e=>setSort(e.target.value);
+$('btnSortKode').onclick=()=>setSort('kode');
+$('btnSortNama').onclick=()=>setSort('nama');
+
+function updateTombolHapus(){
+  const b=$('btnHapusBanyak');
+  b.style.display=kodeDicentang.size?'block':'none';
+  b.innerText='🗑 Hapus Terpilih ('+kodeDicentang.size+')';
+  const tampil=sortData(filteredData);
+  $('cekSemua').checked=tampil.length>0 && tampil.every(x=>kodeDicentang.has(x.kode));
+}
+
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req=indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded=function(){req.result.createObjectStore('config');};
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+async function ambilConfig(key){
+  const db=await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req=db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess=function(){resolve(req.result||null);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+function ambilArray(j){
+  if(Array.isArray(j))return j;
+  if(j&&typeof j==='object')for(const k in j)if(Array.isArray(j[k]))return j[k];
+  return[];
+}
+function dariFile(r){
+  return {
+    kode:String(r.kode??r.Kode??r.KODE??r.COA??r.coa??'').trim(),
+    nama:String(r.nama??r.Nama??r.NAMA??r.REKENING??r.Rekening??'').trim(),
+    golongan:String(r.golongan??r.Golongan??r.GOLONGAN??'').trim(),
+    level:r.level??r.Level??r.LEVEL??'',
+    chat:r.chat??r.Chat??r.CHAT??'Umum',
+    _asli:r
+  };
+}
+function keFile(x){
+  return {...x._asli, kode:x.kode, nama:x.nama, golongan:x.golongan, level:x.level, chat:x.chat};
+}
+async function simpanKeFolder(){
+  const h=await savedata.folder.getFileHandle(savedata.fileACCOUNT,{create:true});
+  const w=await h.createWritable();
+  await w.write(JSON.stringify(dataCOA.map(keFile),null,2));
+  await w.close();
+  statusPath.innerText='Master COA Beb ✅ - '+dataCOA.length+' Data - Kesimpan di folder '+
+    savedata.namaFolder+'\\'+savedata.fileACCOUNT+' Beb';
+}
+async function mintaIzin(){
+  if(!savedata.folder)return window.location.href='index.html';
+  if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){
+    $('btnIzinkan').style.display='none';
+    muatCOA();
+  }else alert('Izin folder ditolak beb.');
+}
+async function muatCOA(){
+  const folder=await ambilConfig('folderData');
+  let periode=null;
+  try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+  if(!periode)periode=await ambilConfig('periodeLogin');
+  if(!folder||!periode){
+    statusPath.innerText='Belum login beb, balik ke index dulu ya.';
+    setTimeout(()=>window.location.href='index.html',1200);
+    return;
+  }
+  savedata.folder=folder; savedata.namaFolder=folder.name;
+  savedata.setPeriode(periode.bulan,periode.tahun);
+  if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+    statusPath.innerText='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';
+    $('btnIzinkan').style.display='block';
+    return;
+  }
+  $('btnIzinkan').style.display='none';
+  let isi=[];
+  for(const namaFile of ['ACCOUNT.json','account.json','coa.json']){
+    try{
+      const h=await folder.getFileHandle(namaFile);
+      const f=await h.getFile();
+      if(f.size>0){
+        isi=ambilArray(JSON.parse(await f.text()));
+        if(isi.length){savedata.fileACCOUNT=namaFile;break;}
+      }
+    }catch(e){}
+  }
+  dataCOA=isi.map(dariFile).filter(x=>x.kode);
+  kodeDicentang.clear();
+  filteredData=sortData([...dataCOA]);
+  statusPath.innerText='Master COA Beb ✅ - '+dataCOA.length+' Data - Baca dari folder '+
+    savedata.namaFolder+'\\'+savedata.fileACCOUNT+' Beb';
+  render();
+}
+
+const tbody=$('tbodyCOA');
+tbody.addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-kode]');
+  if(!tr)return;
+  if(e.target.type==='checkbox'){
+    if(e.target.checked)kodeDicentang.add(tr.dataset.kode);
+    else kodeDicentang.delete(tr.dataset.kode);
+    tr.classList.toggle('dicentang',e.target.checked);
+    updateTombolHapus();
+    return;
+  }
+  kodeTerpilih=tr.dataset.kode;
+  tbody.querySelectorAll('tr.selected').forEach(r=>r.classList.remove('selected'));
+  tr.classList.add('selected');
+});
+$('cekSemua').onchange=e=>{
+  sortData(filteredData).forEach(x=>{
+    if(e.target.checked)kodeDicentang.add(x.kode);
+    else kodeDicentang.delete(x.kode);
+  });
+  render();
+};
+$('btnHapusBanyak').onclick=async()=>{
+  if(!kodeDicentang.size)return;
+  if(!confirm('Hapus '+kodeDicentang.size+' data terpilih Beb? Nggak bisa dibalikin ya.'))return;
+  dataCOA=dataCOA.filter(x=>!kodeDicentang.has(x.kode));
+  kodeDicentang.clear();
+  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message);return;}
+  let kw=$('searchInput').value.toLowerCase();
+  filteredData=sortData(dataCOA.filter(x=>
+    x.kode.toLowerCase().includes(kw)||x.nama.toLowerCase().includes(kw)));
+  render();
+};
+
+function render(d=filteredData){
+  $('totalData').innerText=dataCOA.length;
+  let h='';
+  sortData(d).forEach(x=>{
+    let ri=dataCOA.indexOf(x);
+    let cls=[];
+    if(x.kode===kodeTerpilih)cls.push('selected');
+    if(kodeDicentang.has(x.kode))cls.push('dicentang');
+    let cek=kodeDicentang.has(x.kode)?' checked':'';
+    h+=`<tr data-kode="${x.kode}" class="${cls.join(' ')}"><td><input type="checkbox"${cek}></td><td>${x.kode}</td><td title="${x.nama}">${x.nama}</td><td>${x.golongan||''}</td><td>${x.level||0}</td><td>${x.chat||''}</td><td><button class="btn-aksi" onclick="editData(${ri})">Edit</button> <button class="btn-aksi" onclick="hapusData(${ri})">Hapus</button></td></tr>`;
+  });
+  tbody.innerHTML=h||'<tr><td colspan="7">Kosong beb, ACCOUNT.json di folder data belum ada isinya.</td></tr>';
+  updateTombolHapus();
+}
+function clearForm(){
+  $('kode').value='';$('nama').value='';$('golongan').value='';
+  $('level').value='';$('chat').value='Umum';$('editIndex').value=-1;
+}
+window.editData=function(i){
+  let d=dataCOA[i];
+  kodeTerpilih=d.kode;
+  $('kode').value=d.kode;$('nama').value=d.nama;$('golongan').value=d.golongan;
+  $('level').value=d.level;$('chat').value=d.chat||'Umum';$('editIndex').value=i;
+  render();
+};
+window.hapusData=async function(i){
+  if(!confirm('Hapus '+dataCOA[i].nama+' Beb?'))return;
+  kodeDicentang.delete(dataCOA[i].kode);
+  dataCOA.splice(i,1);
+  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message);return;}
+  filteredData=sortData([...dataCOA]);render();
+};
+$('btnSimpan').onclick=async()=>{
+  let k=$('kode').value.trim(), n=$('nama').value.trim(), g=$('golongan').value;
+  if(!k||!n||!g)return alert('Lengkapi Beb');
+  let idx=parseInt($('editIndex').value);
+  if(idx==-1 && dataCOA.some(x=>x.kode===k))return alert('Kode '+k+' sudah ada beb');
+  let nd={kode:k,nama:n,golongan:g.toUpperCase(),level:$('level').value||'0',
+          chat:$('chat').value,_asli:idx==-1?{}:dataCOA[idx]._asli};
+  if(idx==-1)dataCOA.push(nd);else dataCOA[idx]=nd;
+  kodeTerpilih=k;
+  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message);return;}
+  filteredData=sortData([...dataCOA]);clearForm();render();
+};
+$('btnBatal').onclick=clearForm;
+$('searchInput').onkeyup=e=>{
+  let kw=e.target.value.toLowerCase();
+  filteredData=sortData(dataCOA.filter(x=>
+    x.kode.toLowerCase().includes(kw)||x.nama.toLowerCase().includes(kw)));
+  render(filteredData);
+};
+$('reloadBtn').onclick=muatCOA;
+muatCOA();
+</script>
+</body>
+</html>

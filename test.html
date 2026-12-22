@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>JURNAL - AUTO FILE BARU BEB</title>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;}body{font-family:"Times New Roman",serif;font-size:9pt;margin:0;padding:4px;background:#C0FFFF;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+.container{width:100%;height:100%;background:#C0FFFF;display:flex;flex-direction:column;overflow:hidden;}
+h2{font-size:10pt;margin:0 0 4px 0;font-weight:bold;display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex-shrink:0;}
+.top-area{display:flex;gap:15px;flex-shrink:0;}.form-left{width:420px;}.form-right{width:360px;}
+.form-row{display:flex;align-items:center;margin-bottom:2px;height:20px;}label{display:inline-block;width:85px;}
+input,select{padding:2px 4px;border:1px inset #808080;font-size:9.5pt;height:20px;background:white;}
+#tgl{background:#FFFF00;}.input-40{width:50px!important;}.input-200{width:250px!important;}.input-key{width:180px!important;}
+.btn{border:2px outset #C0C0C0;background:#C0C0C0;padding:2px 8px;font-size:8pt;cursor:pointer;margin:1px;height:20px;}
+.btn-update{background:#008000;color:white;font-weight:bold;}.btn-filter{background:#000080;color:yellow;font-weight:bold;}
+.tabel-area{display:flex;gap:8px;flex:1;overflow:hidden;padding-bottom:4px;border-bottom:3px solid #000080;}
+.tabel-col{flex:1;display:flex;flex-direction:column;overflow:hidden;border:2px outset #808080;background:#C0C0C0;}
+.tabel-title{background:#C0C0C0;text-align:center;font-weight:bold;padding:3px;display:flex;justify-content:space-between;flex-shrink:0;border-bottom:2px inset #808080;}
+.tabel-wrap{flex:1;overflow:auto;background:white;border-top:1px solid #000080;border-bottom:3px solid #000080;}
+table{border-collapse:collapse;width:100%;}thead{background:#C0C0C0;position:sticky;top:0;z-index:5;}th,td{padding:2px 4px;border:1px solid #808080;font-size:9pt;white-space:nowrap;}
+tr.selected{background:#000080!important;color:white!important;}
+#popupCOA{position:fixed;top:10%;left:50%;transform:translateX(-50%);width:520px;height:400px;background:#C0C0C0;border:3px outset #808080;display:none;z-index:999;flex-direction:column;}
+.filter-box{background:#FFFFCC;border:2px outset #808080;padding:3px;display:flex;gap:4px;align-items:center;}
+#overlayBlock{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9998;display:none;}
+</style>
+</head>
+<body>
+<div id="overlayBlock"></div>
+<div class="container" id="mainContainer" style="pointer-events:none; opacity:0.3;">
+<h2>DATA ENTRY JURNAL - FILE BARU BEB
+  <div class="filter-box">Bulan: <select id="filterBulan"><option value="">Semua</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select><input type="text" id="filterTahun" placeholder="2026" style="width:50px;"><button class="btn btn-filter" onclick="terapkanFilterBulan()">Filter</button><button class="btn" onclick="lihatSemuaBulan()">Semua</button><span id="infoFilter" style="color:red;font-weight:bold;"></span></div>
+</h2>
+<div style="margin:2px 0;display:flex;gap:4px;align-items:center;flex-shrink:0;">
+  <button class="btn" style="background:#0066CC;color:white;font-weight:bold" onclick="pilihFolderDrive()">📁 Ganti Drive Beb</button>
+  <button class="btn" style="background:#008000;color:white;font-weight:bold" onclick="simpanKeDrive()">💾 Simpan ke G: Beb</button>
+  <span id="infoDrive" style="color:red;font-weight:bold;">⛔ BELUM VALIDASI BEB!</span>
+</div>
+<div class="top-area">
+  <div class="form-left">
+    <div class="form-row"><label>Tanggal</label><input type="text" id="tgl" style="width:90px"></div>
+    <div class="form-row"><label>Doc.</label><input type="text" id="nodoc" class="input-40" readonly></div>
+    <div class="form-row"><label>Voucher</label><input type="text" id="voucher" class="input-200"></div>
+    <div class="form-row"><label>Kode Debet</label><input type="text" id="kodedebet" class="input-40"> <input type="text" id="namadebet" class="input-200" readonly></div>
+    <div class="form-row"><label>Kode Kredit</label><input type="text" id="kodekredit" class="input-40"> <input type="text" id="namakredit" class="input-200" readonly></div>
+    <div class="form-row"><label>Keterangan</label><input type="text" id="ket" class="input-200"></div>
+    <div class="form-row"><label>Jumlah</label><input type="text" id="jumlah" value="0.00" style="width:120px; text-align:right;"></div>
+  </div>
+  <div class="form-right">
+    <div class="form-row"><label>Key GL :</label><input type="text" id="keygl" class="input-key" readonly></div>
+    <div class="form-row"><label>USER :</label><input type="text" id="userbox" readonly></div>
+    <div><button class="btn" onclick="tambah()">Tambah</button><button id="btnSimpan" class="btn" onclick="simpan()">Simpan</button><button class="btn" onclick="edit()">Edit</button><button class="btn" onclick="hapus()">Hapus</button><button class="btn" onclick="batal()">Batal</button></div>
+  </div>
+</div>
+<div class="tabel-area">
+  <div class="tabel-col"><div class="tabel-title"><span>TABEL GL</span><span id="countGL"></span></div><div class="tabel-wrap" id="wrapGL"><table id="tabelGL"><thead><tr><th>Tgl</th><th>Doc</th><th>Voucher</th><th>Debet</th><th>Kredit</th><th>Ket</th><th>Jumlah</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="tabel-col"><div class="tabel-title"><span>MUTASI</span><span id="countMutasi"></span></div><div class="tabel-wrap" id="wrapMutasi"><table id="tabelMutasi"><thead><tr><th>Tgl</th><th>Doc</th><th>Voucher</th><th>COA</th><th>Ket</th><th>Debet</th><th>Kredit</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+</div>
+<div id="popupCOA"><h3>PILIH COA</h3><input type="text" id="cariCOA" placeholder="Cari..."><div class="tabel-wrap"><table id="tabelPopupCOA"><thead><tr><th>Kode</th><th>Nama</th></tr></thead><tbody></tbody></table></div><button class="btn" onclick="tutupPopup()">Tutup</button></div>
+
+<div id="modalPathBeb" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;z-index:9999;justify-content:center;align-items:center;">
+  <div style="background:#C0FFFF;border:4px outset red;padding:15px;width:520px;">
+    <h3 style="margin:0;background:red;color:yellow;padding:8px;text-align:center;">⛔ SET FOLDER DULU BEB! AUTO BIKIN FILE BARU BEB!</h3>
+    <p style="font-size:10pt;font-weight:bold;">Kalau baru Beb, folder `G:\dataglweb` Beb kosong Beb → nanti Beb otomatis Beb dibikinin Beb file baru Beb kosong Beb!</p>
+    <div style="background:white;padding:10px;border:3px inset red;margin:10px 0;">
+      <label style="font-weight:bold;">Ketik Drive & Folder Beb:</label><br>
+      <input type="text" id="inputPathBeb" value="G:\dataglweb" style="width:100%;height:36px;font-size:13pt;background:#FFFF00;border:3px inset red;font-weight:bold;">
+      <div style="font-size:9pt;color:red;margin-top:5px;font-weight:bold;">Jika baru Beb & folder kosong Beb → akan dibuat file baru Beb: tbl_gl.json & tbl_mutasi.json Beb kosong Beb!</div>
+    </div>
+    <div style="text-align:right;"><button class="btn" style="background:red;color:yellow;font-weight:bold;height:36px;padding:5px 20px;font-size:11pt;border:3px outset #FF0000;" onclick="simpanPathManualBeb()">🔒 CEK & MASUK + BIKIN FILE BARU BEB</button></div>
+    <div id="statusCek" style="margin-top:10px;font-weight:bold;color:red;text-align:center;"></div>
+  </div>
+</div>
+
+<script>
+let dataCOA=JSON.parse(localStorage.getItem('tbl_coa')||'[]');
+let dataGL=[]; let dataMutasi=[];
+let indexEdit=-1,keyEdit='',fieldAktif='',selectedKey='',folderHandleBeb=null,folderValidBeb=false;
+let filterAktif={bulan:'',tahun:''},cacheBulan={},currentLimit=200;
+const NAMA_USER_LOGIN="ADMIN";
+function tglHariIniID(){let d=new Date();return`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
+function jamHMS(){let d=new Date();return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function generateKey(tgl){return`GL${tgl.replace(/[\/\-]/g,'')}${Date.now()}`;}
+function formatAngka(a){return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});}
+function parseAngka(s){if(typeof s==='number')return s;return parseFloat(s.toString().replace(/\./g,'').replace(',','.'))||0;}
+function parseTglBeb(str){if(!str)return null;str=str.trim();let sep=str.includes('/')?'/':(str.includes('-')?'-':null);if(!sep)return null;let p=str.split(sep);if(p.length!==3)return null;let d,m,y;if(p[0].length===4){y=p[0];m=p[1];d=p[2];}else{d=p[0];m=p[1];y=p[2];}if(!d||!m||!y)return null;m=m.padStart(2,'0');d=d.padStart(2,'0');if(y.length===2)y='20'+y;return{d,m,y};}
+function buildIndexBeb(){cacheBulan={};dataGL.forEach(x=>{let p=parseTglBeb(x.tgl);if(!p)return;x._m=p.m;x._y=p.y;let k=`${p.m}-${p.y}`;if(!cacheBulan[k])cacheBulan[k]=[];cacheBulan[k].push(x);});dataMutasi.forEach(x=>{let p=parseTglBeb(x.tgl);if(p){x._m=p.m;x._y=p.y;}});}
+function getFilteredGL(){if(!filterAktif.bulan&&!filterAktif.tahun)return dataGL;return dataGL.filter(x=>{if(filterAktif.bulan&&x._m!==filterAktif.bulan)return false;if(filterAktif.tahun&&x._y!==filterAktif.tahun)return false;return true;});}
+function getFilteredMutasi(){if(selectedKey)return dataMutasi.filter(m=>m.key===selectedKey);if(!filterAktif.bulan&&!filterAktif.tahun)return dataMutasi;return dataMutasi.filter(x=>{if(filterAktif.bulan&&x._m!==filterAktif.bulan)return false;if(filterAktif.tahun&&x._y!==filterAktif.tahun)return false;return true;});}
+function terapkanFilterBulan(){filterAktif.bulan=document.getElementById('filterBulan').value;filterAktif.tahun=document.getElementById('filterTahun').value.trim();renderTabel();}
+function lihatSemuaBulan(){filterAktif={bulan:'',tahun:''};document.getElementById('filterBulan').value='';document.getElementById('filterTahun').value='';renderTabel();}
+function getNextDoc(){let t=document.getElementById('tgl').value;let max=0;dataGL.forEach(x=>{if(x.tgl===t){let n=parseInt(x.nodoc);if(n>max)max=n;}});return max+1;}
+function renderTabel(){if(!folderValidBeb)return;let glF=getFilteredGL().slice(0,currentLimit);let html='';glF.forEach(x=>{html+=`<tr data-key="${x.key}"><td>${x.tgl}</td><td>${x.nodoc}</td><td>${x.voucher}</td><td>${x.kd_debet}</td><td>${x.kd_kredit}</td><td>${x.ket}</td><td style="text-align:right">${formatAngka(x.jumlah)}</td></tr>`;});document.querySelector('#tabelGL tbody').innerHTML=html||'<tr><td colspan=7 style="text-align:center;color:blue;">📁 File baru Beb, belum ada data Beb! Silakan input Beb!</td></tr>';let mutF=getFilteredMutasi().slice(0,currentLimit);let htmlM='';mutF.forEach(x=>{htmlM+=`<tr><td>${x.tgl}</td><td>${x.nodoc}</td><td>${x.voucher}</td><td>${x.coa}</td><td>${x.ket}</td><td style="text-align:right">${formatAngka(x.debet)}</td><td style="text-align:right">${formatAngka(x.kredit)}</td></tr>`;});document.querySelector('#tabelMutasi tbody').innerHTML=htmlM||'<tr><td colspan=7 style="text-align:center;color:blue;">Kosong Beb</td></tr>';document.getElementById('countGL').innerText=`${glF.length}`;document.getElementById('countMutasi').innerText=`${mutF.length}`;}
+function saveToStorage(){localStorage.setItem('tbl_gl',JSON.stringify(dataGL));localStorage.setItem('tbl_mutasi',JSON.stringify(dataMutasi));}
+function setModeEdit(m){let b=document.getElementById('btnSimpan');if(m){b.innerText='Update';b.classList.add('btn-update');}else{b.innerText='Simpan';b.classList.remove('btn-update');}}
+function bukaPopup(f){if(!folderValidBeb)return;fieldAktif=f;document.getElementById('popupCOA').style.display='flex';loadPopupCOA();}
+function tutupPopup(){document.getElementById('popupCOA').style.display='none';}
+function loadPopupCOA(f=''){let tb='';dataCOA.filter(c=>c.kode.includes(f)||c.nama.toLowerCase().includes(f.toLowerCase())).slice(0,200).forEach(c=>{tb+=`<tr ondblclick="pilihCOA('${c.kode}','${c.nama.replace(/'/g,'')}')"><td>${c.kode}</td><td>${c.nama}</td></tr>`;});document.querySelector('#tabelPopupCOA tbody').innerHTML=tb||'<tr><td colspan=2>Kosong</td></tr>';}
+function pilihCOA(kode,nama){if(fieldAktif==='debet'){document.getElementById('kodedebet').value=kode;document.getElementById('namadebet').value=nama;}else{document.getElementById('kodekredit').value=kode;document.getElementById('namakredit').value=nama;}tutupPopup();}
+function pilihBarisGL(tr){document.querySelectorAll('#tabelGL tbody tr').forEach(r=>r.classList.remove('selected'));tr.classList.add('selected');let td=tr.querySelectorAll('td');document.getElementById('tgl').value=td[0].innerText;document.getElementById('nodoc').value=td[1].innerText;document.getElementById('voucher').value=td[2].innerText;document.getElementById('kodedebet').value=td[3].innerText;document.getElementById('kodekredit').value=td[4].innerText;document.getElementById('ket').value=td[5].innerText;document.getElementById('jumlah').value=td[6].innerText;indexEdit=dataGL.findIndex(x=>x.key==tr.dataset.key);keyEdit=tr.dataset.key;selectedKey=tr.dataset.key;setModeEdit(true);renderTabel();}
+document.querySelector('#tabelGL tbody').addEventListener('click',e=>{let tr=e.target.closest('tr');if(!tr)return;if(tr.dataset.key) pilihBarisGL(tr);});
+function simpan(){if(!folderValidBeb){alert('⛔ BELUM VALID BEB!');return;}let jml=parseAngka(document.getElementById('jumlah').value);if(jml<=0){alert('Jumlah >0');return;}let isUpdate=indexEdit>=0&&keyEdit!=='';let key=isUpdate?keyEdit:generateKey(document.getElementById('tgl').value);let noDoc=isUpdate?parseInt(document.getElementById('nodoc').value):getNextDoc();let p=parseTglBeb(document.getElementById('tgl').value);let baruGL={tgl:document.getElementById('tgl').value,nodoc:noDoc,voucher:document.getElementById('voucher').value,kd_debet:document.getElementById('kodedebet').value,kd_kredit:document.getElementById('kodekredit').value,ket:document.getElementById('ket').value,jumlah:jml,key:key,_m:p?.m,_y:p?.y};let baruD={tgl:baruGL.tgl,nodoc:noDoc,voucher:baruGL.voucher,coa:baruGL.kd_debet,ket:baruGL.ket,debet:jml,kredit:0,key:key,_m:p?.m,_y:p?.y};let baruK={tgl:baruGL.tgl,nodoc:noDoc,voucher:baruGL.voucher,coa:baruGL.kd_kredit,ket:baruGL.ket,debet:0,kredit:jml,key:key,_m:p?.m,_y:p?.y};if(isUpdate){let idx=dataGL.findIndex(x=>x.key===keyEdit);if(idx>=0)dataGL[idx]=baruGL;dataMutasi=dataMutasi.filter(x=>x.key!==keyEdit);dataMutasi.push(baruD,baruK);}else{dataGL.push(baruGL);dataMutasi.push(baruD,baruK);}saveToStorage();buildIndexBeb();batal();renderTabel();simpanKeDrive();}
+function tambah(){batal();}function batal(){['voucher','kodedebet','kodekredit','ket'].forEach(id=>document.getElementById(id).value='');document.getElementById('jumlah').value='0.00';document.getElementById('namadebet').value='';document.getElementById('namakredit').value='';document.getElementById('keygl').value='';indexEdit=-1;keyEdit='';selectedKey='';setModeEdit(false);document.getElementById('nodoc').value=getNextDoc();renderTabel();}
+function hapus(){if(indexEdit==-1)return;dataGL=dataGL.filter(x=>x.key!==keyEdit);dataMutasi=dataMutasi.filter(x=>x.key!==keyEdit);saveToStorage();buildIndexBeb();batal();}
+
+// === INI BEB YANG BARU BEB: AUTO BIKIN FILE BARU KALO KOSONG BEB! ===
+async function bukaSystemBeb(path){
+  folderValidBeb=true;
+  document.getElementById('modalPathBeb').style.display='none';
+  document.getElementById('overlayBlock').style.display='none';
+  document.getElementById('mainContainer').style.pointerEvents='auto';
+  document.getElementById('mainContainer').style.opacity='1';
+  document.getElementById('infoDrive').innerText=`📁 Drive: ${path} - CEK FILE BEB...`;
+
+  try{
+    // Coba load Beb file dari G:\dataglweb Beb
+    try{
+      let fh = await folderHandleBeb.getFileHandle('tbl_gl.json',{create:false});
+      let file = await fh.getFile();
+      let txt = await file.text();
+      dataGL = JSON.parse(txt||'[]');
+      let fh2 = await folderHandleBeb.getFileHandle('tbl_mutasi.json',{create:false});
+      let file2 = await fh2.getFile();
+      let txt2 = await file2.text();
+      dataMutasi = JSON.parse(txt2||'[]');
+      saveToStorage();
+      buildIndexBeb();
+      renderTabel();
+      document.getElementById('infoDrive').innerText=`📁 ${path} - DATA DILOAD BEB! (${dataGL.length} jurnal) ✅`;
+      document.getElementById('infoDrive').style.color='green';
+      alert(`✅ Data diload Beb dari ${path} Beb!\nAda ${dataGL.length} jurnal Beb!`);
+    }catch(e){
+      // FILE GAK ADA BEB = BARU BEB! BIKIN BARU BEB!
+      console.log('File belum ada Beb, bikin baru Beb', e);
+      dataGL=[]; dataMutasi=[];
+      saveToStorage();
+      buildIndexBeb();
+      // Bikin file kosong Beb di G:\dataglweb Beb
+      let fh1 = await folderHandleBeb.getFileHandle('tbl_gl.json',{create:true});
+      let w1 = await fh1.createWritable(); await w1.write(JSON.stringify(dataGL)); await w1.close();
+      let fh2 = await folderHandleBeb.getFileHandle('tbl_mutasi.json',{create:true});
+      let w2 = await fh2.createWritable(); await w2.write(JSON.stringify(dataMutasi)); await w2.close();
+      let fh3 = await folderHandleBeb.getFileHandle('tbl_coa.json',{create:true});
+      let w3 = await fh3.createWritable(); await w3.write(JSON.stringify(dataCOA)); await w3.close();
+      renderTabel();
+      document.getElementById('infoDrive').innerText=`📁 ${path} - FILE BARU DIBUAT BEB! ✅ KOSONG BEB!`;
+      document.getElementById('infoDrive').style.color='blue';
+      alert(`🎉 FILE BARU BEB!\nFolder ${path} Beb masih kosong Beb, jadi Beb tiang bikinin Beb file baru Beb kosong Beb!\n\n✅ tbl_gl.json Beb dibuat Beb!\n✅ tbl_mutasi.json Beb dibuat Beb!\n\nSekarang Beb mulai input Beb dari 0 Beb!`);
+    }
+  }catch(err){
+    alert('Error Beb: '+err.message);
+  }
+}
+
+async function simpanPathManualBeb(){
+  let p=document.getElementById('inputPathBeb').value.trim();
+  let status=document.getElementById('statusCek');
+  if(!p){status.innerText='Ketik Beb!';return;}
+  let namaFolder=p.split('\\').pop().split('/').pop().toLowerCase()||'dataglweb';
+  if(!window.showDirectoryPicker){status.innerText='Harus localhost Beb!';return;}
+  status.innerText='Pilih folder Beb...';
+  try{
+    let picked=await window.showDirectoryPicker();
+    if(picked.name.toLowerCase()===namaFolder){
+      folderHandleBeb=picked; localStorage.setItem('pathFolderBeb',p); await bukaSystemBeb(p); return;
+    }
+    try{
+      let sub=await picked.getFileHandle('tbl_gl.json',{create:false});
+      // kalau dia pilih G: Beb tapi di G: Beb ada file Beb? berarti dia pilih drive Beb yang udah ada dataglweb Beb di file? tetap coba sub folder
+    }catch{}
+    try{
+      let sub=await picked.getDirectoryHandle(namaFolder,{create:false});
+      folderHandleBeb=sub; localStorage.setItem('pathFolderBeb',p); await bukaSystemBeb(p);
+    }catch(e){
+      // Jika user pilih langsung dataglweb Beb tapi nama beda case Beb
+      if(picked.name.toLowerCase().includes('data')){
+        folderHandleBeb=picked; localStorage.setItem('pathFolderBeb',p); await bukaSystemBeb(p); return;
+      }
+      status.innerHTML=`❌ Folder ${namaFolder} Beb gak ada Beb di ${picked.name} Beb! Pilih langsung folder ${namaFolder} Beb ya Beb!`;
+    }
+  }catch(err){status.innerText='Batal Beb';}
+}
+function pilihFolderDrive(){folderValidBeb=false;document.getElementById('modalPathBeb').style.display='flex';document.getElementById('overlayBlock').style.display='block';document.getElementById('mainContainer').style.pointerEvents='none';document.getElementById('mainContainer').style.opacity='0.3';}
+async function simpanKeDrive(){
+  if(!folderHandleBeb){alert('Belum valid Beb');return;}
+  try{
+    let fh1=await folderHandleBeb.getFileHandle('tbl_gl.json',{create:true});let w1=await fh1.createWritable();await w1.write(JSON.stringify(dataGL));await w1.close();
+    let fh2=await folderHandleBeb.getFileHandle('tbl_mutasi.json',{create:true});let w2=await fh2.createWritable();await w2.write(JSON.stringify(dataMutasi));await w2.close();
+    document.getElementById('infoDrive').innerText=`✅ Tersimpan Beb di ${localStorage.getItem('pathFolderBeb')} Beb! (${dataGL.length})`;
+    alert(`Tersimpan Beb di G:\\dataglweb Beb!\n${dataGL.length} jurnal Beb!`);
+  }catch(e){alert('Gagal Beb '+e.message);}
+}
+window.onload=function(){
+  document.getElementById('tgl').value=tglHariIniID();
+  document.getElementById('nodoc').value=1;
+  document.getElementById('userbox').value=`${NAMA_USER_LOGIN} / ${tglHariIniID()} / ${jamHMS()}`;
+  document.getElementById('modalPathBeb').style.display='flex';
+  document.getElementById('overlayBlock').style.display='block';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>VIEW SETUP RUGILABA</title>
+  <style>
+    body { font-family: Tahoma; background: #e6f0ff; padding: 10px; font-size: 12px; }
+    h2 { text-align: center; color: navy; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th { background: navy; color: white; padding: 5px; position: sticky; top: 0; }
+    td { border: 1px solid #ccc; padding: 3px; }
+    td input { width: 95%; border: none; font-size: 12px; }
+    td input:focus { background: #ffffcc; outline: 1px solid blue; }
+  .box { max-width: 1200px; margin: auto; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+  .btn { background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin: 5px; }
+  .btn-del { background: #dc3545; }
+  .btn-add { background: #007bff; }
+  .btn-reload { background: #ffc107; color: #000; }
+    #loading { text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>SETUP LAPORAN RUGI LABA</h2>
+  <button class="btn btn-reload" onclick="loadData()">🔄 RELOAD DATA</button>
+  <button class="btn btn-add" onclick="tambahBaris()">+ TAMBAH BARIS</button>
+  <button class="btn" onclick="simpanSemua()">💾 SIMPAN SEMUA</button>
+  <button class="btn btn-del" onclick="hapusTerpilih()">🗑 HAPUS TERPILIH</button>
+  
+  <div id="loading">Loading data dari IndexedDB...</div>
+  <div id="infoDB" style="color:green; margin:5px 0;"></div>
+  
+  <div style="overflow-x: auto; max-height: 500px;">
+  <table id="tblRL">
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="chkAll" onclick="toggleAll(this)"></th>
+        <th>Brs</th><th>Spc</th><th>Keterangan</th><th>T</th><th>Ledger</th>
+        <th>Kd</th><th>A</th><th>B</th><th>C</th><th>Prs</th>
+        <th>K</th><th>Lh</th><th>Ch</th><th>Gl</th><th>Cl</th>
+      </tr>
+    </thead>
+    <tbody id="bodyRL"></tbody>
+  </table>
+  </div>
+</div>
+
+<script>
+const DB_NAME = "DB_JurnalWeb";
+const DB_VERSION = 2; // SAMAKAN DENGAN VERSI MIGRASI KAMU
+let db;
+let dataRL = [];
+
+function bukaDB(){
+  return new Promise((resolve)=>{
+    let req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onsuccess = (e)=>{ 
+      db = e.target.result; 
+      document.getElementById('infoDB').innerText = "DB: " + DB_NAME + " v" + db.version;
+      resolve(); 
+      loadData(); 
+    }
+    req.onerror = ()=>{ alert("DB tidak ditemukan. Jalankan migrasi dulu"); }
+  });
+}
+
+async function loadData(){
+  document.getElementById('loading').style.display = 'block';
+  let tx = db.transaction("setup_rugilaba", "readonly");
+  let store = tx.objectStore("setup_rugilaba");
+  let req = store.getAll();
+  req.onsuccess = ()=>{
+    dataRL = req.result.sort((a,b)=>a.brs-b.brs);
+    renderTabel();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('infoDB').innerText += " | Total Data: " + dataRL.length;
+  }
+  req.onerror = ()=>{ alert("Tabel setup_rugilaba kosong. Jalankan migrasi dulu Beb"); }
+}
+
+function renderTabel(){
+  let tbody = document.getElementById('bodyRL');
+  tbody.innerHTML = "";
+  dataRL.forEach((row, idx)=>{
+    let tr = `<tr>
+      <td><input type="checkbox" class="chkRow" data-id="${row.id}"></td>
+      ${['brs','spc','ket','t','ledger','kd','a','b','c','prs','k','lh','ch','gl','cl'].map(f=>
+        `<td><input value="${row[f]||''}" data-idx="${idx}" data-field="${f}" onchange="updateCell(this)"></td>`
+      ).join('')}
+    </tr>`;
+    tbody.innerHTML += tr;
+  });
+}
+
+function updateCell(el){
+  let idx = el.dataset.idx;
+  let field = el.dataset.field;
+  let val = el.value;
+  if(field=='brs' || field=='spc') val = +val || 0;
+  dataRL[idx][field] = val;
+}
+
+async function simpanSemua(){
+  if(!confirm("Simpan semua perubahan ke DB?")) return;
+  let tx = db.transaction("setup_rugilaba", "readwrite");
+  let store = tx.objectStore("setup_rugilaba");
+  await store.clear();
+  dataRL.forEach(row=>{ delete row.id; store.add(row); });
+  tx.oncomplete = ()=>{ alert("✅ Data berhasil disimpan"); loadData(); }
+}
+
+function tambahBaris(){
+  dataRL.push({brs:0, spc:0, ket:"", t:"L", ledger:"", kd:"", a:"", b:"", c:"", prs:"49", k:"1", lh:"K", ch:"B", gl:"", cl:""});
+  renderTabel();
+}
+
+async function hapusTerpilih(){
+  let ceklis = [...document.querySelectorAll('.chkRow:checked')].map(x=>+x.dataset.id);
+  if(ceklis.length==0){ alert("Pilih data yg mau dihapus"); return; }
+  dataRL = dataRL.filter(x=>!ceklis.includes(x.id));
+  renderTabel();
+}
+
+function toggleAll(el){
+  document.querySelectorAll('.chkRow').forEach(x=>x.checked = el.checked);
+}
+
+bukaDB();
+</script>
+</body>
+</html>

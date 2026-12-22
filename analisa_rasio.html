@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisa Laporan Keuangan</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.control-panel{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:900px;margin:0 auto 20px auto;display:flex;flex-wrap:wrap;gap:15px;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:13px;font-weight:600;color:#555}
+select,input[type=number]{padding:8px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px}
+button{padding:10px 18px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8;color:#fff}.btn-print{background:#2e7d32;color:#fff}
+.btn-abu{background:#6c757d;color:#fff}.btn-ungu{background:#6a1b9a;color:#fff}
+#btnIzinkan{display:none;background:#FFC107;color:#000}
+.report-paper{background:#fff;padding:24px 30px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:900px;margin:0 auto;overflow-x:auto}
+pre.report-text{font-family:'Courier New',monospace;font-size:12px;line-height:1.4;margin:0;white-space:pre;color:#000}
+#infoSetup{max-width:900px;margin:0 auto 12px auto;background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+body{background:none;padding:0}
+.control-panel,#infoSetup{display:none!important}
+.report-paper{box-shadow:none;padding:0;max-width:100%;overflow:visible;border-radius:0}
+pre.report-text{font-size:10pt;line-height:1.35}
+}
+</style>
+</head>
+<body>
+<div id="infoSetup">Memuat dari folder data beb...</div>
+<div class="control-panel">
+<div class="form-group"><label>Bulan</label>
+<select id="pilihBulan">
+<option value="1">January</option><option value="2">February</option><option value="3">March</option>
+<option value="4">April</option><option value="5">May</option><option value="6">June</option>
+<option value="7">July</option><option value="8">August</option><option value="9">September</option>
+<option value="10">October</option><option value="11">November</option><option value="12">December</option>
+</select></div>
+<div class="form-group"><label>Tahun</label><input type="number" id="pilihTahun" value="2026" style="width:80px"></div>
+<button class="btn-primary" onclick="prosesAnalisa()">Tampilkan Analisa</button>
+<button class="btn-print" onclick="cetakPDF()">Cetak / PDF Portrait</button>
+<button class="btn-ungu" onclick="downloadTXT()">Download .TXT</button>
+<button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
+<button class="btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+</div>
+<div class="report-paper" id="hasilAnalisa"><p style="text-align:center;color:#777">Memuat analisa beb...</p></div>
+<script>
+window.savedata={folder:null,namaFolder:'',company:{nama:'',alamat:'',user:''},
+fileSO(b,t){return 'SO'+String(b).padStart(2,'0')+String(t).slice(-2)+'.json';},
+async baca(namaFile){
+for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
+try{const h=await this.folder.getFileHandle(nama);const f=await h.getFile();
+if(f.size>0)return JSON.parse(await f.text());}catch(e){}}
+return null;}};
+const savedata=window.savedata;const $=id=>document.getElementById(id);
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
+async function mintaIzin(){if(!savedata.folder)return window.location.href='index.html';if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){$('btnIzinkan').style.display='none';mulai();}else alert('Izin folder ditolak beb.');}
+async function mulai(){
+const folder=await ambilConfig('folderData');let periode=null;
+try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+if(!periode)periode=await ambilConfig('periodeLogin');
+if(!folder||!periode){$('infoSetup').textContent='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
+savedata.folder=folder;savedata.namaFolder=folder.name;
+$('pilihBulan').value=parseInt(periode.bulan);$('pilihTahun').value=periode.tahun;
+if(await folder.queryPermission({mode:'readwrite'})!=='granted'){$('infoSetup').textContent='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';$('btnIzinkan').style.display='block';return;}
+$('btnIzinkan').style.display='none';
+let company=await savedata.baca('company.json');
+if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
+if(company&&company.nama){
+savedata.company={nama:company.nama,alamat:company.alamat||'',user:company.user||''};
+localStorage.setItem('company_login',JSON.stringify(savedata.company));
+document.title='Analisa Laporan Keuangan - '+company.nama;
+}else alert('Nama Company belum diisi beb, isi dulu di Setup > Setup Company ya.');
+prosesAnalisa();}
+function ambilField(r,daftar){
+const o={};for(const k in r)o[k.toUpperCase()]=r[k];
+for(const n of daftar){const v=o[n.toUpperCase()];if(v!==undefined&&v!==null&&v!=='')return v;}
+return '';}
+function formatUang(n){if(Math.abs(n)<0.005)return"0,00";const p=Math.abs(n).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return n<0?'('+p.join(',')+')':p.join(',');}
+function formatPersen(pembilang,penyebut){
+if(!penyebut||Math.abs(penyebut)<0.005)return"0,00";
+return (pembilang/penyebut*100).toFixed(2).replace('.',',');}
+function padLeft(s,len){s=String(s);return s.length>=len?s:' '.repeat(len-s.length)+s;}
+function cetakPDF(){
+const pre=document.querySelector('#hasilAnalisa pre.report-text');
+if(!pre){alert('Tampilkan analisanya dulu beb.');return;}
+window.print();}
+function downloadTXT(){
+const pre=document.querySelector('#hasilAnalisa pre.report-text');
+if(!pre){alert('Tampilkan analisanya dulu beb.');return;}
+const blob=new Blob([pre.textContent.replace(/\r?\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='Analisa_Ratio_'+$('pilihBulan').value+'_'+$('pilihTahun').value+'.txt';a.click();URL.revokeObjectURL(a.href);}
+async function prosesAnalisa(){
+if(!savedata.folder)return;
+const bulan=parseInt($('pilihBulan').value,10),tahun=parseInt($('pilihTahun').value,10);
+const nama=savedata.fileSO(bulan,tahun);
+const j=await savedata.baca(nama);
+if(!j){
+$('infoSetup').textContent='⚠️ '+nama+' belum ketemu di folder '+savedata.namaFolder+' beb.';
+$('hasilAnalisa').innerHTML='<p style="text-align:center;color:#c62828">⚠️ '+nama+' belum ada di folder '+savedata.namaFolder+' beb.</p>';
+return;}
+const so=ambilArray(j).map(r=>({
+kode:String(ambilField(r,['kode','coa'])||'').trim(),
+s_awal:Number(ambilField(r,['s_awal','sawal'])||0)||0,
+s_akhir:Number(ambilField(r,['s_akhir','sakhir','saldo'])||0)||0
+})).filter(r=>r.kode);
+/* buang kode induk kalau ada anaknya beb */
+const daun=so.filter(r=>!so.some(o=>o.kode!==r.kode&&o.kode.length>r.kode.length&&o.kode.startsWith(r.kode)));
+function jumlah(prefixDaftar,kecuali){
+return daun.filter(r=>prefixDaftar.some(p=>r.kode.startsWith(p))&&!(kecuali||[]).some(p=>r.kode.startsWith(p)))
+.reduce((s,r)=>s+Math.abs(r.s_akhir),0);}
+const aktivaLancar=jumlah(['11']);
+const persediaan=jumlah(['115']);
+const hutangLancar=jumlah(['21']);
+const totalAktiva=jumlah(['1']);
+const totalKewajiban=jumlah(['2']);
+const modal=jumlah(['3'],['32','33']);
+let laba=0;
+for(const r of so)if(r.kode==='32')laba+=r.s_akhir;
+const quick=aktivaLancar-persediaan;
+const namaBulan=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+const tglAkhir=new Date(tahun,bulan,0).getDate();
+function header(){
+const l=[];
+if(savedata.company.nama)l.push(' '+savedata.company.nama.toUpperCase());
+if(savedata.company.alamat)l.push(' '+savedata.company.alamat);
+l.push(' '+'='.repeat(28));
+l.push('');
+l.push(' Analisa laporan Keuangan');
+l.push(' '+'-'.repeat(24));
+return l;}
+function blokRatio(pembilang,penyebut){
+return [
+'       Rp '+padLeft(formatUang(pembilang),18),
+'       '+'-'.repeat(21)+' x 100 % = '+padLeft(formatPersen(pembilang,penyebut),7)+' %',
+'       Rp '+padLeft(formatUang(penyebut),18)];}
+const L=[];
+L.push(...header());
+L.push(' Periode : '+tglAkhir+' '+namaBulan[bulan]+' '+tahun);
+L.push(' Suatu Ratio yang menunjukkan  tingkat kemampuan  perusahaan  saat ini');
+L.push(' maka dari  Laporan Keuangan  diatas  dapat  ditunjukkan  kemampuannya');
+L.push(' adalah sebagai berikut :');
+L.push('');
+L.push(' 1. Ratio Likuiditas :');
+L.push('    Suatu Ratio yang menunjukkan  tingkat  kemampuan  perusahaan untuk');
+L.push('    dapat memenuhi kewajiban jangka pendek dengan segera.');
+L.push('');
+L.push('    a. Current Ratio : Perbandingan antara aktiva lancar dengan hutang');
+L.push('                       lancar, atau :');
+L.push(...blokRatio(aktivaLancar,hutangLancar));
+L.push('       Penjelasan    : Dari seluruh  Hutang Lancar  Perusahaan dijamin');
+L.push('                       dengan Aktiva Lancar sebesar   '+formatPersen(aktivaLancar,hutangLancar)+' %');
+L.push('                       Ini berarti bahwa dari Rp 100,00  Hutang Lancar');
+L.push('                       dijamin dengan Aktiva Lancar sebesar Rp   '+formatPersen(aktivaLancar,hutangLancar));
+L.push('');
+L.push('    b. Quick Ratio   : Perbandingan antara aktiva lancar  minus perse-');
+L.push('                       diaan dengan hutang lancar, atau :');
+L.push(...blokRatio(quick,hutangLancar));
+L.push('       Penjelasan    : Dari seluruh  Hutang Lancar  Perusahaan dijamin');
+L.push('                       dengan  aktiva lancar  minus persediaan  adalah');
+L.push('                       sebesar   '+formatPersen(quick,hutangLancar)+' %');
+L.push('                       Ini berarti bahwa dari Rp 100,00  hutang lancar');
+L.push('                       perusahaan  dijamin  dengan Aktiva Lancar minus');
+L.push('                       persediaan sebesar Rp   '+formatPersen(quick,hutangLancar));
+L.push('');
+L.push(' 2. Ratio Solvabilitas');
+L.push('    Suatu Ratio yang menunjukkan kemampuan dari perusahaan untuk melu-');
+L.push('    nasi seluruh kewajibannya apabila terjadi likudasi');
+L.push('');
+L.push('    a. Total Debt To Total Asset :  Perbandingan  antar  jumlah aktiva');
+L.push('                       dengan jumlah kewajiban, atau');
+L.push(...blokRatio(totalAktiva,totalKewajiban));
+L.push('       Penjelasan    : Dari seluruh Kewajiban perusahaan dijamin deng-');
+L.push('                       an Aktiva sebesar   '+formatPersen(totalAktiva,totalKewajiban)+' %');
+L.push('                       Ini berarti bahwa Rp 100,00 Kewajiban perusaha-');
+L.push('                       an dijamin dengan aktiva sebesar Rp   '+formatPersen(totalAktiva,totalKewajiban));
+L.push('');
+L.push('    b. Total Debt To Equity :  Perbandingan  antar jumlah modal dengan');
+L.push('                       jumlah kewajiban, atau');
+L.push(...blokRatio(modal,totalKewajiban));
+L.push('       Penjelasan    : Dari seluruh Kewajiban perusahaan dijamin deng-');
+L.push('                       an Modal sebesar    '+formatPersen(modal,totalKewajiban)+' %');
+L.push('                       Ini berarti bahwa Rp 100,00 kewajiban perusaha-');
+L.push('                       an dijamin dengan Modal sebesar Rp    '+formatPersen(modal,totalKewajiban));
+L.push('');
+L.push('');
+L.push(...header());
+L.push(' 3. Ratio Rentabilitas');
+L.push('    Suatu Ratio yang menunjukkan tingkat  kemampuan  perusahaan untuk');
+L.push('    menghasilkan Laba :');
+L.push('');
+L.push('    a. Rentabilitas Ekonomis');
+L.push('       Suatu  ratio  yang  menunjukkan  tingkat  kemampuan perusahaan');
+L.push('       untuk  menghasilkan  laba  (laba sebelum bunga)  dengan  total');
+L.push('       harta yang digunakan untuk operasi perusahaan ');
+L.push(...blokRatio(laba,totalAktiva));
+L.push('       Penjelasan    : ini berarti  bahwa  kemampuan perusahaan untuk');
+L.push('                       menghasilkan  laba  sebelum bunga dengan total');
+L.push('                       harta yang digunakan untuk  operasi perusahaan');
+L.push('                       adalah sebesar  '+formatPersen(laba,totalAktiva)+' % ');
+L.push('');
+L.push('    b. Rentabilitas Modal Sendiri');
+L.push('       Suatu  ratio  yang  menunjukkan  tingkat  kemampuan perusahaan');
+L.push('       untuk  menghasilkan  laba  dengan  total  modal yang digunakan');
+L.push('       untuk operasi perusahaan ');
+L.push(...blokRatio(laba,modal));
+L.push('       Penjelasan     : ini berarti  bahwa  kemampuan perusahaan untuk');
+L.push('                        menghasilkan laba adalah  sebesar '+formatPersen(laba,modal)+' % dari');
+L.push('                        total  Modal  yang   digunakan  untuk  operasi');
+L.push('                        perusahaan');
+$('hasilAnalisa').innerHTML='<pre class="report-text">'+L.join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';
+$('infoSetup').textContent='✅ '+(savedata.company.nama||'(company belum diisi)')+' - Analisa dari '+savedata.namaFolder+'\\'+nama+' beb. Aktiva Lancar '+formatUang(aktivaLancar)+', Hutang Lancar '+formatUang(hutangLancar)+', Persediaan '+formatUang(persediaan)+', Total Aktiva '+formatUang(totalAktiva)+', Total Kewajiban '+formatUang(totalKewajiban)+', Modal '+formatUang(modal)+', Laba '+formatUang(laba)+'.';}
+mulai();
+</script>
+</body>
+</html>

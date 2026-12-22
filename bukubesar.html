@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>RANGKUMAN MUTASI SETAHUN</title>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box; font-family:"MS Sans Serif", Tahoma, sans-serif; margin:0; padding:0;}
+body{background:#008080; padding:15px; min-height:100vh; display:flex; justify-content:center; align-items:flex-start;}
+.window{border:3px outset #fff; background:#C0C0C0; width:1185px; max-width:98vw; display:flex; flex-direction:column; box-shadow:4px 4px 12px rgba(0,0,0,0.6);}
+.title-bar{background:#000080; color:white; padding:6px 10px; display:flex; justify-content:space-between; font-size:12pt; font-weight:bold;}
+.header-judul{text-align:center; padding:6px 0;}
+.header-judul h1{font-family:"Times New Roman", serif; font-size:16pt; font-weight:bold; letter-spacing:0.5px;}
+.header-judul div{font-size:11pt;}
+.top-bar{display:flex; justify-content:space-between; align-items:center; padding:5px 10px; font-size:11pt; gap:10px;}
+#searchCOA{border:2px inset #fff; background:#FFF; width:240px; padding:4px 6px; font-size:11pt; outline:none;}
+#searchCOA:focus{background:#FFFFE1;}
+.cek-nol{display:flex; align-items:center; gap:5px; font-weight:bold; cursor:pointer; background:#FFFF99; border:1px solid #808080; padding:4px 8px;}
+.cek-nol input{width:16px; height:16px; cursor:pointer; accent-color:#000080;}
+#jamNow{font-family:"Courier New", monospace; font-size:12pt; font-weight:bold;}
+#infoData{background:#FFFF99; border:1px solid #808080; padding:4px 8px; font-size:11pt; font-weight:bold; color:#800000; text-align:center; margin:0 6px;}
+#statusPath{background:#000; color:#10b981; font-size:9pt; padding:4px 8px; margin:0 6px 4px 6px;}
+#btnIzinkan{display:none; margin:0 6px 4px 6px; background:#FFC107; font-weight:bold; padding:5px; cursor:pointer; border:1px outset #fff;}
+.toolbar{display:flex; gap:3px; padding:4px 6px; justify-content:flex-end; flex-wrap:wrap;}
+.btn-vfp{border:1px outset #fff; background:#D4D0C8; padding:4px 8px; font-size:10pt; font-weight:bold; cursor:pointer; white-space:nowrap; height:28px;}
+.btn-keluar{background:#FFB0B0!important; color:#800000!important;}
+.btn-excel{background:#C8E6C9!important; color:#1B5E20!important;}
+.grid-wrap{background:white; border:2px inset #fff; margin:4px 6px 6px 6px; overflow-y:scroll; overflow-x:auto; height:420px; outline:none;}
+#tblMts{border-collapse:collapse; width:100%; background:white; table-layout:fixed;}
+#tblMts th{background:#D4D0C8; border:1px solid #808080; padding:2px 4px; font-size:10px; text-align:center; position:sticky; top:0; z-index:1;}
+#tblMts td{border:1px solid #C0C0C0; padding:1px 5px; font-size:10px; line-height:15px; font-family:"Courier New", monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#tblMts th:nth-child(1), #tblMts td:nth-child(1){width:45px; text-align:center;}
+#tblMts th:nth-child(2), #tblMts td:nth-child(2){width:70px; text-align:center;}
+#tblMts th:nth-child(3), #tblMts td:nth-child(3){width:220px; text-align:left;}
+#tblMts th:nth-child(4), #tblMts td:nth-child(4){width:100px; text-align:center;}
+#tblMts th:nth-child(5), #tblMts td:nth-child(5){width:150px; text-align:right;}
+#tblMts th:nth-child(6), #tblMts td:nth-child(6){width:140px; text-align:right;}
+#tblMts th:nth-child(7), #tblMts td:nth-child(7){width:140px; text-align:right;}
+#tblMts th:nth-child(8), #tblMts td:nth-child(8){width:150px; text-align:right; background:#E8F5E9;}
+tr.pemisah td{background:#C0C0C0!important; height:8px; padding:0; line-height:8px; font-size:1px; border-left:none; border-right:none;}
+tr:hover td{background:#000080!important; color:yellow!important;}
+tr.pemisah:hover td{background:#C0C0C0!important;}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="title-bar"><span>RANGKUMAN MUTASI SETAHUN</span><span>_ □ X</span></div>
+  <div class="header-judul"><h1>TABEL RANGKUMAN MUTASI SETAHUN</h1><div id="judulData">Baca MTS Januari sampai Desember Beb</div></div>
+  <div id="statusPath">Baca folder data beb...</div>
+  <button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+  <div class="top-bar">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <b>Search COA :</b>
+      <input id="searchCOA" placeholder="Ketik COA / Rekening..." oninput="loadData()">
+      <button class="btn-vfp" onclick="document.getElementById('searchCOA').value='';loadData()">X</button>
+      <label class="cek-nol"><input type="checkbox" id="cekSembunyiNol" onchange="loadData()"> Sembunyikan nilai 0</label>
+    </div>
+    <div id="jamNow">--:--:--</div>
+  </div>
+  <div id="infoData">Data belum dibaca Beb</div>
+  <div class="toolbar">
+    <button class="btn-vfp" onclick="muatDariFolder()">Refresh</button>
+    <button class="btn-vfp btn-excel" onclick="exportExcel()">Export Excel</button>
+    <button class="btn-vfp" onclick="document.getElementById('gridWrap').scrollTop=0">Top</button>
+    <button class="btn-vfp" onclick="let g=document.getElementById('gridWrap');g.scrollTop=g.scrollHeight">Bottom</button>
+    <button class="btn-vfp btn-keluar" onclick="window.location.href='dashboard.html'">Keluar</button>
+  </div>
+  <div class="grid-wrap" id="gridWrap" tabindex="0">
+    <table id="tblMts">
+      <thead><tr><th>NO</th><th>COA</th><th>REKENING</th><th>TANGGAL</th><th>SALDO AWAL</th><th>MDEBET</th><th>MKREDIT</th><th>SALDO AKHIR</th></tr></thead>
+      <tbody id="bodyMts"></tbody>
+    </table>
+  </div>
+  <div style="background:#E0E0E0; border-top:2px solid #000; padding:6px 10px; font-size:11pt; font-weight:bold; display:flex; justify-content:space-between; margin:0 6px 6px 6px;"><span id="totalInfo">Total: 0 baris</span><span>Urut COA kepala, di dalamnya Januari - Desember Beb!</span></div>
+</div>
+<script>
+let folderData=null, namaFolder='', tahun='', dataUrut=[];
+
+/* urut kepala beb, sama kayak di script jurnalmu: teks, bukan angka */
+function urutKode(a,b){
+  const ka=String(a).trim(), kb=String(b).trim();
+  return ka<kb?-1:ka>kb?1:0;
+}
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req=indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded=function(){req.result.createObjectStore('config');};
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+async function ambilConfig(key){
+  const db=await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req=db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess=function(){resolve(req.result||null);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+function ambilArray(j){
+  if(Array.isArray(j))return j;
+  if(j&&typeof j==='object')for(const k in j)if(Array.isArray(j[k]))return j[k];
+  return[];
+}
+async function bacaFileJSON(namaList){
+  for(const nama of namaList){
+    try{
+      const h=await folderData.getFileHandle(nama);
+      const f=await h.getFile();
+      if(f.size>0)return {nama,isi:ambilArray(JSON.parse(await f.text()))};
+    }catch(e){}
+  }
+  return {nama:namaList[0],isi:[]};
+}
+function sembunyiNol(){return document.getElementById('cekSembunyiNol').checked;}
+function formatR(a){
+  if(sembunyiNol()&&!parseFloat(a))return '';
+  return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});
+}
+
+async function mintaIzin(){
+  if(!folderData)return window.location.href='index.html';
+  if(await folderData.requestPermission({mode:'readwrite'})==='granted'){
+    document.getElementById('btnIzinkan').style.display='none';
+    muatDariFolder();
+  }else alert('Izin folder ditolak beb.');
+}
+async function muatDariFolder(){
+  const folder=await ambilConfig('folderData');
+  let periode=null;
+  try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+  if(!periode)periode=await ambilConfig('periodeLogin');
+  if(!folder||!periode){
+    document.getElementById('statusPath').innerText='Belum login beb, balik ke index dulu ya.';
+    setTimeout(()=>window.location.href='index.html',1200);
+    return;
+  }
+  folderData=folder; namaFolder=folder.name; tahun=String(periode.tahun);
+  if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+    document.getElementById('statusPath').innerText='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';
+    document.getElementById('btnIzinkan').style.display='block';
+    return;
+  }
+  document.getElementById('btnIzinkan').style.display='none';
+  const yy=tahun.slice(-2);
+
+  /* nama rekening dari ACCOUNT.json beb */
+  const akun=await bacaFileJSON(['ACCOUNT.json','account.json','Account.json']);
+  const namaCOA={};
+  akun.isi.forEach(r=>{
+    const kode=String(r.kode??r.Kode??r.KODE??r.COA??r.coa??'').trim();
+    if(kode)namaCOA[kode]=String(r.nama??r.Nama??r.NAMA??r.REKENING??'').trim();
+  });
+
+  /* mutasi per COA per bulan, dari MTS beb: Tgl, Kode, Debet, Kredit */
+  const mutasi={};   /* mutasi[coa][bulan] = {debet,kredit} */
+  const rincian=[];
+  for(let b=1;b<=12;b++){
+    const mm=String(b).padStart(2,'0');
+    const nama='MTS'+mm+yy+'.json';
+    const hasil=await bacaFileJSON([nama,nama.toLowerCase()]);
+    rincian.push(nama+' ('+hasil.isi.length+')');
+    hasil.isi.forEach(r=>{
+      const coa=String(r.Kode||r.coa||'').trim();
+      if(!coa)return;
+      if(!namaCOA[coa])namaCOA[coa]='';
+      mutasi[coa]=mutasi[coa]||{};
+      mutasi[coa][b]=mutasi[coa][b]||{debet:0,kredit:0};
+      mutasi[coa][b].debet+=parseFloat(r.Debet??r.debet)||0;
+      mutasi[coa][b].kredit+=parseFloat(r.Kredit??r.kredit)||0;
+    });
+  }
+
+  /* saldo awal per COA per bulan, dari SO beb: kode, s_awal */
+  const saldoAwalSO={};
+  for(let b=1;b<=12;b++){
+    const mm=String(b).padStart(2,'0');
+    const hasil=await bacaFileJSON(['so'+mm+yy+'.json','SO'+mm+yy+'.json']);
+    hasil.isi.forEach(r=>{
+      const coa=String(r.kode??r.Kode??r.COA??'').trim();
+      if(!coa)return;
+      if(!namaCOA[coa])namaCOA[coa]=String(r.rekening??r.Rekening??'').trim();
+      saldoAwalSO[coa]=saldoAwalSO[coa]||{};
+      saldoAwalSO[coa][b]=parseFloat(r.s_awal??r.SAWAL??r.sawal)||0;
+    });
+  }
+
+  /* susun beb: COA urut kepala, di dalamnya Januari-Desember */
+  dataUrut=[];
+  Object.keys(namaCOA).sort(urutKode).forEach(coa=>{
+    let saldoJalan=0;
+    for(let b=1;b<=12;b++){
+      const mm=String(b).padStart(2,'0');
+      const akhir=new Date(+tahun,b,0).getDate();
+      const m=(mutasi[coa]&&mutasi[coa][b])||{debet:0,kredit:0};
+      const sawal=(saldoAwalSO[coa]&&saldoAwalSO[coa][b]!==undefined)
+        ? saldoAwalSO[coa][b] : saldoJalan;
+      const sakhir=sawal+m.debet-m.kredit;
+      saldoJalan=sakhir;
+      dataUrut.push({
+        COA:coa, REKENING:namaCOA[coa],
+        TANGGAL:String(akhir).padStart(2,'0')+'-'+mm+'-'+tahun,
+        SAWAL:sawal, MDEBET:m.debet, MKREDIT:m.kredit, SAKHIR:sakhir
+      });
+    }
+  });
+
+  document.getElementById('judulData').innerText=
+    'File MTS01'+yy+' sampai MTS12'+yy+' Beb - Tahun '+tahun+' Beb';
+  document.getElementById('statusPath').innerText=
+    '✅ Baca dari folder '+namaFolder+'\\ '+rincian.join(' + ')+' Beb';
+  loadData();
+}
+function getTampil(){
+  const kw=document.getElementById('searchCOA').value.trim().toLowerCase();
+  let tampil=dataUrut;
+  if(kw)tampil=tampil.filter(r=>r.COA.toLowerCase().includes(kw)||r.REKENING.toLowerCase().includes(kw));
+  if(sembunyiNol())tampil=tampil.filter(r=>r.SAWAL||r.MDEBET||r.MKREDIT||r.SAKHIR);
+  return tampil;
+}
+function loadData(){
+  const tampil=getTampil();
+  const jmlCOA=new Set(tampil.map(r=>r.COA)).size;
+  document.getElementById('infoData').innerText=
+    'Rangkuman MTS tahun '+tahun+' Beb - '+jmlCOA+' COA - '+tampil.length+' baris Beb'+
+    (sembunyiNol()?' - nilai 0 disembunyikan Beb':'');
+  document.getElementById('totalInfo').innerText='Total: '+tampil.length+' baris | '+jmlCOA+' COA';
+  if(!tampil.length){
+    document.getElementById('bodyMts').innerHTML=
+      '<tr><td colspan=8 style="text-align:center; padding:20px; color:#800000;">Tidak ada data Beb</td></tr>';
+    return;
+  }
+  let html='', coaLalu='';
+  tampil.forEach((r,i)=>{
+    /* spasi pemisah antar COA beb */
+    if(i>0&&r.COA!==coaLalu)html+='<tr class="pemisah"><td colspan=8></td></tr>';
+    coaLalu=r.COA;
+    html+='<tr><td>'+(i+1)+'</td>'+
+      '<td style="font-weight:bold;">'+r.COA+'</td><td>'+r.REKENING+'</td><td>'+r.TANGGAL+'</td>'+
+      '<td>'+formatR(r.SAWAL)+'</td><td>'+formatR(r.MDEBET)+'</td>'+
+      '<td>'+formatR(r.MKREDIT)+'</td><td>'+formatR(r.SAKHIR)+'</td></tr>';
+  });
+  document.getElementById('bodyMts').innerHTML=html;
+}
+function exportExcel(){
+  const tampil=getTampil();
+  if(!tampil.length){alert('Tidak ada data Beb!');return;}
+  let baris=['COA;REKENING;TANGGAL;SALDO AWAL;MUTASI DEBET;MUTASI KREDIT;SALDO AKHIR'];
+  tampil.forEach(r=>{
+    baris.push([r.COA,r.REKENING,r.TANGGAL,
+      String(r.SAWAL).replace('.',','),String(r.MDEBET).replace('.',','),
+      String(r.MKREDIT).replace('.',','),String(r.SAKHIR).replace('.',',')].join(';'));
+  });
+  let blob=new Blob(['\ufeff'+baris.join('\r\n')],{type:'text/csv'});
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='rangkuman_mts'+tahun+'.csv';
+  a.click();
+}
+setInterval(()=>{let d=new Date();document.getElementById('jamNow').innerText=
+  String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');},1000);
+window.onload=muatDariFolder;
+</script>
+</body>
+</html>

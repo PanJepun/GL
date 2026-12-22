@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Company</title>
+<style>
+*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,sans-serif;margin:0;padding:0}
+body{background:#008080;padding:15px;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
+.window{border:3px outset #fff;background:#C0C0C0;width:720px;max-width:98vw;box-shadow:4px 4px 12px rgba(0,0,0,.6)}
+.title-bar{background:#000080;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;font-size:12pt;font-weight:bold}
+.header-judul{text-align:center;padding:8px 0}
+.header-judul h1{font-family:"Times New Roman",serif;font-size:18pt}
+.header-judul div{font-size:11pt}
+#infoCompany{background:#FFFF99;border:1px solid #808080;padding:6px 8px;font-size:11pt;font-weight:bold;color:#800000;text-align:center;margin:0 8px 8px 8px;white-space:pre-wrap}
+#btnIzinkan{display:none;margin:0 8px 8px 8px;background:#FFC107;font-weight:bold;padding:6px;cursor:pointer;border:1px outset #fff;width:calc(100% - 16px)}
+.form{padding:0 14px 6px 14px}
+.form-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11pt;font-weight:bold}
+.form-row label{width:170px;flex-shrink:0}
+.form-row input,.form-row textarea{flex:1;border:2px inset #fff;background:#FFFF99;padding:6px;font-size:12pt;font-weight:bold;font-family:inherit}
+.form-row textarea{height:64px;resize:vertical}
+.toolbar{display:flex;gap:6px;justify-content:flex-end;padding:8px 14px 14px 14px}
+.btn-vfp{border:1px outset #fff;background:#D4D0C8;padding:6px 14px;font-size:11pt;font-weight:bold;cursor:pointer}
+.btn-simpan{background:#00FF00!important;color:#000080!important}
+.btn-keluar{background:#FFB0B0!important;color:#800000!important}
+.preview{background:#1e2a47;color:#FFD700;margin:0 14px 10px 14px;padding:12px;border-radius:8px;text-align:center}
+.preview .nama{font-size:20px;font-weight:700}
+.preview .alamat{font-size:12px;color:#fff;margin-top:4px;white-space:pre-wrap}
+.preview .user{font-size:12px;color:#aaa;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="window">
+<div class="title-bar"><span>SETUP COMPANY - NAMA PERUSAHAAN</span><span>_ □ X</span></div>
+<div class="header-judul"><h1>SETUP COMPANY</h1><div>Nama Perusahaan, Alamat, dan User Beb - tersimpan ke company.json di folder data</div></div>
+<div id="infoCompany">Memuat folder data beb...</div>
+<button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+<div class="preview">
+<div class="nama" id="prevNama">Nama Perusahaan</div>
+<div class="alamat" id="prevAlamat">Alamat</div>
+<div class="user" id="prevUser">User: -</div>
+</div>
+<div class="form">
+<div class="form-row"><label>Nama Perusahaan :</label><input id="namaPerusahaan" placeholder="Contoh: Museum Puri Lukisan" oninput="preview()"></div>
+<div class="form-row"><label>Alamat :</label><textarea id="alamatPerusahaan" placeholder="Contoh: Jl. Raya Ubud, Gianyar, Bali" oninput="preview()"></textarea></div>
+<div class="form-row"><label>User :</label><input id="userPerusahaan" placeholder="Contoh: ADMIN" oninput="preview()"></div>
+</div>
+<div class="toolbar">
+<button class="btn-vfp btn-simpan" onclick="simpanCompany()">💾 SIMPAN</button>
+<button class="btn-vfp" onclick="muatCompany()">Refresh</button>
+<button class="btn-vfp btn-keluar" onclick="window.location.href='dashboard.html'">Keluar</button>
+</div>
+</div>
+<script>
+let folderData=null,namaFolder='';
+const $=id=>document.getElementById(id);
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+function preview(){
+$('prevNama').innerText=$('namaPerusahaan').value.trim()||'Nama Perusahaan';
+$('prevAlamat').innerText=$('alamatPerusahaan').value.trim()||'Alamat';
+$('prevUser').innerText='User: '+($('userPerusahaan').value.trim()||'-');
+document.title='Setup Company - '+($('namaPerusahaan').value.trim()||'Company');
+}
+async function mintaIzin(){
+if(!folderData)return window.location.href='index.html';
+if(await folderData.requestPermission({mode:'readwrite'})==='granted'){
+$('btnIzinkan').style.display='none';muatCompany();
+}else alert('Izin folder ditolak beb.');
+}
+async function muatCompany(){
+folderData=await ambilConfig('folderData');
+let periode=null;
+try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+if(!periode)periode=await ambilConfig('periodeLogin');
+if(!folderData||!periode){
+$('infoCompany').innerText='Belum login beb, balik ke index dulu ya.';
+setTimeout(()=>window.location.href='index.html',1200);return;
+}
+namaFolder=folderData.name;
+if(await folderData.queryPermission({mode:'readwrite'})!=='granted'){
+$('infoCompany').innerText='Folder: '+namaFolder+' - Chrome minta izin sekali beb, klik tombol kuning.';
+$('btnIzinkan').style.display='block';return;
+}
+$('btnIzinkan').style.display='none';
+let company=null;
+try{
+const h=await folderData.getFileHandle('company.json');
+const f=await h.getFile();
+if(f.size>0)company=JSON.parse(await f.text());
+}catch(e){}
+if(!company){
+try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}
+}
+if(company){
+$('namaPerusahaan').value=company.nama||company.namaPerusahaan||'';
+$('alamatPerusahaan').value=company.alamat||'';
+$('userPerusahaan').value=company.user||'';
+$('infoCompany').innerText='✅ Baca company.json dari folder '+namaFolder+' beb';
+}else{
+$('namaPerusahaan').value='Museum Puri Lukisan';
+$('userPerusahaan').value='ADMIN';
+$('infoCompany').innerText='Belum ada company.json di folder '+namaFolder+' beb, isi terus SIMPAN ya.';
+}
+preview();
+}
+async function simpanCompany(){
+if(!folderData)return alert('Folder belum nyambung beb, masuk dari index dulu!');
+const company={
+nama:$('namaPerusahaan').value.trim(),
+alamat:$('alamatPerusahaan').value.trim(),
+user:$('userPerusahaan').value.trim()
+};
+if(!company.nama)return alert('Nama Perusahaan wajib diisi beb!');
+const h=await folderData.getFileHandle('company.json',{create:true});
+const w=await h.createWritable();
+await w.write(JSON.stringify(company,null,2));
+await w.close();
+localStorage.setItem('company_login',JSON.stringify(company));
+$('infoCompany').innerText='✅ Tersimpan ke '+namaFolder+'\\company.json beb\n'+company.nama+' | '+company.alamat+' | User: '+company.user;
+alert('✓ Company tersimpan beb!\n'+company.nama);
+preview();
+}
+muatCompany();
+</script>
+</body>
+</html>

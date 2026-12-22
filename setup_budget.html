@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Set Up Budget - Beb</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+body{background:#f1f5f9;color:#111;padding:8px}
+.container{width:fit-content;max-width:98vw;margin:0 auto}
+#statusPath{font-size:11px;color:#10b981;margin-bottom:6px;background:#000;padding:5px 8px;border-radius:6px;width:760px;max-width:98vw}
+#btnIzinkan{display:none;background:#FFC107;color:#000;margin-bottom:6px}
+.btn{padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:12px}
+.window{background:#fff;border:1px solid #cbd5e1;width:760px;max-width:98vw}
+.title-bar{background:#1e3a5f;color:#fff;padding:7px 12px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.title-bar select,.title-bar input{padding:4px 6px;border-radius:4px;border:none;font-size:13px;font-weight:700}
+.table-scroll{height:calc(100vh - 220px);overflow:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead{background:#1677e8;position:sticky;top:0;z-index:2}
+th{color:#fff;font-size:12px;font-weight:700;padding:6px 4px;border:1px solid #0f5fc0;text-align:center}
+td{border:1px solid #e2e8f0;padding:2px 3px;background:#fff}
+td input{width:100%;border:1px solid #e5e7eb;border-radius:3px;padding:3px 5px;font-size:12px;outline:none}
+td input:focus{border-color:#1677e8;background:#eff6ff}
+td.tengah input{text-align:center}
+td.angka input{text-align:right;font-family:"Courier New",monospace}
+tr.selected td{background:#fef9c3}
+.total-bar{display:flex;gap:0;border-top:2px solid #1e3a5f;font-size:12px;font-weight:700;background:#f8fafc}
+.total-bar div{padding:7px 8px}
+.total-bar .lbl{width:330px;text-align:right}
+.total-bar .val{width:150px;text-align:right;font-family:"Courier New",monospace}
+.total-bar .selisih{flex:1;text-align:right}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#e2e8f0;border-top:1px solid #cbd5e1}
+.toolbar button{flex:1;min-width:78px;padding:8px 4px;border:none;border-radius:6px;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.b-nav{background:#1677e8}.b-add{background:#16a34a}.b-edit{background:#f97316}
+.b-proces{background:#FFC107;color:#000!important}.b-exit{background:#dc2626}
+#popupCOA{position:fixed;top:3%;left:50%;transform:translateX(-50%);width:680px;max-width:96vw;height:92vh;background:#C0C0C0;border:3px outset #808080;display:none;z-index:999;flex-direction:column}
+#popupCOA h3{background:#000080;color:#fff;margin:0;padding:4px 6px;font-size:13px}
+#popupCOA .cari{width:98%;margin:2px;padding:4px;font-size:13px}
+#popupCOA .wrap{flex:1;overflow:auto;background:#fff}
+#tabelPopupCOA{width:100%;border-collapse:collapse;table-layout:auto}
+#tabelPopupCOA th{background:#C0C0C0;color:#000;position:sticky;top:0;font-size:12px;padding:3px 4px;border:1px solid #808080}
+#tabelPopupCOA td{font-size:12px;padding:3px 4px;border:1px solid #ccc;white-space:nowrap}
+#tabelPopupCOA tr.popup-selected td{background:#000080!important;color:#fff!important}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="statusPath">Set Up Budget Beb - Baca folder data beb...</div>
+<button class="btn" id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+
+<div class="window">
+<div class="title-bar">
+<span id="judulBudget">Set Up Budget On December 2026</span>
+<span>
+<select id="pilihBulan">
+<option value="1">January</option><option value="2">February</option><option value="3">March</option>
+<option value="4">April</option><option value="5">May</option><option value="6">June</option>
+<option value="7">July</option><option value="8">August</option><option value="9">September</option>
+<option value="10">October</option><option value="11">November</option><option value="12">December</option>
+</select>
+<input type="number" id="pilihTahun" value="2026" style="width:76px">
+</span>
+</div>
+
+<div class="table-scroll" id="scrollBudget"><table>
+<colgroup><col style="width:90px"><col style="width:240px"><col style="width:150px"><col style="width:150px"><col style="width:44px"></colgroup>
+<thead><tr><th>Kode</th><th>Nama Perkiraan</th><th>Debet</th><th>Kredit</th><th>×</th></tr></thead>
+<tbody id="tbodyBudget"></tbody>
+</table></div>
+
+<div class="total-bar">
+<div class="lbl">TOTAL :</div>
+<div class="val" id="totalDebet">0,00</div>
+<div class="val" id="totalKredit">0,00</div>
+<div class="selisih" id="totalSelisih">Selisih : 0,00</div>
+</div>
+
+<div class="toolbar">
+<button class="b-nav" onclick="navigasi('first')">First</button>
+<button class="b-nav" onclick="navigasi('prev')">Prev</button>
+<button class="b-nav" onclick="navigasi('next')">Next</button>
+<button class="b-nav" onclick="navigasi('last')">Last</button>
+<button class="b-add" onclick="tambahBaris()">Add</button>
+<button class="b-edit" onclick="editBaris()">Edit</button>
+<button class="b-proces" onclick="proces()">Proces</button>
+<button class="b-exit" onclick="window.location.href='dashboard.html'">Exit</button>
+</div>
+</div>
+</div>
+
+<div id="popupCOA"><h3>PILIH COA [ENTER Pilih] [ESC Tutup] - Double Klik</h3>
+<input type="text" id="cariCOA" class="cari" placeholder="Cari kode/nama... Enter = pilih paling atas Beb">
+<div style="display:flex;gap:4px;padding:2px;background:#E8E8E8;align-items:center">
+<button class="btn" onclick="setFilterChat('')" id="btnChatSemua" style="background:yellow;font-weight:bold">Semua</button>
+<button class="btn" onclick="setFilterChat('Umum')" id="btnChatUmum">🟢 Umum Saja</button>
+<button class="btn" onclick="setFilterChat('Khusus')" id="btnChatKhusus">🔴 Khusus Saja</button>
+<span id="infoChat" style="font-size:12px"></span></div>
+<div class="wrap"><table id="tabelPopupCOA"><thead><tr><th>Kode</th><th>Nama</th><th>Khusus / Umum</th></tr></thead><tbody></tbody></table></div>
+<button class="btn" onclick="tutupPopup()">Tutup [ESC]</button></div>
+
+<script>
+/* ===== folder data, titipan index sama kayak COA beb ===== */
+window.savedata={folder:null,namaFolder:''};
+const savedata=window.savedata;
+const $=id=>document.getElementById(id);
+const statusPath=$('statusPath');
+const NAMA_BULAN=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+let dataBudget=[],masterCOA=[],indexTerpilih=-1;
+
+function namaFileBudget(){
+  return 'BG'+String($('pilihBulan').value).padStart(2,'0')+String($('pilihTahun').value).slice(-2)+'.json';
+}
+function formatAngka(a){return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});}
+function parseAngka(s){
+  if(typeof s==='number')return s;
+  return parseFloat(String(s||'').replace(/\./g,'').replace(',','.'))||0;
+}
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req=indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded=function(){req.result.createObjectStore('config');};
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+async function ambilConfig(key){
+  const db=await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req=db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess=function(){resolve(req.result||null);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+function ambilArray(j){
+  if(Array.isArray(j))return j;
+  if(j&&typeof j==='object')for(const k in j)if(Array.isArray(j[k]))return j[k];
+  return[];
+}
+async function bacaJSON(nama){
+  try{
+    const h=await savedata.folder.getFileHandle(nama);
+    const f=await h.getFile();
+    if(f.size>0)return ambilArray(JSON.parse(await f.text()));
+  }catch(e){}
+  return null;
+}
+async function mintaIzin(){
+  if(!savedata.folder)return window.location.href='index.html';
+  if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){
+    $('btnIzinkan').style.display='none';
+    mulai();
+  }else alert('Izin folder ditolak beb.');
+}
+async function mulai(){
+  const folder=await ambilConfig('folderData');
+  let periode=null;
+  try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+  if(!periode)periode=await ambilConfig('periodeLogin');
+  if(!folder||!periode){
+    statusPath.innerText='Belum login beb, balik ke index dulu ya.';
+    setTimeout(()=>window.location.href='index.html',1200);
+    return;
+  }
+  savedata.folder=folder; savedata.namaFolder=folder.name;
+  $('pilihBulan').value=parseInt(periode.bulan);
+  $('pilihTahun').value=periode.tahun;
+  if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+    statusPath.innerText='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';
+    $('btnIzinkan').style.display='block';
+    return;
+  }
+  $('btnIzinkan').style.display='none';
+
+  const akun=await bacaJSON('ACCOUNT.json')||await bacaJSON('account.json')||[];
+  masterCOA=akun.map(r=>({
+    kode:String(r.kode??r.Kode??r.KODE??'').trim(),
+    nama:String(r.nama??r.Nama??r.NAMA??'').trim(),
+    chat:String(r.chat??r.CHAT??'Umum').trim()||'Umum'
+  })).filter(x=>x.kode);
+
+  await muatBudget();
+}
+async function muatBudget(){
+  $('judulBudget').innerText='Set Up Budget On '+NAMA_BULAN[$('pilihBulan').value]+' '+$('pilihTahun').value;
+  const isi=await bacaJSON(namaFileBudget());
+  dataBudget=(isi||[]).map(r=>({
+    kode:String(r.kode??r.Kode??r.KODE??'').trim(),
+    nama:String(r.nama??r.Nama??r.NAMA??r.keterangan??'').trim(),
+    debet:parseAngka(r.debet??r.Debet??r.DEBET??0),
+    kredit:parseAngka(r.kredit??r.Kredit??r.KREDIT??0)
+  })).filter(x=>x.kode||x.nama);
+  indexTerpilih=dataBudget.length?0:-1;
+  statusPath.innerText=isi
+    ? 'Set Up Budget Beb ✅ - '+dataBudget.length+' baris - Baca dari folder '+savedata.namaFolder+'\\'+namaFileBudget()+' Beb'
+    : 'Budget bulan ini belum ada Beb, isi terus klik Proces buat bikin '+namaFileBudget()+' di folder '+savedata.namaFolder;
+  render();
+}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function render(){
+  $('tbodyBudget').innerHTML=dataBudget.map((x,i)=>`<tr data-index="${i}"${i===indexTerpilih?' class="selected"':''}>
+    <td class="tengah"><input data-f="kode" value="${esc(x.kode)}"></td>
+    <td><input data-f="nama" value="${esc(x.nama)}"></td>
+    <td class="angka"><input data-f="debet" value="${formatAngka(x.debet)}"></td>
+    <td class="angka"><input data-f="kredit" value="${formatAngka(x.kredit)}"></td>
+    <td style="text-align:center"><button class="btn" style="background:#dc2626;color:#fff;padding:2px 8px" onclick="hapusBaris(${i})">×</button></td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:16px;color:#808080">Kosong beb, klik Add.</td></tr>';
+  hitungTotal();
+  pasangFormatAngka();
+}
+function ambilDariTabel(){
+  document.querySelectorAll('#tbodyBudget tr[data-index]').forEach(tr=>{
+    const i=parseInt(tr.dataset.index);
+    tr.querySelectorAll('input[data-f]').forEach(inp=>{
+      const f=inp.dataset.f;
+      dataBudget[i][f]=(f==='debet'||f==='kredit')?parseAngka(inp.value):inp.value.trim();
+    });
+  });
+}
+function hitungTotal(){
+  let d=0,k=0;
+  document.querySelectorAll('#tbodyBudget tr[data-index]').forEach(tr=>{
+    d+=parseAngka(tr.querySelector('[data-f="debet"]').value);
+    k+=parseAngka(tr.querySelector('[data-f="kredit"]').value);
+  });
+  $('totalDebet').innerText=formatAngka(d);
+  $('totalKredit').innerText=formatAngka(k);
+  $('totalSelisih').innerText='Selisih : '+formatAngka(d-k);
+  $('totalSelisih').style.color=Math.abs(d-k)<0.005?'#16a34a':'#dc2626';
+}
+function pasangFormatAngka(){
+  document.querySelectorAll('#tbodyBudget input[data-f="debet"],#tbodyBudget input[data-f="kredit"]').forEach(inp=>{
+    inp.addEventListener('input',function(){
+      let v=this.value.replace(/[^\d,]/g,'');
+      let bagian=v.split(',');
+      let bulat=bagian[0].replace(/^0+(?=\d)/,'');
+      bulat=bulat.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+      this.value=bagian.length>1?bulat+','+bagian[1].slice(0,2):bulat;
+      hitungTotal();
+    });
+    inp.addEventListener('focus',function(){this.select();});
+    inp.addEventListener('blur',function(){this.value=formatAngka(parseAngka(this.value));hitungTotal();});
+    inp.addEventListener('keydown',function(e){
+      if(e.key!=='Enter')return;
+      e.preventDefault();
+      const tr=this.closest('tr');
+      if(this.dataset.f==='debet'){
+        const kredit=tr.querySelector('[data-f="kredit"]');
+        kredit.focus();kredit.select();
+      }else{
+        ambilDariTabel();
+        const i=parseInt(tr.dataset.index);
+        if(i>=dataBudget.length-1){tambahBaris();}
+        else fokusBaris(i+1);
+      }
+    });
+  });
+  document.querySelectorAll('#tbodyBudget input[data-f="kode"]').forEach(inp=>{
+    inp.addEventListener('keydown',function(e){
+      if(e.key!=='Enter')return;
+      e.preventDefault();
+      const tr=this.closest('tr');
+      const kode=this.value.trim();
+      const coa=masterCOA.find(x=>x.kode===kode);
+      if(!kode||!coa){bukaPopupCOA(parseInt(tr.dataset.index));return;}
+      tr.querySelector('[data-f="nama"]').value=coa.nama;
+      const debet=tr.querySelector('[data-f="debet"]');
+      debet.focus();debet.select();
+    });
+    inp.addEventListener('blur',function(){
+      const tr=this.closest('tr');
+      const namaInp=tr.querySelector('[data-f="nama"]');
+      if(!namaInp.value.trim()){
+        const f=masterCOA.find(x=>x.kode===this.value.trim());
+        if(f)namaInp.value=f.nama;
+      }
+    });
+  });
+}
+$('tbodyBudget').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-index]');
+  if(!tr)return;
+  indexTerpilih=parseInt(tr.dataset.index);
+  document.querySelectorAll('#tbodyBudget tr').forEach(r=>r.classList.remove('selected'));
+  tr.classList.add('selected');
+});
+function fokusBaris(i){
+  if(i<0||i>=dataBudget.length)return;
+  indexTerpilih=i;
+  render();
+  const tr=document.querySelector('#tbodyBudget tr[data-index="'+i+'"]');
+  if(tr){tr.scrollIntoView({block:'nearest'});tr.querySelector('[data-f="kode"]').focus();}
+}
+window.navigasi=function(arah){
+  ambilDariTabel();
+  if(arah==='first')fokusBaris(0);
+  else if(arah==='last')fokusBaris(dataBudget.length-1);
+  else if(arah==='prev')fokusBaris(Math.max(0,indexTerpilih-1));
+  else if(arah==='next')fokusBaris(Math.min(dataBudget.length-1,indexTerpilih+1));
+};
+window.tambahBaris=function(){
+  ambilDariTabel();
+  dataBudget.push({kode:'',nama:'',debet:0,kredit:0});
+  fokusBaris(dataBudget.length-1);
+};
+window.editBaris=function(){
+  if(indexTerpilih<0)return alert('Klik barisnya dulu Beb');
+  fokusBaris(indexTerpilih);
+};
+window.hapusBaris=function(i){
+  ambilDariTabel();
+  if(!confirm('Hapus budget '+dataBudget[i].kode+' - '+dataBudget[i].nama+' Beb?'))return;
+  dataBudget.splice(i,1);
+  indexTerpilih=Math.min(indexTerpilih,dataBudget.length-1);
+  render();
+};
+window.proces=async function(){
+  ambilDariTabel();
+  dataBudget=dataBudget.filter(x=>x.kode||x.nama);
+  dataBudget.sort((a,b)=>String(a.kode).localeCompare(String(b.kode)));
+  try{
+    const h=await savedata.folder.getFileHandle(namaFileBudget(),{create:true});
+    const w=await h.createWritable();
+    await w.write(JSON.stringify(dataBudget,null,2));
+    await w.close();
+    indexTerpilih=dataBudget.length?0:-1;
+    render();
+    statusPath.innerText='Set Up Budget Beb ✅ - '+dataBudget.length+' baris - Kesimpan di folder '+savedata.namaFolder+'\\'+namaFileBudget()+' Beb';
+    alert('✓ Budget kesimpan Beb ke '+namaFileBudget()+', '+dataBudget.length+' baris.');
+  }catch(e){alert('Gagal save ke folder beb: '+e.message);}
+};
+$('pilihBulan').onchange=muatBudget;
+$('pilihTahun').onchange=muatBudget;
+
+/* ===== popup COA beb, Kode kosong + Enter ===== */
+let barisAktifPopup=-1,filterChat='',waktuBukaPopup=0,timerCariCOA=null;
+function bukaPopupCOA(indexBaris){
+  barisAktifPopup=indexBaris;filterChat='';
+  $('btnChatSemua').style.background='yellow';
+  $('btnChatUmum').style.background='#E0E0E0';
+  $('btnChatKhusus').style.background='#E0E0E0';
+  waktuBukaPopup=Date.now();
+  $('popupCOA').style.display='flex';
+  $('cariCOA').value='';loadPopupCOA('');
+  setTimeout(()=>$('cariCOA').focus(),50);
+}
+window.tutupPopup=function(){
+  $('popupCOA').style.display='none';
+  if(barisAktifPopup>=0){
+    const tr=document.querySelector('#tbodyBudget tr[data-index="'+barisAktifPopup+'"]');
+    if(tr)tr.querySelector('[data-f="kode"]').focus();
+  }
+};
+window.setFilterChat=function(v){
+  filterChat=v;
+  $('btnChatSemua').style.background=v===''?'yellow':'#E0E0E0';
+  $('btnChatUmum').style.background=v==='Umum'?'#90EE90':'#E0E0E0';
+  $('btnChatKhusus').style.background=v==='Khusus'?'#FFB6C1':'#E0E0E0';
+  loadPopupCOA($('cariCOA').value);$('cariCOA').focus();
+};
+function loadPopupCOA(f=''){
+  f=String(f||'').toLowerCase();
+  let filtered=masterCOA.filter(c=>{
+    if(!(c.kode.toLowerCase().includes(f)||c.nama.toLowerCase().includes(f)))return false;
+    if(filterChat&&c.chat.toLowerCase()!==filterChat.toLowerCase())return false;
+    return true;
+  }).sort((a,b)=>a.kode.localeCompare(b.kode));
+  document.querySelector('#tabelPopupCOA tbody').innerHTML=filtered.slice(0,500).map((c,i)=>{
+    const khusus=c.chat.toLowerCase()==='khusus';
+    return `<tr data-kode="${esc(c.kode)}" data-nama="${esc(c.nama)}" class="${i===0?'popup-selected':''}" onclick="pilihBarisPopup(this)" ondblclick="pilihCOA('${esc(c.kode)}','${esc(c.nama).replace(/'/g,'')}')">
+    <td style="text-align:center;width:70px">${esc(c.kode)}</td><td>${esc(c.nama)}</td>
+    <td style="${khusus?'background:#FFD0D0;color:#800000;font-weight:bold':'background:#D0FFD0;color:#006000'};text-align:center;width:110px">${khusus?'🔴 KHUSUS':'🟢 UMUM'}</td></tr>`;
+  }).join('')||'<tr><td colspan="3">Kosong - COA belum ada Beb</td></tr>';
+  $('infoChat').innerText=filterChat?`Filter: ${filterChat} (${filtered.length})`:`Semua (${filtered.length})`;
+}
+window.pilihBarisPopup=function(tr){
+  document.querySelectorAll('#tabelPopupCOA tbody tr').forEach(r=>r.classList.remove('popup-selected'));
+  tr.classList.add('popup-selected');
+};
+window.pilihCOA=function(kode,nama){
+  $('popupCOA').style.display='none';
+  const tr=document.querySelector('#tbodyBudget tr[data-index="'+barisAktifPopup+'"]');
+  if(!tr)return;
+  tr.querySelector('[data-f="kode"]').value=kode;
+  tr.querySelector('[data-f="nama"]').value=nama;
+  const debet=tr.querySelector('[data-f="debet"]');
+  debet.focus();debet.select();
+};
+function pilihCOAFromPopup(){
+  const sel=document.querySelector('#tabelPopupCOA tbody tr.popup-selected');
+  if(sel)pilihCOA(sel.dataset.kode,sel.dataset.nama);
+}
+$('cariCOA').addEventListener('input',e=>{
+  clearTimeout(timerCariCOA);
+  timerCariCOA=setTimeout(()=>loadPopupCOA(e.target.value),150);
+});
+$('cariCOA').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&Date.now()-waktuBukaPopup<300){e.preventDefault();return;}
+  if(e.key==='Enter'){e.preventDefault();pilihCOAFromPopup();return;}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const rows=[...document.querySelectorAll('#tabelPopupCOA tbody tr')];
+    if(!rows.length)return;
+    let idx=rows.findIndex(r=>r.classList.contains('popup-selected'));
+    idx=e.key==='ArrowDown'?Math.min(idx+1,rows.length-1):Math.max(idx-1,0);
+    pilihBarisPopup(rows[idx]);rows[idx].scrollIntoView({block:'nearest'});
+  }
+  if(e.key==='Escape'){e.preventDefault();tutupPopup();}
+});
+
+mulai();
+</script>
+</body>
+</html>

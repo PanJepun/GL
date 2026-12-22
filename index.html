@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Museum - Login</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.box{max-width:640px;margin:40px auto;background:#fff;padding:24px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+h2{margin-top:0}
+label{font-size:13px;font-weight:600;color:#555;display:block;margin-top:14px}
+input,select{padding:9px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px;width:100%;box-sizing:border-box;margin-top:5px}
+button{padding:11px 18px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;color:#fff;background:#1a73e8;margin-top:16px;width:100%}
+button.hijau{background:#2e7d32}
+button.abu{background:#6c757d}
+#infoFolder{background:#fffbe6;border:1px solid #f0c040;padding:12px;border-radius:4px;font-size:13px;margin-top:14px;white-space:pre-wrap}
+.row{display:flex;gap:10px}.row>div{flex:1}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🏛️ Sistem Museum Puri Lukisan</h2>
+
+<div id="infoFolder">Memeriksa folder data beb...</div>
+<button id="btnFolder" onclick="pilihFolder()">📁 Pilih Folder Save Data</button>
+<button id="btnIzinkan" class="abu" style="display:none" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+
+<label>Tanggal Login / Periode</label>
+<div class="row">
+  <div>
+    <select id="pilihBulan">
+      <option value="1">January</option><option value="2">February</option>
+      <option value="3">March</option><option value="4">April</option>
+      <option value="5">May</option><option value="6">June</option>
+      <option value="7">July</option><option value="8">August</option>
+      <option value="9">September</option><option value="10">October</option>
+      <option value="11">November</option><option value="12">December</option>
+    </select>
+  </div>
+  <div><input type="number" id="pilihTahun" value="2026"></div>
+</div>
+
+<button class="hijau" onclick="masukSistem()">▶ Masuk Sistem</button>
+</div>
+
+<script>
+let folderHandle = null;
+
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req = indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded = function(){ req.result.createObjectStore('config'); };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+async function simpanConfig(key,value){
+  const db = await bukaDB();
+  return new Promise(function(resolve,reject){
+    const tx = db.transaction('config','readwrite');
+    tx.objectStore('config').put(value,key);
+    tx.oncomplete = resolve;
+    tx.onerror = function(){ reject(tx.error); };
+  });
+}
+async function ambilConfig(key){
+  const db = await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req = db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess = function(){ resolve(req.result || null); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+
+async function cekFolderAwal(){
+  const info = document.getElementById('infoFolder');
+  if(!window.showDirectoryPicker){
+    info.textContent = '⚠️ Browser ini nggak dukung pilih folder beb, pakai Chrome ya.';
+    return;
+  }
+  try{ folderHandle = await ambilConfig('folderData'); }
+  catch(e){ folderHandle = null; }
+
+  if(!folderHandle){
+    info.textContent = '👋 Pertama kali sistem jalan beb.\nKlik tombol di bawah, pilih folder buat save data JSON-nya.';
+    return;
+  }
+  const izin = await folderHandle.queryPermission({mode:'readwrite'});
+  document.getElementById('btnFolder').textContent = '📁 Ganti Folder Save Data';
+  if(izin === 'granted'){
+    info.textContent = '✅ Data kesimpen di folder: ' + folderHandle.name + '\nLangsung pilih periode terus Masuk Sistem beb.';
+  }else{
+    info.textContent = '📁 Data kesimpen di folder: ' + folderHandle.name + '\nChrome minta izin lagi beb, klik Izinkan Akses Folder.';
+    document.getElementById('btnIzinkan').style.display = '';
+  }
+}
+
+async function pilihFolder(){
+  try{
+    folderHandle = await window.showDirectoryPicker({mode:'readwrite'});
+    await simpanConfig('folderData', folderHandle);
+    document.getElementById('btnIzinkan').style.display = 'none';
+    document.getElementById('btnFolder').textContent = '📁 Ganti Folder Save Data';
+    document.getElementById('infoFolder').textContent =
+      '✅ Folder save data dipilih beb: ' + folderHandle.name + '\nBerikutnya sistem langsung ingat folder ini.';
+  }catch(e){
+    if(e.name !== 'AbortError') alert('Gagal pilih folder beb: ' + e.message);
+  }
+}
+
+async function mintaIzin(){
+  if(!folderHandle) return pilihFolder();
+  const izin = await folderHandle.requestPermission({mode:'readwrite'});
+  if(izin === 'granted'){
+    document.getElementById('btnIzinkan').style.display = 'none';
+    document.getElementById('infoFolder').textContent =
+      '✅ Data kesimpen di folder: ' + folderHandle.name + '\nLangsung pilih periode terus Masuk Sistem beb.';
+  }else{
+    alert('Izin folder ditolak beb, sistem nggak bisa baca/save data.');
+  }
+}
+
+function namaPeriode(bulan,tahun){
+  return String(bulan).padStart(2,'0') + String(tahun).slice(-2);
+}
+
+async function cekAtauBuatFile(namaFile, isiAwal){
+  try{
+    const handle = await folderHandle.getFileHandle(namaFile);
+    const file = await handle.getFile();
+    if(file.size > 0){
+      const j = JSON.parse(await file.text());
+      return {status:'sudah ada', data: Array.isArray(j) ? {data:j} : j};
+    }
+  }catch(e){
+    if(e.name !== 'NotFoundError') throw e;
+  }
+  const handleBaru = await folderHandle.getFileHandle(namaFile, {create:true});
+  const writable = await handleBaru.createWritable();
+  await writable.write(JSON.stringify(isiAwal, null, 2));
+  await writable.close();
+  return {status:'baru dibuat', data: Array.isArray(isiAwal) ? {data:isiAwal} : isiAwal};
+}
+
+async function masukSistem(){
+  if(!folderHandle){
+    alert('Pilih folder save data dulu beb.');
+    return pilihFolder();
+  }
+  let izin = await folderHandle.queryPermission({mode:'readwrite'});
+  if(izin !== 'granted'){
+    await mintaIzin();
+    izin = await folderHandle.queryPermission({mode:'readwrite'});
+    if(izin !== 'granted') return;
+  }
+
+  const bulan = parseInt(document.getElementById('pilihBulan').value, 10);
+  const tahun = parseInt(document.getElementById('pilihTahun').value, 10);
+  const periode = namaPeriode(bulan, tahun);
+
+  try{
+    await cekAtauBuatFile('GL'  + periode + '.json', {periode:periode, bulan:bulan, tahun:tahun, jenis:'GL',  data:[]});
+    await cekAtauBuatFile('MTS' + periode + '.json', {periode:periode, bulan:bulan, tahun:tahun, jenis:'MTS', data:[]});
+    await cekAtauBuatFile('SO'  + periode + '.json', {periode:periode, bulan:bulan, tahun:tahun, jenis:'SO',  data:[]});
+    await cekAtauBuatFile('BG'  + periode + '.json', {periode:periode, bulan:bulan, tahun:tahun, jenis:'BG',  data:[]});
+    await cekAtauBuatFile('ACCOUNT.json', []);
+
+    localStorage.setItem('periode_login', JSON.stringify({bulan:bulan, tahun:tahun, periode:periode}));
+    await simpanConfig('periodeLogin', {bulan:bulan, tahun:tahun, periode:periode});
+
+    /* langsung jalankan dashboard beb */
+    window.location.href = 'dashboard.html';
+  }catch(e){
+    alert('Gagal cek/buat file data beb: ' + e.message);
+  }
+}
+
+const sekarang = new Date();
+document.getElementById('pilihBulan').value = sekarang.getMonth() + 1;
+document.getElementById('pilihTahun').value = sekarang.getFullYear();
+cekFolderAwal();
+</script>
+</body>
+</html>

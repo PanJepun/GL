@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Receivable</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.control-panel{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:1180px;margin:0 auto 20px auto;display:flex;flex-wrap:wrap;gap:15px;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:13px;font-weight:600;color:#555}
+select,input[type=number],input[type=text]{padding:8px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px}
+.checkbox-group{display:flex;align-items:center;gap:6px;padding-bottom:8px;font-size:14px}
+button{padding:10px 18px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8;color:#fff}.btn-print{background:#2e7d32;color:#fff}
+.btn-abu{background:#6c757d;color:#fff}.btn-ungu{background:#6a1b9a;color:#fff}.btn-oranye{background:#ef6c00;color:#fff}
+#btnIzinkan{display:none;background:#FFC107;color:#000}
+.report-paper{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:1180px;margin:0 auto;overflow-x:auto}
+pre.report-text{font-family:'Courier New',monospace;font-size:11px;line-height:1.35;margin:0;white-space:pre;color:#000}
+#infoSetup{max-width:1180px;margin:0 auto 12px auto;background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap}
+#panelData{display:none;max-width:1180px;margin:20px auto 0 auto;background:#fff;padding:20px;border-radius:8px;overflow-x:auto}
+#panelData table{border-collapse:collapse;width:100%;font-size:12px}
+#panelData th,#panelData td{border:1px solid #ccc;padding:4px 7px;white-space:nowrap}
+#panelData thead{background:#e8f0fe}
+#panelData td.angka,#panelData th.angka{text-align:right;font-family:'Courier New',monospace}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+body{background:none;padding:0}
+.control-panel,#infoSetup,#panelData{display:none!important}
+.report-paper{box-shadow:none;padding:0;max-width:100%;overflow:visible;border-radius:0}
+pre.report-text{font-size:8pt;line-height:1.25}
+}
+</style>
+</head>
+<body>
+<div id="infoSetup">Memuat dari folder data beb...</div>
+<div class="control-panel">
+<div class="form-group"><label>Bulan</label>
+<select id="pilihBulan">
+<option value="1">January</option><option value="2">February</option><option value="3">March</option>
+<option value="4">April</option><option value="5">May</option><option value="6">June</option>
+<option value="7">July</option><option value="8">August</option><option value="9">September</option>
+<option value="10">October</option><option value="11">November</option><option value="12">December</option>
+</select></div>
+<div class="form-group"><label>Tahun</label><input type="number" id="pilihTahun" value="2026" style="width:80px"></div>
+<div class="form-group"><label>Kode AR (pisah koma)</label><input type="text" id="kodeAR" value="113,114" style="width:110px"></div>
+<div class="checkbox-group"><input type="checkbox" id="hideZero"><label for="hideZero">Sembunyikan baris 0 semua</label></div>
+<button class="btn-primary" onclick="prosesAR()">Tampilkan AR</button>
+<button class="btn-oranye" id="btnLihat" onclick="lihatData()">👁 Lihat Data SO</button>
+<button class="btn-print" onclick="cetakPDF()">Cetak / PDF Landscape</button>
+<button class="btn-ungu" onclick="downloadTXT()">Download .TXT</button>
+<button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
+<button class="btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+</div>
+<div class="report-paper" id="hasilAR"><p style="text-align:center;color:#777">Memuat AR beb...</p></div>
+<div id="panelData"></div>
+<script>
+window.savedata={folder:null,namaFolder:'',company:{nama:'',alamat:'',user:''},
+fileSO(bulan,tahun){return 'SO'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
+async baca(namaFile){
+for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
+try{const h=await this.folder.getFileHandle(nama);const f=await h.getFile();
+if(f.size>0)return JSON.parse(await f.text());}catch(e){}}
+return null;}};
+const savedata=window.savedata;const $=id=>document.getElementById(id);
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){if(Array.isArray(j.data))return j.data;if(Array.isArray(j.baris))return j.baris;for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
+async function mintaIzin(){if(!savedata.folder)return window.location.href='index.html';if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){$('btnIzinkan').style.display='none';mulai();}else alert('Izin folder ditolak beb.');}
+async function mulai(){
+const folder=await ambilConfig('folderData');let periode=null;
+try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+if(!periode)periode=await ambilConfig('periodeLogin');
+if(!folder||!periode){$('infoSetup').textContent='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
+savedata.folder=folder;savedata.namaFolder=folder.name;
+$('pilihBulan').value=parseInt(periode.bulan);$('pilihTahun').value=periode.tahun;
+if(await folder.queryPermission({mode:'readwrite'})!=='granted'){$('infoSetup').textContent='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';$('btnIzinkan').style.display='block';return;}
+$('btnIzinkan').style.display='none';
+/* HEADER dari Setup Company beb */
+let company=await savedata.baca('company.json');
+if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
+if(company&&company.nama){
+savedata.company={nama:company.nama,alamat:company.alamat||'',user:company.user||''};
+localStorage.setItem('company_login',JSON.stringify(savedata.company));
+document.title='Account Receivable - '+company.nama;
+}else alert('Nama Company belum diisi beb, isi dulu di Setup > Setup Company ya.');
+prosesAR();}
+function ambilField(r,daftar){
+const o={};for(const k in r)o[k.toUpperCase()]=r[k];
+for(const n of daftar){const v=o[n.toUpperCase()];if(v!==undefined&&v!==null&&v!=='')return v;}
+return '';}
+function normalSO(baris){
+return baris.map(r=>({
+kode:String(ambilField(r,['kode','coa'])||'').trim(),
+nama:String(ambilField(r,['nama','keterangan','description','ket','name','customer'])||'').trim(),
+s_awal:Number(ambilField(r,['s_awal','sawal'])||0)||0,
+s_akhir:Number(ambilField(r,['s_akhir','sakhir','saldo'])||0)||0,
+m_debet:Number(ambilField(r,['m_debet','debet','debit'])||0)||0,
+m_kredit:Number(ambilField(r,['m_kredit','kredit','credit'])||0)||0,
+y_debet:ambilField(r,['y_debet','ytd_debet','y_debit']),
+raw:r}));}
+async function muatAR(){
+const bulan=parseInt($('pilihBulan').value,10),tahun=parseInt($('pilihTahun').value,10);
+const nama=savedata.fileSO(bulan,tahun);
+const j=await savedata.baca(nama);
+if(!j)return{nama,bulan,tahun,baris:null,semua:0};
+const so=normalSO(ambilArray(j));
+const prefix=$('kodeAR').value.split(',').map(s=>s.trim()).filter(Boolean);
+let ar=so.filter(r=>prefix.some(p=>r.kode.startsWith(p)));
+/* buang kode induk kalau ada anaknya beb, biar nggak dobel */
+ar=ar.filter(r=>!ar.some(o=>o.kode!==r.kode&&o.kode.length>r.kode.length&&o.kode.startsWith(r.kode)));
+ar.sort((a,b)=>a.kode.localeCompare(b.kode,undefined,{numeric:true}));
+const baris=ar.map(r=>({
+kode:r.kode,
+nama:r.nama||r.kode,
+last:r.s_awal,
+add:r.m_debet,
+pay:r.m_kredit,
+ending:r.s_akhir,
+ytd:r.y_debet===''?r.m_debet:(Number(r.y_debet)||0),
+raw:r.raw}));
+return{nama,bulan,tahun,baris,semua:so.length};}
+async function lihatData(){
+const panel=$('panelData');
+if(panel.style.display==='block'){panel.style.display='none';$('btnLihat').textContent='👁 Lihat Data SO';return;}
+if(!savedata.folder){alert('Folder belum ketitip beb.');return;}
+panel.style.display='block';$('btnLihat').textContent='🙈 Sembunyikan Data SO';panel.innerHTML='<h3>Memuat beb...</h3>';
+const{nama,baris}=await muatAR();
+if(!baris){panel.innerHTML='<h3>⚠️ '+nama+' belum ada / kosong di folder '+savedata.namaFolder+' beb.</h3>';return;}
+let html='<h3>👁 Kode AR dari '+nama+' beb: '+baris.length+' baris</h3><table><thead><tr><th>No</th><th>Kode</th><th>Description</th><th class="angka">Last Month (s_awal)</th><th class="angka">Additional (m_debet)</th><th class="angka">Payment (m_kredit)</th><th class="angka">Ending (s_akhir)</th><th class="angka">YTD</th></tr></thead><tbody>';
+baris.forEach((r,i)=>{html+='<tr><td>'+(i+1)+'</td><td>'+r.kode+'</td><td>'+r.nama.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</td><td class="angka">'+formatUang(r.last)+'</td><td class="angka">'+formatUang(r.add)+'</td><td class="angka">'+formatUang(r.pay)+'</td><td class="angka">'+formatUang(r.ending)+'</td><td class="angka">'+formatUang(r.ytd)+'</td></tr>';});
+panel.innerHTML=html+'</tbody></table>';panel.scrollIntoView({behavior:'smooth'});}
+function cetakPDF(){
+const pre=document.querySelector('#hasilAR pre.report-text');
+if(!pre){alert('Tampilkan AR-nya dulu beb.');return;}
+window.print();}
+function downloadTXT(){
+const pre=document.querySelector('#hasilAR pre.report-text');
+if(!pre){alert('Tampilkan AR-nya dulu beb.');return;}
+const blob=new Blob([pre.textContent.replace(/\r?\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='Account_Receivable_'+$('pilihBulan').value+'_'+$('pilihTahun').value+'.txt';a.click();URL.revokeObjectURL(a.href);}
+function formatUang(nilai){if(Math.abs(nilai)<0.005)return"0,00";const p=Math.abs(nilai).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return nilai<0?'('+p.join(',')+')':p.join(',');}
+function padRight(s,len){s=String(s);return s.length>=len?s.substring(0,len):s+' '.repeat(len-s.length);}
+function padLeft(s,len){s=String(s);return s.length>=len?s:' '.repeat(len-s.length)+s;}
+async function prosesAR(){
+if(!savedata.folder)return;
+const{nama,bulan,tahun,baris,semua}=await muatAR();
+if(!baris){
+$('infoSetup').textContent='⚠️ '+nama+' belum ketemu di folder '+savedata.namaFolder+' beb.';
+$('hasilAR').innerHTML='<p style="text-align:center;color:#c62828">⚠️ '+nama+' belum ada di folder '+savedata.namaFolder+' beb.</p>';
+return;}
+const namaBulan=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+const tglAkhir=new Date(tahun,bulan,0).getDate();
+const hideZero=$('hideZero').checked;
+const tampil=baris.filter(r=>!(hideZero&&Math.abs(r.last)<0.005&&Math.abs(r.add)<0.005&&Math.abs(r.pay)<0.005&&Math.abs(r.ending)<0.005));
+let totLast=0,totAdd=0,totPay=0,totEnding=0,totYtd=0;
+tampil.forEach(r=>{totLast+=r.last;totAdd+=r.add;totPay+=r.pay;totEnding+=r.ending;totYtd+=r.ytd;});
+const W=132,lines=[];
+if(savedata.company.nama)lines.push(savedata.company.nama.toUpperCase());
+if(savedata.company.alamat)lines.push(savedata.company.alamat);
+lines.push('-'.repeat(20));
+lines.push('');
+lines.push(padRight('',45)+'ACCOUNT RECEIVABLE');
+lines.push(padRight('Month : '+tglAkhir+' '+namaBulan[bulan]+' '+tahun,118)+'Page :    1');
+lines.push('='.repeat(W));
+lines.push(padRight('',38)+padLeft('BALANCE',18)+'  '+padLeft('',18)+'  '+padLeft('',18)+'  '+padLeft('ENDING',18)+'  '+padLeft('YEAR TO DATE',18));
+lines.push(padRight('NO.  DESCRIPTION',38)+padLeft('LAST MONTH',18)+'  '+padLeft('ADDITIONAL',18)+'  '+padLeft('PAYMENT',18)+'  '+padLeft('BALANCE',18)+'  '+padLeft('TRANSACTION',18));
+lines.push(padRight('',5)+'-'.repeat(30)+'  '+'-'.repeat(18)+'  '+'-'.repeat(18)+'  '+'-'.repeat(18)+'  '+'-'.repeat(18)+'  '+'-'.repeat(18));
+if(!tampil.length)lines.push('  (Kode '+$('kodeAR').value+' nggak ketemu di '+nama+' beb)');
+tampil.forEach((r,i)=>{
+lines.push(padLeft(i+1,3)+'  '+padRight(r.nama.toUpperCase(),30)+'  '+
+padLeft(formatUang(r.last),18)+'  '+padLeft(formatUang(r.add),18)+'  '+
+padLeft(formatUang(r.pay),18)+'  '+padLeft(formatUang(r.ending),18)+'  '+
+padLeft(formatUang(r.ytd),18));});
+lines.push('='.repeat(W));
+lines.push(padRight('T O T A L',38)+padLeft(formatUang(totLast),18)+'  '+
+padLeft(formatUang(totAdd),18)+'  '+padLeft(formatUang(totPay),18)+'  '+
+padLeft(formatUang(totEnding),18)+'  '+padLeft(formatUang(totYtd),18));
+lines.push(padRight('',38)+'='.repeat(18)+'  '+'='.repeat(18)+'  '+'='.repeat(18)+'  '+'='.repeat(18)+'  '+'='.repeat(18));
+$('hasilAR').innerHTML='<pre class="report-text">'+lines.join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';
+const cek=totLast+totAdd-totPay-totEnding;
+$('infoSetup').textContent='✅ '+(savedata.company.nama||'(company belum diisi)')+' - AR kode '+$('kodeAR').value+' dari '+savedata.namaFolder+'\\'+nama+' ('+tampil.length+' dari '+semua+' baris SO) beb. Ending '+formatUang(totEnding)+(Math.abs(cek)<0.005?' (Last+Additional-Payment = Ending, BALANCE)':' (SELISIH cek '+formatUang(cek)+'!)');}
+mulai();
+</script>
+</body>
+</html>

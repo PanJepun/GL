@@ -1,0 +1,7076 @@
+[
+  {
+    "kode": "2",
+    "nama": "LIABLITY",
+    "golongan": "Hutang",
+    "level": "1",
+    "levell": "1",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "3",
+    "nama": "CAPITAL",
+    "golongan": "Modal",
+    "level": "1",
+    "levell": "1",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "4",
+    "nama": "INCOME",
+    "golongan": "Pendapatan",
+    "level": "1",
+    "levell": "1",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "5",
+    "nama": "BIAYA",
+    "golongan": "Biaya",
+    "level": "1",
+    "levell": "1",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "6",
+    "nama": "Expenses",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "12",
+    "nama": "FIXED ASSET",
+    "golongan": "Aktiva",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "13",
+    "nama": "Piutang",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "14",
+    "nama": "Kendaraan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "15",
+    "nama": "Gedung",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "16",
+    "nama": "Peralatan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "17",
+    "nama": "Alat Tulis Kantor",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "19",
+    "nama": "PENYUSUTAN PERATALAN",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "21",
+    "nama": "CURRENT LIABILITY",
+    "golongan": "Hutang",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "22",
+    "nama": "LONG TERM LIABILITY",
+    "golongan": "Hutang",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "31",
+    "nama": "OWNER EQUITY",
+    "golongan": "Modal",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "32",
+    "nama": "PROFIT LAST YEAR",
+    "golongan": "Modal",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "33",
+    "nama": "EARNING",
+    "golongan": "Modal",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "34",
+    "nama": "PREVAID ADVANCE",
+    "golongan": "Modal",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "41",
+    "nama": "INCOME",
+    "golongan": "Pendapatan",
+    "level": "1",
+    "levell": "1",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "42",
+    "nama": "KONSINYASI",
+    "golongan": "Pendapatan",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "43",
+    "nama": "DISCOUNT",
+    "golongan": "Pendapatan",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "44",
+    "nama": "BANCK CHARGE",
+    "golongan": "Pendapatan",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "51",
+    "nama": "BIAYA LANGSUNG",
+    "golongan": "Biaya",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "52",
+    "nama": "BIAYA OPERASI",
+    "golongan": "Biaya",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "54",
+    "nama": "OTHER EXPENSES",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "61",
+    "nama": "Biaya Rutin",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "62",
+    "nama": "Biaya Periodik",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "111",
+    "nama": "CASH",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "112",
+    "nama": "B A N K",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "113",
+    "nama": "ACCOUNT RECEIVABLE",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "114",
+    "nama": "OTHER RECEIVABLE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "115",
+    "nama": "OPERATING SUPLIES",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "116",
+    "nama": "PREPAID PAYMENT",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "117",
+    "nama": "OPERATING EQUIPMENT",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "118",
+    "nama": "PPH 25",
+    "golongan": "Aktiva",
+    "level": "2",
+    "levell": "2",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "121",
+    "nama": "LAND",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "122",
+    "nama": "BUILDING",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "123",
+    "nama": "INST. ELECT. & TLP   5TH",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "124",
+    "nama": "VEHICLE",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "125",
+    "nama": "EQUIPMENT",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "126",
+    "nama": "FURNITURE & PICTURE",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "127",
+    "nama": "UNIFORM",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "130",
+    "nama": "PARKIR & CANDI",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "136",
+    "nama": "SEKITAR GEDUNG TIMUR",
+    "golongan": "Aktiva",
+    "level": "1",
+    "levell": "1",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "137",
+    "nama": "RESTAURAN",
+    "golongan": "Aktiva",
+    "level": "1",
+    "levell": "1",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211",
+    "nama": "AP. SUPPLIER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "212",
+    "nama": "ACCRUED EXPENSES",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "213",
+    "nama": "OTHER PAYABLE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "215",
+    "nama": "SALES TAX",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "216",
+    "nama": "SALES SERVICE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "217",
+    "nama": "RESERVE LOSS & DEMAGE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "221",
+    "nama": "BANK LOAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "223",
+    "nama": "COK. PUTRA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "224",
+    "nama": "HUTANG PPH 21",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "225",
+    "nama": "HUTANG PAJAK 25",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "226",
+    "nama": "HUTANG  PPH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "311",
+    "nama": "OWNER EQUITY",
+    "golongan": "Modal",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "312",
+    "nama": "ADDITIONAL CAPITAL",
+    "golongan": "Modal",
+    "level": "2",
+    "levell": "2",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "411",
+    "nama": "ENTRANCE",
+    "golongan": "Pendapatan",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "412",
+    "nama": "FOOD SALES",
+    "golongan": "Pendapatan",
+    "level": "0",
+    "levell": "0",
+    "chat": "",
+    "ki": ""
+  },
+  {
+    "kode": "413",
+    "nama": "DONATION",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "414",
+    "nama": "EXHIBITION",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "415",
+    "nama": "WOOK SHOP",
+    "golongan": "Pendapatan",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "416",
+    "nama": "CONSIGMENT",
+    "golongan": "Pendapatan",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "417",
+    "nama": "OTHER SALES",
+    "golongan": "Pendapatan",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "511",
+    "nama": "COST ENTRANCE FEE",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "513",
+    "nama": "COST WORKSHOP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "514",
+    "nama": "COST OF EXIBITION",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "515",
+    "nama": "COST OF WOOK SHOP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "516",
+    "nama": "COST OF CONSIGMENT",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "517",
+    "nama": "COST OF OTHER SALES",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "520",
+    "nama": "BIAYA KARYAWAN",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "521",
+    "nama": "MARKETING",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "522",
+    "nama": "ADMINISTRASI & GANERAL",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "523",
+    "nama": "POMEC",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "524",
+    "nama": "PENYUSUTAN & AMORTISASI",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "525",
+    "nama": "OTHER SALES EXPENSES",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "541",
+    "nama": "DEPRICIATION & AMORT.",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "542",
+    "nama": "INTEREST EXPENSES",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "543",
+    "nama": "OWNING EXPENSES",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "544",
+    "nama": "OTHER EXPENSES",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1111",
+    "nama": "CASH",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1112",
+    "nama": "GENCASH",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1121",
+    "nama": "B A N K DANAMON",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1122",
+    "nama": "B A N K BCA",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1123",
+    "nama": "B A N K PERMATA 1",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1124",
+    "nama": "B A N K PERMATA 2",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1125",
+    "nama": "B A N K PERMATA 3",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1126",
+    "nama": "B A N K PERMATA 4",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1127",
+    "nama": "BANK BNI",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1128",
+    "nama": "BANK BCA EXHIBITION",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1131",
+    "nama": "AR CREDIT CARD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1132",
+    "nama": "AR VOUCHER JTB",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1133",
+    "nama": "AR VOUCHER WINDYS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1134",
+    "nama": "AR CAMPUHAN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1135",
+    "nama": "AR NEKA MUSEUM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1136",
+    "nama": "AR TAMPLATE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1137",
+    "nama": "AR SUMERTA GALLERY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1138",
+    "nama": "AR PAK SOEMANTRI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1139",
+    "nama": "AR THE ROYAL PITAMAHA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1140",
+    "nama": "AR PITAMAHA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1151",
+    "nama": "FOOD SUPLIES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1152",
+    "nama": "BEVERAGE SUPLIES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1153",
+    "nama": "GUEST SUPLIES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1154",
+    "nama": "PRINTING DICTIONARY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1155",
+    "nama": "OTHER SUPLIES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1156",
+    "nama": "LPG SUPLIES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1157",
+    "nama": "POOL MATERIAL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1159",
+    "nama": "KITCHEN SUPLIES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1161",
+    "nama": "DOWN PAYMENT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1162",
+    "nama": "PANDING DEPOSIT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1163",
+    "nama": "PPH 25 DIBAYAR DIMUKA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1164",
+    "nama": "PREPAID TAX",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1181",
+    "nama": "PPH DIBAYAR DIMUKA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1201",
+    "nama": "BPD - SPP",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1202",
+    "nama": "BPD - Sarpras",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1203",
+    "nama": "BPD - BOS",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1204",
+    "nama": "BPD - Penerimaan Lainnya",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1211",
+    "nama": "LAND 15TH",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1212",
+    "nama": "ACC. DEPRT. LAND",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1221",
+    "nama": "HP BUILDING  15TH",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1222",
+    "nama": "ACC. DEPR BUILDING",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1231",
+    "nama": "IV INST. ELECT. & TELP.",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1232",
+    "nama": "ACC. DEPR. INST. ELE & TL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1241",
+    "nama": "INIT. VALUE VEHICLE 5TH",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1242",
+    "nama": "ACC. DEPR. VEHICLE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1251",
+    "nama": "IV PRINTING",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1252",
+    "nama": "ACC. DEPR. PRINTING",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1261",
+    "nama": "AT COST FURN.&OFFC.EQ 5TH",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1262",
+    "nama": "ACC.DEPR. FURN.&OFFICE EQ",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1271",
+    "nama": "IV. UNIFORM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1272",
+    "nama": "ACC. DEPR. UNIFORM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1301",
+    "nama": "AT COST PARKIR & CANDI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1302",
+    "nama": "ACUM. DEP. PARK + CANDI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1303",
+    "nama": "Piutang BOS",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1331",
+    "nama": "OTHER ASSET",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "1341",
+    "nama": "PRE OPENING",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1342",
+    "nama": "ACCUM. AMORT. PRE OPENING",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1351",
+    "nama": "GEDUNG 2010",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "1401",
+    "nama": "Mobil",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1402",
+    "nama": "Akm Penyusutan Mobil",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1403",
+    "nama": "Motor",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1404",
+    "nama": "Akm Penyusutan Motor",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1501",
+    "nama": "Dapur",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1502",
+    "nama": "Gedung Barat",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1503",
+    "nama": "Gedung Selatan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1504",
+    "nama": "Gedung Tengah",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1505",
+    "nama": "Gedung Timur",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1506",
+    "nama": "Perpustakaan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1507",
+    "nama": "WC Siswa",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1508",
+    "nama": "Cocoa-Barat",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1509",
+    "nama": "Cocoa-Timur",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1510",
+    "nama": "Cocoa-WC",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1555",
+    "nama": "Akm Penyusutan Gedung",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1601",
+    "nama": "Peralatan Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1602",
+    "nama": "AC Ruangan Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1603",
+    "nama": "Access Point Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1604",
+    "nama": "CCTV Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1605",
+    "nama": "Meja dan Bangku Guru",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1606",
+    "nama": "Meja dan Bangku Siswa",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1607",
+    "nama": "Papan Administrasi Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1608",
+    "nama": "Papan Tulis",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1609",
+    "nama": "Proyektor Ruang Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1610",
+    "nama": "Speaker Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1611",
+    "nama": "Switch Internet Kelas",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1612",
+    "nama": "Peralatan Kantor dan UKS",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1613",
+    "nama": "Peralatan Ruang Guru",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1614",
+    "nama": "Peralatan Ruang Kepsek",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1615",
+    "nama": "Peralatan Ruang Waka",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1616",
+    "nama": "Peralatan UKS",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1617",
+    "nama": "Peralatan Lab Hotel",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1618",
+    "nama": "Peralatan Gedung Cocoa",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1619",
+    "nama": "Peralatan Kitchen",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1620",
+    "nama": "Peralatan Loundry",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1621",
+    "nama": "Peralatan PA",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1622",
+    "nama": "Peralatan Reception",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1623",
+    "nama": "Peralatan Restaurant",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1624",
+    "nama": "Peralatan Room",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1625",
+    "nama": "Peralatan SPA",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1626",
+    "nama": "Peralatan Lab Akuntansi",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1627",
+    "nama": "Peralatan Akuntansi",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1628",
+    "nama": "Peralatan Bisnis Center",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1629",
+    "nama": "Peralatan Lab Komputer",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1630",
+    "nama": "Peralatan Ruang Komputer",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1631",
+    "nama": "Peralatan Server",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1632",
+    "nama": "Perpustakaan dan BK",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1633",
+    "nama": "Buku Koleksi Perpustakaan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1634",
+    "nama": "Peralatan Perpustakaan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1635",
+    "nama": "Peralatan Ruang BK",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1701",
+    "nama": "Perlengkapan",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1702",
+    "nama": "ATK",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1703",
+    "nama": "Bahan Praktikum",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1704",
+    "nama": "Lampu",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1705",
+    "nama": "Baterai",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1706",
+    "nama": "Tinta Printer",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1707",
+    "nama": "Seragam Siswa",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1901",
+    "nama": "AKUM PERALATAN KELAS",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1902",
+    "nama": "AKUM PERALTAN KANTOR UKS",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1903",
+    "nama": "AKUM PERALATAN LAB",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1904",
+    "nama": "AKUM KOMPUTER",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1905",
+    "nama": "AKUM PERPUS DAN BK",
+    "golongan": "Lain-Lain",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "1906",
+    "nama": "AKUM LAB HOTEL",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "2100",
+    "nama": "Hutang Bangunan",
+    "golongan": "Hutang",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "2101",
+    "nama": "Hutang Gaji",
+    "golongan": "Hutang",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "2102",
+    "nama": "Hutang Seragam Siswa",
+    "golongan": "Hutang",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "3100",
+    "nama": "Modal Yayasan",
+    "golongan": "Modal",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "3101",
+    "nama": "Perubahan Modal",
+    "golongan": "Modal",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4101",
+    "nama": "SPP Siswa",
+    "golongan": "Pendapatan",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4102",
+    "nama": "Sarpras Siswa",
+    "golongan": "Pendapatan",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4103",
+    "nama": "Dana BOS",
+    "golongan": "Pendapatan",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4104",
+    "nama": "Penerimaan Lainnya",
+    "golongan": "Pendapatan",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4105",
+    "nama": "Jasa Giro dan Bunga Bank",
+    "golongan": "Pendapatan",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4111",
+    "nama": "ENTRANCE FEE",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4112",
+    "nama": "EXIBITION",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4121",
+    "nama": "WORKSHOP",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4122",
+    "nama": "FOOD SALES",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4123",
+    "nama": "BEVERAGE SALES",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4211",
+    "nama": "GIFT SHOP",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "4213",
+    "nama": "LONTAR",
+    "golongan": "Pendapatan",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5111",
+    "nama": "MINUMAN",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5112",
+    "nama": "TICKET",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5113",
+    "nama": "EXP ENTRANCE FEE",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5114",
+    "nama": "FOOD & BEVERAGE EXP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5115",
+    "nama": "EXHIBITION EXP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5116",
+    "nama": "WORKSHOP EXP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5117",
+    "nama": "CONSIGMENT EXP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5121",
+    "nama": "LUKISAN",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5122",
+    "nama": "COST FOOD",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5123",
+    "nama": "COST BEVERAGE",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5124",
+    "nama": "KONSUMSI",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5125",
+    "nama": "ADM & GENERAL PAMERAN",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5126",
+    "nama": "PROMOSI (MEDIA)",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5127",
+    "nama": "COST GIFT SHOP",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5128",
+    "nama": "COST OTHER CONSIGMENT",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5131",
+    "nama": "MATERIAL",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5132",
+    "nama": "FEE GURU",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5133",
+    "nama": "KONSUMSI",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5134",
+    "nama": "KOMISI",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5201",
+    "nama": "SALARY",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5202",
+    "nama": "PPH 21",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5203",
+    "nama": "MEALS STAFF",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5204",
+    "nama": "OTHER STAFF EXP.",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5205",
+    "nama": "JAMSOSTEK & THT",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5206",
+    "nama": "SERVICE/BONUS STAFF",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5207",
+    "nama": "SOCIAL ACTIVITY",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5208",
+    "nama": "RELIGIOS & DONATION",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5209",
+    "nama": "MANAGEMENT EXPENSES",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "5214",
+    "nama": "HPP LAIN - LAIN",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6101",
+    "nama": "Biaya Air Mineral",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6102",
+    "nama": "Biaya Air PDAM",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6103",
+    "nama": "Biaya Banten Harian",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6104",
+    "nama": "Biaya Banten Kajeng Kliwo",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6105",
+    "nama": "Biaya Banten Purnama",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6106",
+    "nama": "Biaya Banten Tilem",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6107",
+    "nama": "Biaya Foto Copy & Penjili",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6108",
+    "nama": "Biaya Internet",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6109",
+    "nama": "Biaya Kebersihan Parkir",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6110",
+    "nama": "Biaya Koran",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6111",
+    "nama": "Biaya Listrik",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6112",
+    "nama": "Biaya Sampah",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6113",
+    "nama": "Biaya Telepon",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6114",
+    "nama": "Honor Ekstrakurikuler",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6115",
+    "nama": "Honor Mengajar",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6116",
+    "nama": "Honor Staf",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6117",
+    "nama": "Honor Wali Kelas",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6118",
+    "nama": "Perjalanan Dinas",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6201",
+    "nama": "Biaya Asuransi Mobil",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6202",
+    "nama": "Biaya Banten Galungan Kun",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6203",
+    "nama": "Biaya Banten Kegiatan Sek",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6204",
+    "nama": "Biaya Banten Nyepi",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6205",
+    "nama": "Biaya Banten Saraswati",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6206",
+    "nama": "Biaya Banten Tumpek",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6207",
+    "nama": "Biaya Buku Saku dan Name",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6208",
+    "nama": "Dana Punia dan Kegiatan S",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6209",
+    "nama": "Biaya Kegiatan Ekstrakuri",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6210",
+    "nama": "Biaya Kegiatan Hari Raya",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6211",
+    "nama": "Biaya Kegiatan Monev",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6212",
+    "nama": "Biaya Kegiatan MPLS",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6213",
+    "nama": "Biaya Kegiatan OSIS",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6214",
+    "nama": "Biaya Kegiatan Pasraman",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6215",
+    "nama": "Kegiatan Penilaian Sekola",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6216",
+    "nama": "Kegiatan Perlombaan",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6217",
+    "nama": "Kegiatan Tengah Semester",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6218",
+    "nama": "Biaya Kegiatan Training",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6219",
+    "nama": "Workshop dan Pelatihan",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6220",
+    "nama": "Biaya Kepanitiaan Kegiata",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6221",
+    "nama": "Konsumsi Kegiatan Sekolah",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6222",
+    "nama": "Langganan Sistem Aplikasi",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6223",
+    "nama": "Biaya Obat UKS",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6224",
+    "nama": "Pemeliharaan Inst Interne",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6225",
+    "nama": "Pemeliharaan Instl Listri",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6226",
+    "nama": "Biaya Pemeliharaan AC",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6227",
+    "nama": "Pemeliharaan Alat Multime",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6228",
+    "nama": "Pemeliharaan Alat Praktik",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6229",
+    "nama": "Biaya Pemeliharaan Gedung",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6230",
+    "nama": "Pemeliharaan Instalasi Ai",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6231",
+    "nama": "Pemeliharaan Meja Kursi",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6232",
+    "nama": "Biaya Pemeliharaan Taman",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6233",
+    "nama": "Peningkatan Kompetensi Gu",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6234",
+    "nama": "Penyelarasan Dengan DUDI",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6235",
+    "nama": "Perawatan dan BBM Kendara",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6236",
+    "nama": "Peringatan Hari Besar",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6237",
+    "nama": "Biaya Perlengkapan Padmas",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6238",
+    "nama": "Biaya Promosi PPDB",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6239",
+    "nama": "Biaya Promosi Sekolah",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6240",
+    "nama": "Biaya Seragam Guru",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6241",
+    "nama": "Biaya Seragam Siswa",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6242",
+    "nama": "Biaya Siswa Puri",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6243",
+    "nama": "Biaya Subsidi Siswa",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6244",
+    "nama": "Biaya UKK",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6245",
+    "nama": "Biaya Ujian",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6246",
+    "nama": "Biaya Ulangan Umum",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6247",
+    "nama": "Biaya Bahan Praktik",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6248",
+    "nama": "Biaya Alat Tulis Kantor",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6250",
+    "nama": "Biaya Uji Kompetensi",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6251",
+    "nama": "biaya penyusutan kendaraa",
+    "golongan": "Aktiva",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6252",
+    "nama": "BPJS Tenaga Kerja",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "6253",
+    "nama": "Perpajakan",
+    "golongan": "Biaya",
+    "level": "0",
+    "levell": "0",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11311",
+    "nama": "AR DESCOVER BALI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11312",
+    "nama": "AR YOGA INDIA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11313",
+    "nama": "AR PADMA UBUD RESORT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11314",
+    "nama": "AR ICS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11315",
+    "nama": "AR BDS MANAGEMENT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11316",
+    "nama": "AR TEJAPRANA RESORT & SPA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11317",
+    "nama": "AR LOTUS ASIA TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11318",
+    "nama": "AR SPRING TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11319",
+    "nama": "AR WEDINGKU.COM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11320",
+    "nama": "AR BSM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11321",
+    "nama": "AR COMO SHAMBALA ESTATE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11322",
+    "nama": "AR POWER BALI TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11323",
+    "nama": "AR PT W L PERKASA TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11324",
+    "nama": "AR PARADISE BALI TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11325",
+    "nama": "AR BAPAK ADA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11326",
+    "nama": "AR AMWAY/PENJOR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11327",
+    "nama": "AR PT VALENCIA INTAN PERM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11328",
+    "nama": "AR ALFA ARIAN TOURS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11329",
+    "nama": "AR JANNATA RESORT & SPA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11331",
+    "nama": "AR SUNLIFE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11332",
+    "nama": "AR MILLENNIUM INDO WISATA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11333",
+    "nama": "AR AMANDARI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11334",
+    "nama": "AR PURI WULANDARI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11335",
+    "nama": "AR MAYA UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11336",
+    "nama": "AR FOUR SEASONS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11337",
+    "nama": "AR RAMA TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11338",
+    "nama": "AR HIS TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11339",
+    "nama": "AR EXCELLENT HOLIDAY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11341",
+    "nama": "AR SUNLIFE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11342",
+    "nama": "AR MARPLUS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11343",
+    "nama": "AR TELKOM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11344",
+    "nama": "AR MENTERI PERTANIAN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11345",
+    "nama": "AR HOTEL KUMALA PANTAI K",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11346",
+    "nama": "AR API TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11347",
+    "nama": "AR SYNERGYPRODUCTION",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11348",
+    "nama": "AR TJAMPUAN HOTEL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11349",
+    "nama": "AR ALFA ARIAN TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11350",
+    "nama": "AR MATAHARI KORIN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11351",
+    "nama": "AR DAVID",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11352",
+    "nama": "AR MENTERI KEHUTANAN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11353",
+    "nama": "AR INDONESIAN REUNION",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11354",
+    "nama": "AR MANDIRI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11355",
+    "nama": "AR FURAMA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11356",
+    "nama": "AR PT. KURA-KURA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11357",
+    "nama": "AR AYUNG RESORT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11358",
+    "nama": "AR ALILA UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11359",
+    "nama": "AR BAM TOURS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11361",
+    "nama": "AR DESTINATION ASIA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11362",
+    "nama": "AR BOKING.COM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11363",
+    "nama": "AR PT TICKTAB RESERVATION",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11364",
+    "nama": "AR SMALING TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11365",
+    "nama": "AR BALI INSITUTE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11366",
+    "nama": "AR ANTAVAYA DESTINATION",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11367",
+    "nama": "AR VOYAGN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11368",
+    "nama": "AR MARRIOTT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11369",
+    "nama": "AR PAK AWANGGA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11371",
+    "nama": "AR HANGING GARDENS RESORT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11372",
+    "nama": "AR BALI BEST",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11391",
+    "nama": "AR PITAMAHA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11392",
+    "nama": "AR UHA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11393",
+    "nama": "AR BALI PRESTIGE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11394",
+    "nama": "AR KADISPRADA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11395",
+    "nama": "AR PAK YANTU",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11396",
+    "nama": "AR MICE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11397",
+    "nama": "AR BANK PUNDI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11398",
+    "nama": "AR PHRI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11399",
+    "nama": "AR UMA UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11401",
+    "nama": "OR PAK SUMANTRI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11402",
+    "nama": "OR STAFF",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11403",
+    "nama": "AR OTHER",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11404",
+    "nama": "AR DEPOSIT",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11701",
+    "nama": "GLASS WARE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11702",
+    "nama": "SILVER WARE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11703",
+    "nama": "CHINA WARE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11704",
+    "nama": "KITCHEN TOOL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11705",
+    "nama": "OTHER ENERGY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "11706",
+    "nama": "PRINTING STATIONARY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13100",
+    "nama": "COMPUTER SYSTEM",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Umum",
+    "ki": ""
+  },
+  {
+    "kode": "13101",
+    "nama": "AT COST COMPUTER SYSTEM",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13201",
+    "nama": "ACC. AMORT. COMPUTER",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13311",
+    "nama": "LUKISAN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13312",
+    "nama": "PATUNG",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13511",
+    "nama": "AT COST GEDUNG 2010",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13512",
+    "nama": "ACCUM. DEP. GEDUNG 2010",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13611",
+    "nama": "AT COST SEKITARG. TIMUR",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13612",
+    "nama": "ACCUM. DEP. GEDUNG TIMUR",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13711",
+    "nama": "AT.COST PERLENG. REST.",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "13712",
+    "nama": "ACCUM PERLENG. REST.",
+    "golongan": "Aktiva",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21111",
+    "nama": "AP. AKSARA MAS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21112",
+    "nama": "AP. INI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21113",
+    "nama": "AP. KATALOG YRW",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21114",
+    "nama": "AP. BALI MANGSI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21115",
+    "nama": "AP. KERTI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21116",
+    "nama": "AP. PUNG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21117",
+    "nama": "AP. SUPANA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21118",
+    "nama": "AP. SENIWATI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21119",
+    "nama": "AP. RED HOUSE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21120",
+    "nama": "AP. LKMD UBUD",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21121",
+    "nama": "AP. INDRY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21122",
+    "nama": "AP. GATWAY INT.",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21123",
+    "nama": "AP. SURYA STAMPS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21124",
+    "nama": "AP. THEO MEIER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21125",
+    "nama": "AP. SOEMANTRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21126",
+    "nama": "AP. CAMPUHAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21127",
+    "nama": "AP. NGK SUDARSANA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21128",
+    "nama": "AP. I WYN WARTAYASA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21129",
+    "nama": "AP. I WYN CATRA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21130",
+    "nama": "AP. SUDIARSANA (KIUL)",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21131",
+    "nama": "AP. I WYN MURTIKA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21132",
+    "nama": "AP. I MADE LANUS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21133",
+    "nama": "AP. BUDHIDARMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21134",
+    "nama": "AP. SUARDHANA DIPA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21135",
+    "nama": "AP. ANOM SUKOWATI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21136",
+    "nama": "AP. PAGEH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21137",
+    "nama": "AP. KLINIK DHARMA USADA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21138",
+    "nama": "AP. HUTANG BUNGA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21139",
+    "nama": "AP. ROYALTI I. B. PUJA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21140",
+    "nama": "AP. HUTANG LUKISAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21141",
+    "nama": "AP. PITA PRADA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21142",
+    "nama": "AP. MAJALAH VISUAL ART",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21143",
+    "nama": "AP. PICTURES PUBLISHER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21144",
+    "nama": "AP. WAHYU INTI COMPUTER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21145",
+    "nama": "AP. ELEGANT TAILOR",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21146",
+    "nama": "AP. HUTANG PAJAK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21147",
+    "nama": "AP. CW",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21148",
+    "nama": "AP. ANGGRENI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21149",
+    "nama": "AP. SUPARTA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21150",
+    "nama": "AP. OCEN I MADE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21151",
+    "nama": "AP. UBUD COMMUNITY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21152",
+    "nama": "AP. OKA ARIYONI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21153",
+    "nama": "AP. RUMANTARA I WAYAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21154",
+    "nama": "AP. N/A",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21155",
+    "nama": "AP. ISI DENPASAR",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21156",
+    "nama": "AP. BODER SUMIRTA I WAYAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21157",
+    "nama": "AP. GORIM I WAYAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21158",
+    "nama": "AP. ASANA I MADE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21159",
+    "nama": "AP. PASEK I WAYAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21160",
+    "nama": "AP. MUDANA I WAYAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21161",
+    "nama": "AP. RAI DIADNYANA I GUSTI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21162",
+    "nama": "AP. SANDEH I MADE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21163",
+    "nama": "AP. CANDRA KERTON",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21164",
+    "nama": "AP. GUNARSA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21165",
+    "nama": "AP. PROYEK (PERMATA 2)",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21166",
+    "nama": "AP. INDRA WARDANA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21167",
+    "nama": "AP. COMMISSION",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21168",
+    "nama": "AP. W. SILA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21169",
+    "nama": "AP. A. A. RAI KARTIKA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21170",
+    "nama": "AP. ANGELA HOBART",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21171",
+    "nama": "AP. PUSTAKA JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21172",
+    "nama": "AP. BARUNA FRUIT",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21173",
+    "nama": "AP. JKU",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21174",
+    "nama": "AP. PT SINAR MUTIARA INDA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21175",
+    "nama": "AP. CV BAHAGIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21176",
+    "nama": "AP BATRACO RAYA SEJAHTERA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21177",
+    "nama": "AP LIQTRO SANUR BALI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21178",
+    "nama": "AP PT PANGAN LESTARI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21179",
+    "nama": "AP CV AYUDYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21180",
+    "nama": "AP PT MANDALA KRIYA UTAMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21181",
+    "nama": "AP PT HANAYA INTER NIAGA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21182",
+    "nama": "AP PT SUKANDA JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21183",
+    "nama": "AP I GST PUTU BESEG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21184",
+    "nama": "AP I WAYAN JONIAWAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21185",
+    "nama": "AP I WAYAN YASNA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21186",
+    "nama": "AP PT CINTYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21187",
+    "nama": "AP PITA MAHA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21188",
+    "nama": "AP EKA CITA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21189",
+    "nama": "AP COCA-COLA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21190",
+    "nama": "AP PURI ELEKTRO",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21191",
+    "nama": "AP PAK RONY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21192",
+    "nama": "AP WARDANI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21193",
+    "nama": "AP SUAMBA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21194",
+    "nama": "AP PAK DEWA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21195",
+    "nama": "AP MAI DIVA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21196",
+    "nama": "AP DUKUH DEKORASI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21197",
+    "nama": "AP D & L",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21198",
+    "nama": "AP WAHYU COMPUTER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21199",
+    "nama": "AP PAK DEWA ARBAWA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21200",
+    "nama": "AP HUTANG GAJI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21201",
+    "nama": "AP HUTANG PAJAK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21202",
+    "nama": "AP CW/HUTANG DEPOSIT",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21203",
+    "nama": "AP ANGGRENI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21204",
+    "nama": "AP SUPARTA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21301",
+    "nama": "OP. OWNER",
+    "golongan": "Hutang",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "21309",
+    "nama": "OP. OVER CREDIT CARD",
+    "golongan": "Hutang",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52031",
+    "nama": "MEDICAL ALLOWANCE",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52101",
+    "nama": "P R. & INTERTAINT",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52102",
+    "nama": "PROMOTION & MATERIAL",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52201",
+    "nama": "BY. ADM. & OFFICE EXP.",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52202",
+    "nama": "WATER (PDAM)",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52203",
+    "nama": "ELECTRICITY",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52204",
+    "nama": "TRANSPORTATION",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52205",
+    "nama": "TELEPHONE",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52206",
+    "nama": "SICIAL AKTIVITAS",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52207",
+    "nama": "RELIGIUS & DONATION",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52208",
+    "nama": "PPH 25 + PB 1",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52209",
+    "nama": "CORIER",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52210",
+    "nama": "CLEANING",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52211",
+    "nama": "BANK CHARGE",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52212",
+    "nama": "GUEST SUPLIES",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52213",
+    "nama": "PAJAK GIRO",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52214",
+    "nama": "MISCELENIOUS",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52215",
+    "nama": "FEE KONSULTAN PAJAK",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52216",
+    "nama": "BY LOST N DAMAGE",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52300",
+    "nama": "PERLENGKAPAN MUSEUM",
+    "golongan": "Biaya",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52301",
+    "nama": "MAINTENANCE BUILDING",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52302",
+    "nama": "MAINTENANCE ALECTRIC",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52303",
+    "nama": "MAINTENANCE GARDENER",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52304",
+    "nama": "MAINTENANCE VEHICLE",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52305",
+    "nama": "MAINTENANCE COLECTION",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52306",
+    "nama": "PDAM",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52307",
+    "nama": "ELECTRICAL",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52308",
+    "nama": "TELPHONE",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52309",
+    "nama": "MANTENANCE RESTAURANT",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52310",
+    "nama": "REPAIR & OTHER",
+    "golongan": "Biaya",
+    "level": "5",
+    "levell": "5",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52401",
+    "nama": "PENYUSUTAN & DEPRESIASI",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "52402",
+    "nama": "AMORTISASI",
+    "golongan": "Biaya",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113125",
+    "nama": "AR KAPPA SENSES",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113127",
+    "nama": "AR MANDAPA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113128",
+    "nama": "AR SAKTI GARDEN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113130",
+    "nama": "AR FOR HORIZON",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113131",
+    "nama": "AR REALM EVENT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113132",
+    "nama": "AR RAMA TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113133",
+    "nama": "AR NANDINI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113134",
+    "nama": "AR PURI SEBALI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113135",
+    "nama": "AR BAPAK SUARSA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113136",
+    "nama": "AR NEFATARI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113137",
+    "nama": "AR WITA TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113138",
+    "nama": "AR ANANTARA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113301",
+    "nama": "AR TAMAN DEDARI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113511",
+    "nama": "AR BALI CAHAYA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113512",
+    "nama": "AR BAYU BUANA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113513",
+    "nama": "AR TRAVELLOKA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113514",
+    "nama": "AR DEWA MADE PASTIKA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113515",
+    "nama": "AR CIDYMISSIS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113516",
+    "nama": "AR TRIA UMA WISATA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113517",
+    "nama": "AR BALI PERTIWI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113518",
+    "nama": "AR TIRTA BRIDAL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113611",
+    "nama": "AR VILLA KITY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113612",
+    "nama": "AR TALISMAN ASIA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113613",
+    "nama": "AR UFW",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113614",
+    "nama": "AR BALI COIN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113615",
+    "nama": "AR MATAHARI KORIN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113616",
+    "nama": "AR DMC ASIA PLUS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113617",
+    "nama": "AR UBUD VISTA JAFESINDO",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113618",
+    "nama": "AR BLUEWATER TRANSPORT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113619",
+    "nama": "AR PT BALI PRIMA HOLIDAY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113621",
+    "nama": "AR LE BALI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113622",
+    "nama": "AR NGURAH KK",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113623",
+    "nama": "AR MELALI MICE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113624",
+    "nama": "AR TMS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113625",
+    "nama": "AR ULUN UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113626",
+    "nama": "AR THE HAVEN SUITE BALI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113627",
+    "nama": "AR WYN WARTA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113628",
+    "nama": "AR WOW TRAVELS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113629",
+    "nama": "AR UBUD JASS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113711",
+    "nama": "AR MAVA HOLIDAYS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113712",
+    "nama": "AR ASIA PACIFIC INTERCRUS",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113713",
+    "nama": "AR HOSHINOYA UBUD RESORT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113714",
+    "nama": "AR ARRA NUSA WISATA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113715",
+    "nama": "AR SURYA JAYA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113716",
+    "nama": "AR PT PUNCAK BALI WISATA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113717",
+    "nama": "AR STP NUSA DUA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113718",
+    "nama": "AR PACTO",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113719",
+    "nama": "AR BISMA EIGHT UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113720",
+    "nama": "AR PT PROBALI PANDU WISAT",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113721",
+    "nama": "AR THE MANSION",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113722",
+    "nama": "AR PACIFIC WORLD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113732",
+    "nama": "AR THE LOKA UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113733",
+    "nama": "AR ARMA(A RAI )",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113734",
+    "nama": "AR IBAH (TJOK KERTIYASA)",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113735",
+    "nama": "AR TJOK PUTRA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113736",
+    "nama": "AR KUPU KUPU BARONG",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113737",
+    "nama": "AR BALI PESONA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113738",
+    "nama": "AR LIANG TOUR",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113739",
+    "nama": "AR PRODENSIAL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113740",
+    "nama": "AR BMG",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113741",
+    "nama": "AR INTERCRUISES SHORESIDE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113742",
+    "nama": "AR UBUD VISTA JAFESINDO",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113743",
+    "nama": "AR HIMPUNAN SENIMAN RATNA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113744",
+    "nama": "AR PARTENZA TOUR & TRAVEL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113745",
+    "nama": "AR ASIALINK HOLIDAY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113746",
+    "nama": "AR POLOW INDONESIAY",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113931",
+    "nama": "AR TRADISIONAL SPA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113932",
+    "nama": "AR CAPUNG SEBALI",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113933",
+    "nama": "AR SENETAN",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113935",
+    "nama": "KELOMPOK MANDALA",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113936",
+    "nama": "AR AKOHARA BUAHAN VILLAGE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113937",
+    "nama": "AR ANUMANA DE SUITE",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113938",
+    "nama": "AR THE RIDGE BOUTIQUE VIL",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "113939",
+    "nama": "AR THE SAMAYA UBUD",
+    "golongan": "Aktiva",
+    "level": "4",
+    "levell": "4",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211121",
+    "nama": "AP. KELOMPOK YAYASAN PM",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211131",
+    "nama": "AP. KARI MANDIRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211133",
+    "nama": "AP TARRA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211134",
+    "nama": "AP. ADI JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211135",
+    "nama": "AP. CV PRIMA INDONESIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211141",
+    "nama": "AP. PAUL H/ CANDI BALI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211142",
+    "nama": "AP. BALI ART CALENDER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211143",
+    "nama": "AP. GUNARSA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211144",
+    "nama": "AP. PAK SANUR",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211145",
+    "nama": "AP. SARASWATI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211146",
+    "nama": "AP. DAVID IRONS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211147",
+    "nama": "AP. BU DESAK (MEAL STAF)",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211148",
+    "nama": "AP. PT FITRAFOOD INTERNAS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211149",
+    "nama": "AP. WARUNG GRILO",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211151",
+    "nama": "AP. PT BINTANG BALI INDAH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211152",
+    "nama": "AP. BOGA SARI WARUNG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211153",
+    "nama": "AP. PIERE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211154",
+    "nama": "AP. KURA KURA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211155",
+    "nama": "AP. KELOMPOK KELIKI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211156",
+    "nama": "AP. NYABS GREETING CARD",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211157",
+    "nama": "AP. MERTA MESARI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211158",
+    "nama": "AP. PLAZA PERMAI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211159",
+    "nama": "AP. UD SURYATAMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211160",
+    "nama": "BALI KALPA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211161",
+    "nama": "AP. UD MERTA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211162",
+    "nama": "AP. CV FAJAR MS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211163",
+    "nama": "AP. CV SEKAWAN BIOTEK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211164",
+    "nama": "AP. PT DINETA JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211165",
+    "nama": "AP. TUKIES CAFE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211166",
+    "nama": "AP. GAYA GALLERY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211167",
+    "nama": "AP. PT BALI MOON INDONESA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211168",
+    "nama": "AP. UD ARYA MANDIRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211169",
+    "nama": "AP. PT DWIVA ARTSRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211171",
+    "nama": "AP. INVOTEK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211172",
+    "nama": "AP. GITA MAHARDIKA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211173",
+    "nama": "AP. DESAK GODONGAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211174",
+    "nama": "AP. ESA POSTCARD",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211175",
+    "nama": "AP. UD BINA SEJAHTERA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211176",
+    "nama": "AP. RAINBOW",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211177",
+    "nama": "AP. PT AROMADUTA RASAPRIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211178",
+    "nama": "AP. VENDY TEHNIK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211179",
+    "nama": "AP. TRESNA FLORINT",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211181",
+    "nama": "AP.TENUN IKAT(PUTRI AYU)",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211182",
+    "nama": "AP.AYU MESARI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211183",
+    "nama": "AP.ARTA S",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211184",
+    "nama": "AP.ARTAWA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211185",
+    "nama": "AP.MUDITA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211186",
+    "nama": "AP.KELOMPOK KALISA KUTUH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211187",
+    "nama": "AP.PUTRA JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211188",
+    "nama": "CV MAXIMAL KARYA TEHNIK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211189",
+    "nama": "UNDERSTANDING BALINESE K",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211191",
+    "nama": "AP. KELOMPOK BATUAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211192",
+    "nama": "AP. WIESNA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211193",
+    "nama": "AP. DARMA BAKTI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211194",
+    "nama": "AP. SANI PRADA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211195",
+    "nama": "AP. IDA BAGUS KUSUMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211196",
+    "nama": "AP.CV TIRTHA OASE PERDANA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211197",
+    "nama": "AP.BUKIAN (DAUN)",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211198",
+    "nama": "AP.CV BALI PERKASA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211199",
+    "nama": "AP.ALLINDO MULIA MANDIRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211201",
+    "nama": "AP. LINA JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211202",
+    "nama": "AP.UD RIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211203",
+    "nama": "AP.SUDARIANI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211204",
+    "nama": "AP.PAK ADA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211205",
+    "nama": "AP.ANGKASA BALI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211206",
+    "nama": "AP.BAHTERA LAJU",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211207",
+    "nama": "AP.MGK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211208",
+    "nama": "AP.DEWATA JAYA GORDEN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211209",
+    "nama": "AP.SAPUTRA SUPPLIYER",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211210",
+    "nama": "AP.TOKO KARANG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211211",
+    "nama": "AP. KAORI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211212",
+    "nama": "AP. ANGGIT",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211213",
+    "nama": "AP. PATRIWARA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211214",
+    "nama": "AP.KURA-KURA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211215",
+    "nama": "AP.BU DESAK BEBEK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211216",
+    "nama": "AP I WAYAN RUMANTARA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211217",
+    "nama": "AP ISI YOGJAKARTA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211218",
+    "nama": "AP KOP MUSEUMPURI LUKISAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211219",
+    "nama": "AP UD AYUNG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211220",
+    "nama": "AP KADEK ANA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211221",
+    "nama": "AP CV PRIMA INDONESIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211222",
+    "nama": "AP HATTEN BALI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211223",
+    "nama": "AP UNHI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211224",
+    "nama": "AP PLAZA PERMAI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211225",
+    "nama": "AP DEWA SILUNGAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211226",
+    "nama": "AP A A TIRTA PUSPITAWATI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211227",
+    "nama": "AP KELOMPOK PADANG TEGAL",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211228",
+    "nama": "AP MAYUN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211229",
+    "nama": "AP TUKANG BERSIH INDONESI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211231",
+    "nama": "AP. ECO CARE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211232",
+    "nama": "AP. SATYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211233",
+    "nama": "AP. GUSTUT NASI KUNING",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211234",
+    "nama": "AP.PT JASA UTAMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211235",
+    "nama": "AP DWI PUTRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211236",
+    "nama": "AP GUSTI BIANG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211237",
+    "nama": "AP MADE SUBALON",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211238",
+    "nama": "AP I KETUT MULIASTA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211239",
+    "nama": "AP PINAPIN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211241",
+    "nama": "AP. AWAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211242",
+    "nama": "JERO KK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211243",
+    "nama": "PROSE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211244",
+    "nama": "KELOMPOK SENERGI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211245",
+    "nama": "DINO LOUNDRY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211246",
+    "nama": "REMAJA INDAH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211291",
+    "nama": "AP. NI WAYAN SUARTINI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211292",
+    "nama": "AP. I NYOMAN SANA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211293",
+    "nama": "AP.I WAYAN PENDET",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211294",
+    "nama": "AP.DEWA ARIMBAWA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211295",
+    "nama": "AP.GUS TEJA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211296",
+    "nama": "AP.W MARDIKA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211297",
+    "nama": "AP.ADI COLLECTION",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211298",
+    "nama": "AP.CV.TEJA MEDIA AKSARA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211299",
+    "nama": "AP.BALI TAILOR",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211311",
+    "nama": "AP. WARNA PRINTING",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211312",
+    "nama": "AP. MARJAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211313",
+    "nama": "AP. SEDEN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211314",
+    "nama": "AP. PT. DELTA PUSAKA INDH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211315",
+    "nama": "AP REJEKI JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211421",
+    "nama": "AP. NGAKAN SUARBAWA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211461",
+    "nama": "AP. HUTANG SERVICE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211462",
+    "nama": "AP. I KADEK ARDITA/LONTAR",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211521",
+    "nama": "AP. TOYO I NYM",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211522",
+    "nama": "AP. KASTAWA I KOMANG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211523",
+    "nama": "AP. MURYASA I GST NGH",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211524",
+    "nama": "AP. YASNING GST AYU",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211525",
+    "nama": "AP. SUDIRGA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211526",
+    "nama": "AP. INDIA I MADE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211527",
+    "nama": "AP. MALIK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211528",
+    "nama": "AP. WIDYANTARA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211529",
+    "nama": "AP. ARIS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211531",
+    "nama": "AP. SADIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211621",
+    "nama": "AP. MADE MUDRA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211681",
+    "nama": "AP. I KADEK SUARTIKA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211711",
+    "nama": "AP. DEWA DEDE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211721",
+    "nama": "AP. MEKAR BUANA C",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211722",
+    "nama": "AP. AFTER HOURS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211723",
+    "nama": "AP. GRAVIS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211724",
+    "nama": "AP. AGUS KEDEWATAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211725",
+    "nama": "AP. PT INDO PRIMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211726",
+    "nama": "AP. SILA ARTHA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211727",
+    "nama": "AP. DEWA ARIMBAWA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211728",
+    "nama": "AP. PT TIRTA INVESTAMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211729",
+    "nama": "AP  PAK PARKE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211731",
+    "nama": "AP. CANDRA COLECTION",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211732",
+    "nama": "AP. PAYUNG CATERING",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211733",
+    "nama": "AP. UD ASTA SURYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211734",
+    "nama": "AP. JUNGLE ESTATE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211735",
+    "nama": "AP. MULTI SARI IDAMAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211736",
+    "nama": "AP. UD HARTANIA JAYA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211737",
+    "nama": "AP. MDE REDHA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211738",
+    "nama": "AP. SARASWATI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211739",
+    "nama": "AP. GONG KEMBAR",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211740",
+    "nama": "AP.MULTI SARI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211741",
+    "nama": "AP. DEWA NYOMAN BATUAN",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211742",
+    "nama": "AP. MEKAR JAYA LOUNDRY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211743",
+    "nama": "AP. GANETRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211744",
+    "nama": "AP. EDY PURNAMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211745",
+    "nama": "AP. GUNG CUNG",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211746",
+    "nama": "AP. BALI KIRANA SAKTI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211747",
+    "nama": "AP. KRISTAL BALI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211748",
+    "nama": "AP. PT PANCARAN MULIA S",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211749",
+    "nama": "AP. PT DAVID ROY INDONESA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211811",
+    "nama": "AP BUMI MAS",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211871",
+    "nama": "AP THE ROYAL PITA MAHA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211991",
+    "nama": "AP ADJUSTMENT",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211992",
+    "nama": "AP CV LUMINA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211993",
+    "nama": "AP SURYA DHARMA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211994",
+    "nama": "AP DELTA SATRIA",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211995",
+    "nama": "AP RIAN LOUNDRY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211996",
+    "nama": "AP JAYA MANDIRI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211997",
+    "nama": "AP CV MEGAN FOOD",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211998",
+    "nama": "AP TAMAN DEKORASI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "211999",
+    "nama": "AP BU JECK",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "212011",
+    "nama": "AP HUTANG SERVICE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "212012",
+    "nama": "AP COMISI 45",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "212013",
+    "nama": "AP KONSIYASI",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "212014",
+    "nama": "AP LOST & DEMAGE",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  },
+  {
+    "kode": "212041",
+    "nama": "AP SUPER LOUNDRY",
+    "golongan": "Hutang",
+    "level": "3",
+    "levell": "3",
+    "chat": "Khusus",
+    "ki": ""
+  }
+]

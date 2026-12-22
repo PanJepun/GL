@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migrasi Setup Rugi Laba CSV ke JSON</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.box{max-width:1300px;margin:0 auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+label{font-size:12px;font-weight:600;color:#555;display:block;margin-top:12px}
+input{padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px;width:100%;box-sizing:border-box;margin-top:4px}
+button{padding:10px 18px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;color:#fff;background:#2e7d32;margin-top:16px}
+button:disabled{background:#999;cursor:not-allowed}
+pre{background:#111;color:#0f0;padding:12px;font-size:11px;overflow:auto;max-height:50vh;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:12px;min-width:1100px}
+th,td{border:1px solid #ddd;padding:4px;text-align:left;white-space:nowrap}
+th{background:#1a73e8;color:#fff;position:sticky;top:0}
+.wrap{overflow:auto;max-height:45vh}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Migrasi Setup Rugi Laba: CSV → JSON</h2>
+<p>Pilih file <b>rugilaba.csv</b> hasil export dari VFP beb, nanti jadi <b>rugilaba.json</b>.</p>
+
+<label>Nama Perusahaan</label>
+<input id="perusahaan" value="MUSEUM PURI LUKISAN">
+<label>Judul Laporan</label>
+<input id="judul" value="PROFIT & LOSS STATEMENT">
+<label>File CSV</label>
+<input type="file" id="fileCSV" accept=".csv,.txt">
+
+<div id="info"></div>
+<div class="wrap" id="preview"></div>
+<button id="btnDownload" disabled onclick="downloadJSON()">⬇ Download rugilaba.json</button>
+<pre id="hasilJSON" style="display:none"></pre>
+</div>
+
+<script>
+let hasil=null;
+
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const barisPertama=text.split(/\r?\n/)[0]||'';
+  const delimiter=(barisPertama.split(';').length>barisPertama.split(',').length)?';':',';
+  const rows=[];let row=[],cell='',inQuote=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i],next=text[i+1];
+    if(inQuote){
+      if(ch==='"'&&next==='"'){cell+='"';i++;}
+      else if(ch==='"'){inQuote=false;}
+      else cell+=ch;
+    }else{
+      if(ch==='"')inQuote=true;
+      else if(ch===delimiter){row.push(cell);cell='';}
+      else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell='';}
+      else if(ch!=='\r')cell+=ch;
+    }
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+
+document.getElementById('fileCSV').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const rows=parseCSV(await f.text());
+    if(rows.length<2)throw new Error('CSV kosong / cuma header beb');
+
+    const header=rows[0].map(h=>String(h).trim().toUpperCase().replace(/\s+/g,''));
+    const cari=nama=>header.indexOf(nama);
+    const idx={
+      brs:cari('BRS'),spc:cari('SPC'),keterangan:cari('KETERANGAN'),
+      t:cari('T'),ledger:cari('LEDGER'),kd:cari('KD'),
+      a:cari('A'),b:cari('B'),c:cari('C'),prs:cari('PRS'),
+      k:cari('K'),lh:cari('LH'),ch:cari('CH'),gl:cari('GL'),cl:cari('CL')
+    };
+    if(idx.keterangan<0)throw new Error('Kolom KETERANGAN nggak ketemu beb. Header kebaca: '+rows[0].join(', '));
+
+    const ambil=(row,i)=>i>=0?String(row[i]??'').trim():'';
+    let data=rows.slice(1).map(row=>({
+      brs:parseInt(ambil(row,idx.brs),10)||0,
+      spc:ambil(row,idx.spc),
+      keterangan:ambil(row,idx.keterangan),
+      t:ambil(row,idx.t).toUpperCase(),
+      ledger:ambil(row,idx.ledger),
+      kd:ambil(row,idx.kd),
+      a:ambil(row,idx.a),b:ambil(row,idx.b),c:ambil(row,idx.c),
+      prs:ambil(row,idx.prs),k:ambil(row,idx.k),
+      lh:ambil(row,idx.lh),ch:ambil(row,idx.ch),
+      gl:ambil(row,idx.gl),cl:ambil(row,idx.cl)
+    }));
+
+    if(data.some(r=>r.brs>0))data.sort((x,y)=>x.brs-y.brs);
+
+    const kosong=()=>({spc:'',keterangan:'',t:'',ledger:'',kd:'',a:'',b:'',c:'',prs:'',k:'',lh:'',ch:'',gl:'',cl:''});
+    const baris=[];
+    data.forEach(r=>{
+      const target=r.brs>0?r.brs:baris.length+1;
+      while(baris.length<target-1)baris.push(kosong());
+      const {brs,...tanpaBrs}=r;
+      baris[target-1]=tanpaBrs;
+    });
+    for(let i=0;i<baris.length;i++)if(!baris[i])baris[i]=kosong();
+
+    hasil={
+      perusahaan:document.getElementById('perusahaan').value,
+      judul:document.getElementById('judul').value,
+      baris:baris
+    };
+
+    document.getElementById('info').innerHTML=
+      `<p>✅ Kebaca <b>${data.length}</b> baris setup beb, total di JSON <b>${baris.length}</b> baris termasuk baris kosong biar nomor Brs nggak geser.</p>`;
+
+    document.getElementById('preview').innerHTML=
+      '<table><tr><th>Brs</th><th>Spc</th><th>Keterangan</th><th>T</th><th>Ledger</th><th>Kd</th><th>A</th><th>B</th><th>C</th><th>Prs</th><th>K</th><th>Lh</th><th>Ch</th><th>Gl</th><th>Cl</th></tr>'+
+      baris.map((r,i)=>r.keterangan?`<tr><td>${i+1}</td><td>${r.spc}</td><td>${r.keterangan}</td><td>${r.t}</td><td>${r.ledger}</td><td>${r.kd}</td><td>${r.a}</td><td>${r.b}</td><td>${r.c}</td><td>${r.prs}</td><td>${r.k}</td><td>${r.lh}</td><td>${r.ch}</td><td>${r.gl}</td><td>${r.cl}</td></tr>`:'').join('')+
+      '</table>';
+
+    const pre=document.getElementById('hasilJSON');
+    pre.style.display='block';
+    pre.textContent=JSON.stringify(hasil,null,2);
+    document.getElementById('btnDownload').disabled=false;
+  }catch(err){
+    alert('Gagal migrasi beb: '+err.message);
+  }
+});
+
+function downloadJSON(){
+  if(!hasil)return;
+  hasil.perusahaan=document.getElementById('perusahaan').value;
+  hasil.judul=document.getElementById('judul').value;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(hasil,null,2)],{type:'application/json'}));
+  a.download='rugilaba.json';
+  a.click();
+}
+</script>
+</body>
+</html>

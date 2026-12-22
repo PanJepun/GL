@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koperasi Simpan Pinjam - KSP Sejahtera</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  .menu-active{ background:#1e40af; color:white !important; }
+  .sidebar a:hover{ background:#1e3a8a; color:white; }
+  @media print{ .no-print{ display:none !important; } .print-area{ display:block !important; } }
+</style>
+</head>
+<body class="bg-slate-100 font-sans">
+
+<div class="flex min-h-screen">
+  <!-- SIDEBAR -->
+  <aside class="w-64 bg-blue-900 text-white fixed h-full no-print flex flex-col">
+    <div class="p-5 border-b border-blue-800">
+      <h1 class="text-xl font-bold"><i class="fa-solid fa-handshake-angle"></i> KSP SEJAHTERA</h1>
+      <p class="text-xs text-blue-200 mt-1">Koperasi Simpan Pinjam</p>
+      <p class="text-[11px] text-blue-300">Jl. Raya No. 123, Bali</p>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-sm sidebar">
+      <a href="#" onclick="showPage('dashboard',this)" class="flex gap-3 items-center p-3 rounded menu-active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+      <a href="#" onclick="showPage('anggota',this)" class="flex gap-3 items-center p-3 rounded"><i class="fa-solid fa-users"></i> Data Anggota</a>
+      <a href="#" onclick="showPage('simpanan',this)" class="flex gap-3 items-center p-3 rounded"><i class="fa-solid fa-piggy-bank"></i> Simpanan</a>
+      <a href="#" onclick="showPage('pinjaman',this)" class="flex gap-3 items-center p-3 rounded"><i class="fa-solid fa-hand-holding-dollar"></i> Pinjaman</a>
+      <a href="#" onclick="showPage('angsuran',this)" class="flex gap-3 items-center p-3 rounded"><i class="fa-solid fa-money-bill-wave"></i> Angsuran</a>
+      <a href="#" onclick="showPage('laporan',this)" class="flex gap-3 items-center p-3 rounded"><i class="fa-solid fa-file-lines"></i> Laporan</a>
+      <a href="#" onclick="showPage('pengaturan',this)" class="flex gap-3 items-center p-3 rounded"><i class="fa-solid fa-gear"></i> Pengaturan</a>
+    </nav>
+    <div class="p-4 text-[11px] text-blue-300 border-t border-blue-800">Versi 1.0 | Data tersimpan di Browser<br>© 2026 KSP Sejahtera</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 ml-64 p-6">
+    <div class="flex justify-between items-center mb-6 no-print">
+      <div><h2 id="pageTitle" class="text-2xl font-bold text-slate-800">Dashboard</h2><p class="text-sm text-slate-500" id="todayDate"></p></div>
+      <button onclick="window.print()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm"><i class="fa-solid fa-print"></i> Cetak</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-5 rounded-xl shadow"><p class="text-xs text-slate-500">Total Anggota</p><h3 id="statAnggota" class="text-2xl font-bold">0</h3><p class="text-xs text-green-600">Aktif</p></div>
+        <div class="bg-white p-5 rounded-xl shadow"><p class="text-xs text-slate-500">Total Simpanan</p><h3 id="statSimpanan" class="text-2xl font-bold text-blue-700">Rp 0</h3></div>
+        <div class="bg-white p-5 rounded-xl shadow"><p class="text-xs text-slate-500">Pinjaman Berjalan</p><h3 id="statPinjaman" class="text-2xl font-bold text-orange-600">Rp 0</h3></div>
+        <div class="bg-white p-5 rounded-xl shadow"><p class="text-xs text-slate-500">Kas / Saldo</p><h3 id="statKas" class="text-2xl font-bold text-green-700">Rp 0</h3></div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow"><h4 class="font-bold mb-3">Grafik Simpanan vs Pinjaman</h4><canvas id="chartUtama" height="220"></canvas></div>
+        <div class="bg-white p-5 rounded-xl shadow"><h4 class="font-bold mb-3">Pinjaman Belum Lunas</h4><div id="listTunggakan" class="space-y-2 text-sm"></div></div>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow mt-4"><h4 class="font-bold mb-3">Transaksi Terakhir</h4><div id="transaksiTerakhir" class="text-sm"></div></div>
+    </section>
+
+    <!-- ANGGOTA -->
+    <section id="page-anggota" class="hidden">
+      <div class="bg-white p-5 rounded-xl shadow">
+        <h4 class="font-bold mb-3">Tambah Anggota Baru</h4>
+        <div class="grid md:grid-cols-4 gap-3">
+          <input id="a_nama" placeholder="Nama Lengkap" class="border p-2 rounded">
+          <input id="a_nik" placeholder="NIK / KTP" class="border p-2 rounded">
+          <input id="a_hp" placeholder="No HP / WA" class="border p-2 rounded">
+          <input id="a_alamat" placeholder="Alamat" class="border p-2 rounded">
+          <select id="a_status" class="border p-2 rounded"><option>Aktif</option><option>Non-Aktif</option></select>
+          <input id="a_tgl" type="date" class="border p-2 rounded">
+          <input id="a_pokok" type="number" placeholder="Simpanan Pokok (Rp)" class="border p-2 rounded" value="100000">
+          <button onclick="tambahAnggota()" class="bg-blue-700 text-white rounded p-2">+ Tambah Anggota</button>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow mt-4 overflow-x-auto">
+        <input id="cariAnggota" onkeyup="renderAll()" placeholder="Cari nama / NIK..." class="m-3 border p-2 rounded w-64">
+        <table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">ID</th><th class="p-3 text-left">Nama</th><th class="p-3 text-left">NIK</th><th class="p-3 text-left">HP</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Aksi</th></tr></thead><tbody id="tabelAnggota"></tbody></table>
+      </div>
+    </section>
+
+    <!-- SIMPANAN -->
+    <section id="page-simpanan" class="hidden">
+      <div class="bg-white p-5 rounded-xl shadow">
+        <h4 class="font-bold mb-3">Input Simpanan</h4>
+        <div class="grid md:grid-cols-4 gap-3">
+          <select id="s_anggota" class="border p-2 rounded"></select>
+          <select id="s_jenis" class="border p-2 rounded"><option>Simpanan Pokok</option><option>Simpanan Wajib</option><option>Simpanan Sukarela</option><option>Simpanan Hari Raya</option></select>
+          <input id="s_jumlah" type="number" placeholder="Jumlah Rp" class="border p-2 rounded">
+          <input id="s_tgl" type="date" class="border p-2 rounded">
+          <button onclick="tambahSimpanan()" class="bg-green-600 text-white rounded p-2">Simpan</button>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow mt-4 overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Anggota</th><th class="p-3 text-left">Jenis</th><th class="p-3 text-left">Jumlah</th><th class="p-3 text-left">Aksi</th></tr></thead><tbody id="tabelSimpanan"></tbody></table></div>
+      <div class="bg-white p-5 rounded-xl shadow mt-4"><h4 class="font-bold">Rekap Simpanan Per Anggota</h4><div id="rekapSimpanan" class="text-sm mt-2"></div></div>
+    </section>
+
+    <!-- PINJAMAN -->
+    <section id="page-pinjaman" class="hidden">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow">
+          <h4 class="font-bold mb-3">Pengajuan Pinjaman Baru</h4>
+          <div class="space-y-3">
+            <select id="p_anggota" class="border p-2 rounded w-full"></select>
+            <input id="p_jumlah" type="number" placeholder="Jumlah Pinjaman Rp" class="border p-2 rounded w-full" oninput="hitungSimulasi()">
+            <div class="grid grid-cols-2 gap-3">
+              <input id="p_bunga" type="number" value="1.5" placeholder="Bunga % / bulan" class="border p-2 rounded">
+              <input id="p_tenor" type="number" value="10" placeholder="Tenor (bulan)" class="border p-2 rounded" oninput="hitungSimulasi()">
+            </div>
+            <input id="p_tgl" type="date" class="border p-2 rounded w-full">
+            <select id="p_status" class="border p-2 rounded w-full"><option>Disetujui</option><option>Menunggu</option><option>Ditolak</option></select>
+            <div class="bg-blue-50 p-3 rounded text-sm">Angsuran / Bulan: <b id="simAngsuran">Rp 0</b><br>Total Bayar: <b id="simTotal">Rp 0</b></div>
+            <button onclick="tambahPinjaman()" class="bg-orange-600 text-white rounded p-2 w-full">Buat Pinjaman</button>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl shadow"><h4 class="font-bold mb-3">Kalkulator Pinjaman</h4><p class="text-sm text-slate-500">Isi jumlah & tenor di kiri, hasil otomatis muncul. Bunga flat per bulan.</p><div class="mt-4 text-sm space-y-2"><p>Rumus: Angsuran = (Pokok / Tenor) + (Pokok x Bunga%)</p><p class="bg-yellow-50 p-3 rounded">Contoh: Pinjam 5jt, 10 bulan, bunga 1.5% = (500rb) + (75rb) = <b>Rp 575.000 / bulan</b></p></div></div>
+      </div>
+      <div class="bg-white rounded-xl shadow mt-4 overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Anggota</th><th class="p-3 text-left">Pinjaman</th><th class="p-3 text-left">Tenor</th><th class="p-3 text-left">Angsuran</th><th class="p-3 text-left">Sisa</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Aksi</th></tr></thead><tbody id="tabelPinjaman"></tbody></table></div>
+    </section>
+
+    <!-- ANGSURAN -->
+    <section id="page-angsuran" class="hidden">
+      <div class="bg-white p-5 rounded-xl shadow">
+        <h4 class="font-bold mb-3">Bayar Angsuran</h4>
+        <div class="grid md:grid-cols-4 gap-3">
+          <select id="an_pinjaman" class="border p-2 rounded"></select>
+          <input id="an_jumlah" type="number" placeholder="Jumlah Bayar" class="border p-2 rounded">
+          <input id="an_tgl" type="date" class="border p-2 rounded">
+          <select id="an_metode" class="border p-2 rounded"><option>Tunai</option><option>Transfer Bank</option><option>Potong Simpanan</option></select>
+          <button onclick="bayarAngsuran()" class="bg-green-600 text-white rounded p-2">Bayar</button>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">Pilih pinjaman, jumlah otomatis terisi sesuai angsuran. Bisa bayar lebih untuk percepat lunas.</p>
+      </div>
+      <div class="bg-white rounded-xl shadow mt-4 overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">Tanggal</th><th class="p-3 text-left">Anggota</th><th class="p-3 text-left">Pinjaman Ke</th><th class="p-3 text-left">Jumlah</th><th class="p-3 text-left">Metode</th><th class="p-3 text-left">Sisa</th></tr></thead><tbody id="tabelAngsuran"></tbody></table></div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="page-laporan" class="hidden">
+      <div class="bg-white p-5 rounded-xl shadow">
+        <h4 class="font-bold mb-3">Laporan Keuangan</h4>
+        <div class="grid md:grid-cols-3 gap-3 mb-4">
+          <input id="lap_dari" type="date" class="border p-2 rounded"><input id="lap_sampai" type="date" class="border p-2 rounded"><button onclick="renderLaporan()" class="bg-blue-700 text-white rounded p-2">Tampilkan Laporan</button>
+        </div>
+        <div id="isiLaporan" class="text-sm"></div>
+        <button onclick="exportCSV()" class="mt-4 bg-green-600 text-white px-4 py-2 rounded text-sm">Download CSV Laporan</button>
+      </div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="page-pengaturan" class="hidden">
+      <div class="bg-white p-5 rounded-xl shadow max-w-xl">
+        <h4 class="font-bold mb-3">Pengaturan Koperasi</h4>
+        <label class="text-sm">Nama Koperasi</label><input id="set_nama" class="border p-2 rounded w-full mb-3" value="KSP SEJAHTERA">
+        <label class="text-sm">Simpanan Pokok Default</label><input id="set_pokok" type="number" class="border p-2 rounded w-full mb-3" value="100000">
+        <label class="text-sm">Bunga Pinjaman Default % / bulan</label><input id="set_bunga" type="number" class="border p-2 rounded w-full mb-3" value="1.5">
+        <button onclick="simpanPengaturan()" class="bg-blue-700 text-white px-4 py-2 rounded">Simpan Pengaturan</button>
+        <hr class="my-5">
+        <button onclick="resetData()" class="bg-red-600 text-white px-4 py-2 rounded">Reset Semua Data (Hapus)</button>
+        <button onclick="isiContoh()" class="bg-slate-700 text-white px-4 py-2 rounded ml-2">Isi Data Contoh</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let db = JSON.parse(localStorage.getItem('ksp_db')) || { anggota:[], simpanan:[], pinjaman:[], angsuran:[] };
+const fmt = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('todayDate').innerText = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+['s_tgl','p_tgl','an_tgl','lap_dari','lap_sampai'].forEach(id=>{ let el=document.getElementById(id); if(el) el.value=today; });
+document.getElementById('a_tgl').value=today;
+
+function save(){ localStorage.setItem('ksp_db',JSON.stringify(db)); renderAll(); }
+function getNama(id){ let a=db.anggota.find(x=>x.id==id); return a?a.nama:'-'; }
+function showPage(page,el){
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('page-'+page).classList.remove('hidden');
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('menu-active'));
+  if(el) el.classList.add('menu-active');
+  document.getElementById('pageTitle').innerText = el?el.innerText.trim():page;
+  renderAll();
+}
+function tambahAnggota(){
+  let nama=document.getElementById('a_nama').value.trim(); if(!nama) return alert('Isi nama dulu beb!');
+  let id='AGT'+String(db.anggota.length+1).padStart(3,'0');
+  let pokok=Number(document.getElementById('a_pokok').value||0);
+  db.anggota.push({id,nama,nik:document.getElementById('a_nik').value,hp:document.getElementById('a_hp').value,alamat:document.getElementById('a_alamat').value,status:document.getElementById('a_status').value,tgl:document.getElementById('a_tgl').value});
+  if(pokok>0) db.simpanan.push({tgl:today,anggota:id,jenis:'Simpanan Pokok',jumlah:pokok});
+  save(); alert('Anggota '+nama+' berhasil ditambah!'); ['a_nama','a_nik','a_hp','a_alamat'].forEach(i=>document.getElementById(i).value='');
+}
+function hapusAnggota(id){ if(!confirm('Hapus anggota ini?')) return; db.anggota=db.anggota.filter(x=>x.id!=id); save(); }
+function tambahSimpanan(){
+  let anggota=document.getElementById('s_anggota').value; let jumlah=Number(document.getElementById('s_jumlah').value);
+  if(!anggota||!jumlah) return alert('Pilih anggota & isi jumlah!');
+  db.simpanan.push({tgl:document.getElementById('s_tgl').value,anggota,jenis:document.getElementById('s_jenis').value,jumlah}); save(); alert('Simpanan berhasil!');
+  document.getElementById('s_jumlah').value='';
+}
+function hapusSimpanan(i){ if(!confirm('Hapus?')) return; db.simpanan.splice(i,1); save(); }
+function hitungSimulasi(){
+  let pokok=Number(document.getElementById('p_jumlah').value||0), bunga=Number(document.getElementById('p_bunga').value||0), tenor=Number(document.getElementById('p_tenor').value||0);
+  if(!pokok||!tenor) return;
+  let angs=Math.round(pokok/tenor + pokok*bunga/100);
+  document.getElementById('simAngsuran').innerText=fmt(angs); document.getElementById('simTotal').innerText=fmt(angs*tenor);
+  return angs;
+}
+function tambahPinjaman(){
+  let anggota=document.getElementById('p_anggota').value, jumlah=Number(document.getElementById('p_jumlah').value);
+  if(!anggota||!jumlah) return alert('Isi dulu!');
+  let angs=hitungSimulasi(); let tenor=Number(document.getElementById('p_tenor').value);
+  db.pinjaman.push({id:'PJM'+Date.now(),tgl:document.getElementById('p_tgl').value,anggota,jumlah,tenor,bunga:Number(document.getElementById('p_bunga').value),angsuran:angs,sisa:angs*tenor,status:document.getElementById('p_status').value,terbayar:0});
+  save(); alert('Pinjaman dibuat! Angsuran '+fmt(angs)+' / bulan');
+}
+function hapusPinjaman(id){ if(!confirm('Hapus pinjaman?')) return; db.pinjaman=db.pinjaman.filter(x=>x.id!=id); db.angsuran=db.angsuran.filter(x=>x.pinjaman!=id); save(); }
+function bayarAngsuran(){
+  let pid=document.getElementById('an_pinjaman').value; let jml=Number(document.getElementById('an_jumlah').value);
+  let pj=db.pinjaman.find(x=>x.id==pid); if(!pj||!jml) return alert('Pilih pinjaman & isi jumlah!');
+  pj.terbayar+=jml; pj.sisa=Math.max(0,pj.sisa-jml); if(pj.sisa==0) pj.status='Lunas';
+  db.angsuran.push({tgl:document.getElementById('an_tgl').value,anggota:pj.anggota,pinjaman:pid,jumlah:jml,metode:document.getElementById('an_metode').value,sisaSetelah:pj.sisa});
+  save(); alert('Angsuran berhasil! Sisa: '+fmt(pj.sisa));
+}
+function renderAll(){
+  // Anggota
+  let cari=(document.getElementById('cariAnggota').value||'').toLowerCase();
+  document.getElementById('tabelAnggota').innerHTML=db.anggota.filter(a=>a.nama.toLowerCase().includes(cari)||(a.nik||'').includes(cari)).map(a=>`<tr class="border-t"><td class="p-3">${a.id}</td><td class="p-3 font-medium">${a.nama}</td><td class="p-3">${a.nik||''}</td><td class="p-3">${a.hp||''}</td><td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">${a.status}</span></td><td class="p-3"><button onclick="hapusAnggota('${a.id}')" class="text-red-600 text-xs">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada anggota</td></tr>';
+  // Selects
+  let opt=db.anggota.map(a=>`<option value="${a.id}">${a.id} - ${a.nama}</option>`).join('');
+  ['s_anggota','p_anggota'].forEach(id=>document.getElementById(id).innerHTML=opt);
+  document.getElementById('an_pinjaman').innerHTML=db.pinjaman.filter(p=>p.status!='Lunas').map(p=>`<option value="${p.id}">${getNama(p.anggota)} - ${fmt(p.jumlah)} - Sisa ${fmt(p.sisa)}</option>`).join('')||'<option value="">Tidak ada pinjaman aktif</option>';
+  let pjAktif=db.pinjaman.find(p=>p.status!='Lunas'); if(pjAktif) document.getElementById('an_jumlah').value=pjAktif.angsuran;
+  // Simpanan
+  document.getElementById('tabelSimpanan').innerHTML=db.simpanan.slice().reverse().map((s,i)=>`<tr class="border-t"><td class="p-3">${s.tgl}</td><td class="p-3">${getNama(s.anggota)}</td><td class="p-3">${s.jenis}</td><td class="p-3 font-medium">${fmt(s.jumlah)}</td><td class="p-3"><button onclick="hapusSimpanan(${db.simpanan.length-1-i})" class="text-red-600 text-xs">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada simpanan</td></tr>';
+  // Rekap
+  document.getElementById('rekapSimpanan').innerHTML=db.anggota.map(a=>{ let tot=db.simpanan.filter(s=>s.anggota==a.id).reduce((s,x)=>s+x.jumlah,0); return `<div class="flex justify-between border-b py-2"><span>${a.nama} (${a.id})</span><b>${fmt(tot)}</b></div>`}).join('')||'Belum ada data';
+  // Pinjaman
+  document.getElementById('tabelPinjaman').innerHTML=db.pinjaman.slice().reverse().map(p=>`<tr class="border-t"><td class="p-3">${p.tgl}</td><td class="p-3">${getNama(p.anggota)}</td><td class="p-3">${fmt(p.jumlah)}</td><td class="p-3">${p.tenor} bln</td><td class="p-3">${fmt(p.angsuran)}</td><td class="p-3 text-red-600 font-medium">${fmt(p.sisa)}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.status=='Lunas'?'bg-green-100 text-green-700':'bg-orange-100 text-orange-700'}">${p.status}</span></td><td class="p-3"><button onclick="hapusPinjaman('${p.id}')" class="text-red-600 text-xs">Hapus</button></td></tr>`).join('')||'<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada pinjaman</td></tr>';
+  // Angsuran
+  document.getElementById('tabelAngsuran').innerHTML=db.angsuran.slice().reverse().map(a=>`<tr class="border-t"><td class="p-3">${a.tgl}</td><td class="p-3">${getNama(a.anggota)}</td><td class="p-3">${a.pinjaman.slice(-4)}</td><td class="p-3">${fmt(a.jumlah)}</td><td class="p-3">${a.metode}</td><td class="p-3">${fmt(a.sisaSetelah)}</td></tr>`).join('')||'<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada angsuran</td></tr>';
+  // Dashboard
+  let totSimp=db.simpanan.reduce((s,x)=>s+x.jumlah,0), totPinj=db.pinjaman.filter(p=>p.status!='Lunas').reduce((s,x)=>s+x.sisa,0), totAngs=db.angsuran.reduce((s,x)=>s+x.jumlah,0);
+  document.getElementById('statAnggota').innerText=db.anggota.length;
+  document.getElementById('statSimpanan').innerText=fmt(totSimp);
+  document.getElementById('statPinjaman').innerText=fmt(totPinj);
+  document.getElementById('statKas').innerText=fmt(totSimp+totAngs-db.pinjaman.reduce((s,x)=>s+x.jumlah,0));
+  document.getElementById('listTunggakan').innerHTML=db.pinjaman.filter(p=>p.status!='Lunas').slice(0,5).map(p=>`<div class="flex justify-between bg-orange-50 p-3 rounded"><span>${getNama(p.anggota)}</span><b class="text-red-600">${fmt(p.sisa)}</b></div>`).join('')||'Semua lunas, mantap!';
+  document.getElementById('transaksiTerakhir').innerHTML=[...db.simpanan.map(s=>`<div class="flex justify-between border-b py-2"><span>Simpanan - ${getNama(s.anggota)} (${s.jenis})</span><b class="text-green-600">+${fmt(s.jumlah)}</b></div>`),...db.angsuran.map(a=>`<div class="flex justify-between border-b py-2"><span>Angsuran - ${getNama(a.anggota)}</span><b class="text-blue-600">+${fmt(a.jumlah)}</b></div>`)].slice(-5).reverse().join('')||'Belum ada transaksi';
+  // Chart
+  let ctx=document.getElementById('chartUtama'); if(ctx){ if(window.myChart) window.myChart.destroy(); window.myChart=new Chart(ctx,{type:'bar',data:{labels:['Simpanan','Pinjaman Aktif','Angsuran Masuk'],datasets:[{label:'Rupiah',data:[totSimp,totPinj,totAngs],backgroundColor:['#2563eb','#f97316','#16a34a']}]},options:{responsive:true,plugins:{legend:{display:false}}}}); }
+}
+function renderLaporan(){
+  let dari=document.getElementById('lap_dari').value, sampai=document.getElementById('lap_sampai').value;
+  let simp=db.simpanan.filter(s=>s.tgl>=dari&&s.tgl<=sampai).reduce((s,x)=>s+x.jumlah,0);
+  let angs=db.angsuran.filter(s=>s.tgl>=dari&&s.tgl<=sampai).reduce((s,x)=>s+x.jumlah,0);
+  let pinj=db.pinjaman.filter(s=>s.tgl>=dari&&s.tgl<=sampai).reduce((s,x)=>s+x.jumlah,0);
+  document.getElementById('isiLaporan').innerHTML=`<div class="grid grid-cols-3 gap-3"><div class="bg-green-50 p-4 rounded"><p class="text-xs">Total Simpanan Masuk</p><b class="text-lg">${fmt(simp)}</b></div><div class="bg-blue-50 p-4 rounded"><p class="text-xs">Total Angsuran Masuk</p><b class="text-lg">${fmt(angs)}</b></div><div class="bg-orange-50 p-4 rounded"><p class="text-xs">Total Pinjaman Keluar</p><b class="text-lg">${fmt(pinj)}</b></div></div><p class="mt-3">Periode: ${dari} s/d ${sampai} | Total Anggota: ${db.anggota.length} | Pinjaman Aktif: ${db.pinjaman.filter(p=>p.status!='Lunas').length}</p>`;
+}
+function exportCSV(){
+  let rows=[['Tanggal','Jenis','Anggota','Jumlah']];
+  db.simpanan.forEach(s=>rows.push([s.tgl,'Simpanan '+s.jenis,getNama(s.anggota),s.jumlah]));
+  db.angsuran.forEach(a=>rows.push([a.tgl,'Angsuran',getNama(a.anggota),a.jumlah]));
+  let csv=rows.map(r=>r.join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='laporan-koperasi.csv'; a.click();
+}
+function simpanPengaturan(){ alert('Pengaturan disimpan! Nama: '+document.getElementById('set_nama').value); }
+function resetData(){ if(!confirm('Hapus SEMUA data?')) return; db={anggota:[],simpanan:[],pinjaman:[],angsuran:[]}; save(); }
+function isiContoh(){
+  if(db.anggota.length>0) return alert('Data sudah ada, reset dulu kalau mau isi contoh');
+  db.anggota=[{id:'AGT001',nama:'Made Wirawan',nik:'5101010101010001',hp:'081234567890',alamat:'Denpasar',status:'Aktif',tgl:today},{id:'AGT002',nama:'Ni Luh Sari',nik:'5101010101010002',hp:'081234567891',alamat:'Badung',status:'Aktif',tgl:today},{id:'AGT003',nama:'Putu Eka',nik:'5101010101010003',hp:'081234567892',alamat:'Gianyar',status:'Aktif',tgl:today}];
+  db.simpanan=[{tgl:today,anggota:'AGT001',jenis:'Simpanan Pokok',jumlah:100000},{tgl:today,anggota:'AGT001',jenis:'Simpanan Wajib',jumlah:50000},{tgl:today,anggota:'AGT002',jenis:'Simpanan Pokok',jumlah:100000},{tgl:today,anggota:'AGT003',jenis:'Simpanan Wajib',jumlah:50000}];
+  db.pinjaman=[{id:'PJM001',tgl:today,anggota:'AGT001',jumlah:5000000,tenor:10,bunga:1.5,angsuran:575000,sisa:4600000,status:'Disetujui',terbayar:1150000}];
+  db.angsuran=[{tgl:today,anggota:'AGT001',pinjaman:'PJM001',jumlah:575000,metode:'Tunai',sisaSetelah:5175000},{tgl:today,anggota:'AGT001',pinjaman:'PJM001',jumlah:575000,metode:'Transfer Bank',sisaSetelah:4600000}];
+  save(); alert('Data contoh berhasil diisi!');
+}
+if(db.anggota.length==0) isiContoh();
+renderAll();
+</script>
+</body>
+</html>

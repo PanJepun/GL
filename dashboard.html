@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+        html,body{height:100%;overflow:hidden}
+        body{background:hsl(90,1%,38%);color:#fff;display:flex;flex-direction:column}
+        .navbar{background:hsl(256, 90%, 49%);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #FFC107;flex-shrink:0}
+        .navbar h1{font-size:16px;color:#FFD700;white-space:nowrap}
+        .nav-menu{display:flex;gap:4px;flex-shrink:0}
+        .nav-item{position:relative}
+        .nav-btn{background:#2e3a5f;color:#fff;border:none;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;transition:0.3s;white-space:nowrap}
+        .nav-btn:hover{background:#FFC107;color:#eee8e8}
+        .nav-btn i{margin-right:4px}
+        .nav-btn.active{background:#FFC107;color:#000}
+        .dropdown{display:none;position:absolute;top:100%;right:0;background:#1e2a47;min-width:210px;border-radius:8px;border:1px solid #2e3a5f;padding:5px 0;margin-top:5px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:99}
+        .dropdown.show{display:block}
+        .dropdown a{display:block;padding:8px 14px;color:#fff;text-decoration:none;font-size:13px;transition:0.2s}
+        .dropdown a:hover{background:#FFC107;color:#000}
+        .dropdown a i{width:18px;margin-right:8px}
+        .container{padding:10px 14px;max-width:1400px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+        .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+        .card{background:#20140c;padding:12px 14px;border-radius:12px;border:1px solid #2e3a5f}
+        .card h3{font-size:11px;color:#aaa;margin-bottom:5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .card .value{font-size:22px;font-weight:700;color:#FFD700;white-space:nowrap}
+        .quick-menu{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+        .slider-box{background:#1e2a47;padding:12px 14px;border-radius:12px;border:1px solid #2e3a5f;margin-top:10px;flex:1;display:flex;flex-direction:column;min-height:0}
+        .slider-box h3{font-size:13px;color:#FFD700;margin-bottom:8px}
+        .slider{position:relative;width:100%;flex:1;min-height:120px;overflow:hidden;border-radius:10px;background:#000}
+        .slides{display:flex;transition:transform 0.5s ease-in-out;height:100%}
+        .slide{min-width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:#000}
+        .slide img,.slide video{width:100%;height:100%;object-fit:cover}
+        .slider-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:#FFC107;border:none;padding:8px 12px;cursor:pointer;font-size:16px;border-radius:50%}
+        .slider-btn:hover{background:rgba(255,193,7,0.9);color:#000}
+        .prev{left:10px}.next{right:10px}
+        .navbar-left{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+        .marquee{flex:1;overflow:hidden;border-left:2px solid #FFC107;padding-left:12px;min-width:0}
+        .marquee span{display:inline-block;white-space:nowrap;color:#FFD700;font-size:12px;font-weight:600;animation:scroll-left 20s linear infinite}
+        @keyframes scroll-left{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+        .marquee:hover span{animation-play-state:paused}
+        .dots{text-align:center;margin-top:6px}
+        .dot{height:9px;width:9px;margin:0 4px;background:#2e3a5f;border-radius:50%;display:inline-block;cursor:pointer}
+        .dot.active{background:#FFC107}
+        #statusDrive{font-size:11px;color:#10b981;margin-bottom:8px;background:#000;padding:6px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #btnIzinkan{display:none;background:#FFC107;color:#000;border:none;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:8px}
+        @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.card .value{font-size:18px}.marquee{display:none}}
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <h1 id="judulCompany"><i class="fa fa-palette"></i> Company</h1>
+            <div class="marquee">
+                <span id="teksMarquee">
+                    <i class="fa fa-bullhorn"></i> Selamat Datang |
+                    Periode: - |
+                    Folder: - |
+                </span>
+            </div>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item">
+                <button class="nav-btn" onclick="toggleDropdown(event, 'dropdownMaster')"><i class="fa fa-database"></i> Master <i class="fa fa-caret-down"></i></button>
+                <div class="dropdown" id="dropdownMaster">
+                    <a href="coa.html"><i class="fa fa-book"></i> Master COA</a>
+                </div>
+            </div>
+            <div class="nav-item">
+                <button class="nav-btn" onclick="toggleDropdown(event, 'dropdownTransaksi')"><i class="fa fa-exchange-alt"></i> Transaksi <i class="fa fa-caret-down"></i></button>
+                <div class="dropdown" id="dropdownTransaksi">
+                    <a href="jurnalwa.html"><i class="fa fa-journal-whills"></i> Input Jurnal Umum</a>
+                    <a href="listjurnal.html"><i class="fa fa-journal-whills"></i> Journal Listing</a>
+                    <a href="info.html"><i class="fa fa-journal-whills"></i> Ledger Info</a>
+                    <a href="posting.html"><i class="fa fa-journal-whills"></i> End of Month</a>
+                </div>
+            </div>
+            <div class="nav-item">
+                <button class="nav-btn" onclick="toggleDropdown(event, 'dropdownSetup')"><i class="fa fa-cogs"></i> Setup <i class="fa fa-caret-down"></i></button>
+                <div class="dropdown" id="dropdownSetup">
+                    <a href="company.html"><i class="fa fa-building"></i> Setup Company</a>
+                    <a href="setup_rl.html"><i class="fa fa-cog"></i> Setup Laba Rugi</a>
+                    <a href="setup_budget.html"><i class="fa fa-cog"></i> Setup Budget</a>
+                    <a href="setup_laporan.html"><i class="fa fa-list"></i> Setup Laporan</a>
+                    
+                </div>
+            </div>
+            <div class="nav-item">
+                <button class="nav-btn" onclick="toggleDropdown(event, 'dropdownLaporan')"><i class="fa fa-file-alt"></i> Laporan <i class="fa fa-caret-down"></i></button>
+                <div class="dropdown" id="dropdownLaporan">
+                    <a href="labarugi.html"><i class="fa fa-chart-line"></i> Profit & Loss</a>
+                    <a href="Neraca.html"><i class="fa fa-chart-line"></i> Balance Sheet</a>
+                    <a href="laporan.html"><i class="fa fa-chart-line"></i> Report plus</a>
+                    <a href="bukubesar.html"><i class="fa fa-chart-line"></i> Ledger setahun</a>
+                    <a href="trial.html"><i class="fa fa-chart-line"></i> Trial Balance Setahun</a>
+                    <a href="analisa_rasio.html"><i class="fa fa-file-invoice"></i> Analisa Rasio</a>
+                    <a href="spt_tahunan.html"><i class="fa fa-file-invoice"></i> SPT Tahunan</a>
+                </div>
+            </div>
+            <div class="nav-item">
+                <button class="nav-btn" onclick="window.location.href='index.html'"><i class="fa fa-sign-out-alt"></i> Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="statusDrive">Cek folder data beb...</div>
+        <button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+        <div class="grid">
+            <div class="card"><h3 id="judulCOA">Total Akun COA</h3><div class="value" id="totalCOA">0</div></div>
+            <div class="card"><h3 id="judulJurnal">Total Jurnal</h3><div class="value" id="totalJurnal">0</div></div>
+            <div class="card"><h3 id="judulDebet">Total Debet</h3><div class="value" id="totalDebet">Rp 0</div></div>
+            <div class="card"><h3 id="judulKredit">Total Kredit</h3><div class="value" id="totalKredit">Rp 0</div></div>
+            <div class="card"><h3 id="judulKas">Saldo Kas</h3><div class="value" id="saldoKas">Rp 0</div></div>
+            <div class="card"><h3 id="judulLabaRugi">Laba/Rugi Bulan Ini</h3><div class="value" id="labaRugi">Rp 0</div></div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa fa-bolt"></i> MENU CEPAT</h3>
+            <div class="quick-menu">
+                <a href="jurnal.html" class="nav-btn" style="text-decoration:none;"><i class="fa fa-plus"></i> Input Jurnal</a>
+                <a href="coa.html" class="nav-btn" style="text-decoration:none;"><i class="fa fa-plus"></i> Tambah COA</a>
+                <a href="company.html" class="nav-btn" style="text-decoration:none;"><i class="fa fa-building"></i> Setup Company</a>
+                <a href="setuprl.html" class="nav-btn" style="text-decoration:none;"><i class="fa fa-cog"></i> Setting RL</a>
+                <a href="labarugi.html" class="nav-btn" style="text-decoration:none;"><i class="fa fa-file-invoice"></i> Cetak Laba Rugi</a>
+            </div>
+        </div>
+
+        <div class="slider-box">
+            <h3><i class="fa fa-images"></i> Galeri Museum</h3>
+            <div class="slider">
+                <div class="slides" id="slides">
+                    <div class="slide"><img src="https://picsum.photos/1200/350?random=1" alt="Foto 1"></div>
+                    <div class="slide"><img src="https://picsum.photos/1200/350?random=2" alt="Foto 2"></div>
+                    <div class="slide"><video src="https://www.w3schools.com/html/mov_bbb.mp4" controls autoplay muted loop></video></div>
+                    <div class="slide"><img src="https://picsum.photos/1200/350?random=3" alt="Foto 3"></div>
+                </div>
+                <button class="slider-btn prev" onclick="moveSlide(-1)">&#10094;</button>
+                <button class="slider-btn next" onclick="moveSlide(1)">&#10095;</button>
+            </div>
+            <div class="dots" id="dots"></div>
+        </div>
+    </div>
+
+<script>
+        function toggleDropdown(event, id) {
+            event.stopPropagation();
+            document.querySelectorAll('.dropdown').forEach(d => { if (d.id !== id) d.classList.remove('show'); });
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const dd = document.getElementById(id);
+            dd.classList.toggle('show');
+            event.currentTarget.classList.toggle('active');
+        }
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        });
+
+        let currentSlide = 0;
+        const slides = document.getElementById('slides');
+        const totalSlides = slides.children.length;
+        const dotsContainer = document.getElementById('dots');
+        for (let i = 0; i < totalSlides; i++) { dotsContainer.innerHTML += `<span class="dot" onclick="currentSlideGo(${i})"></span>`; }
+        function updateSlider() {
+            slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+        }
+        function moveSlide(n) { currentSlide = (currentSlide + n + totalSlides) % totalSlides; updateSlider(); }
+        function currentSlideGo(n) { currentSlide = n; updateSlider(); }
+        setInterval(() => { moveSlide(1); }, 4000);
+        updateSlider();
+
+        window.savedata = {
+            folder:null, namaFolder:'', bulan:'', tahun:'', periode:'',
+            fileGL:'', fileMTS:'', fileSO:'', fileBG:'', fileACCOUNT:'ACCOUNT.json',
+            company:{nama:'',alamat:'',user:''},
+            setPeriode(b,t){
+                this.bulan=String(b).padStart(2,'0'); this.tahun=String(t);
+                this.periode=this.bulan+this.tahun.slice(-2);
+                this.fileGL='GL'+this.periode+'.json'; this.fileMTS='MTS'+this.periode+'.json';
+                this.fileSO='SO'+this.periode+'.json'; this.fileBG='BG'+this.periode+'.json';
+            },
+            async baca(namaFile, isiAwal){
+                for(const nama of [namaFile, namaFile.toLowerCase(), namaFile.toUpperCase()]){
+                    try{
+                        const h=await this.folder.getFileHandle(nama);
+                        const f=await h.getFile();
+                        if(f.size>0){ const j=JSON.parse(await f.text()); return Array.isArray(j)?j:(j.data||isiAwal); }
+                    }catch(e){}
+                }
+                return isiAwal;
+            }
+        };
+        const savedata = window.savedata;
+
+        function bukaDB(){
+            return new Promise(function(resolve,reject){
+                const req=indexedDB.open('sistem_museum_db',1);
+                req.onupgradeneeded=function(){ req.result.createObjectStore('config'); };
+                req.onsuccess=function(){ resolve(req.result); };
+                req.onerror=function(){ reject(req.error); };
+            });
+        }
+        async function ambilConfig(key){
+            const db=await bukaDB();
+            return new Promise(function(resolve,reject){
+                const req=db.transaction('config','readonly').objectStore('config').get(key);
+                req.onsuccess=function(){ resolve(req.result||null); };
+                req.onerror=function(){ reject(req.error); };
+            });
+        }
+        function ambilArray(j){
+            if(Array.isArray(j)) return j;
+            if(j && typeof j==='object') for(const k in j) if(Array.isArray(j[k])) return j[k];
+            return [];
+        }
+        function ambilField(r,daftar){
+            for(const n of daftar){
+                if(r[n]!==undefined&&r[n]!==null&&r[n]!=='')return r[n];
+                const k=Object.keys(r).find(k=>k.toLowerCase()===n.toLowerCase());
+                if(k!==undefined&&r[k]!==''&&r[k]!==null)return r[k];
+            }
+            return '';
+        }
+        function formatRp(n){
+            const v=Math.abs(n).toLocaleString('id-ID',{maximumFractionDigits:0});
+            return (n<0?'-Rp ':'Rp ')+v;
+        }
+        async function mintaIzin(){
+            if(!savedata.folder) return window.location.href='index.html';
+            if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){
+                document.getElementById('btnIzinkan').style.display='none';
+                loadDashboard();
+            }else alert('Izin folder ditolak beb.');
+        }
+
+        async function loadDashboard(){
+            const status=document.getElementById('statusDrive');
+            const folder=await ambilConfig('folderData');
+            let periode=null;
+            try{ periode=JSON.parse(localStorage.getItem('periode_login')); }catch(e){}
+            if(!periode) periode=await ambilConfig('periodeLogin');
+
+            if(!folder || !periode){
+                status.innerText='Belum login beb, balik ke index dulu ya.';
+                setTimeout(()=>window.location.href='index.html', 1200);
+                return;
+            }
+            savedata.folder=folder; savedata.namaFolder=folder.name;
+            savedata.setPeriode(periode.bulan, periode.tahun);
+
+            if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+                status.innerText='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning di bawah.';
+                document.getElementById('btnIzinkan').style.display='block';
+                return;
+            }
+            document.getElementById('btnIzinkan').style.display='none';
+
+            let company=null;
+            try{
+                const h=await folder.getFileHandle('company.json');
+                const f=await h.getFile();
+                if(f.size>0)company=JSON.parse(await f.text());
+            }catch(e){}
+            if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
+            const namaPT=(company&&company.nama)?company.nama:'Museum Puri Lukisan';
+            const alamatPT=(company&&company.alamat)?company.alamat:'';
+            const userPT=(company&&company.user)?company.user:'';
+            savedata.company={nama:namaPT,alamat:alamatPT,user:userPT};
+            localStorage.setItem('company_login',JSON.stringify(savedata.company));
+            document.title='Dashboard - '+namaPT;
+            document.getElementById('judulCompany').innerHTML='<i class="fa fa-palette"></i> '+namaPT;
+
+            const namaBulan=['','January','February','March','April','May','June','July','August','September','October','November','December'][parseInt(periode.bulan)];
+            document.getElementById('teksMarquee').innerHTML =
+                '<i class="fa fa-bullhorn"></i> Selamat Datang di Sistem Akuntansi '+namaPT+
+                (alamatPT?' - '+alamatPT:'')+' | '+
+                'Periode: '+namaBulan+' '+periode.tahun+' | '+
+                'Folder: '+folder.name+' | '+
+                (userPT?'User: '+userPT+' | ':'');
+
+            try{
+                let coa=[];
+                for(const namaFile of ['ACCOUNT.json','account.json','coa.json']){
+                    try{
+                        const h=await folder.getFileHandle(namaFile);
+                        const f=await h.getFile();
+                        if(f.size>0){
+                            coa=ambilArray(JSON.parse(await f.text()));
+                            if(coa.length){ savedata.fileACCOUNT=namaFile; break; }
+                        }
+                    }catch(e){}
+                }
+                document.getElementById('judulCOA').innerText='Total Akun COA - '+savedata.fileACCOUNT;
+                document.getElementById('totalCOA').innerText=coa.length;
+
+                const gl=await savedata.baca(savedata.fileGL, []);
+                document.getElementById('judulJurnal').innerText='Total Jurnal - '+savedata.fileGL;
+                document.getElementById('totalJurnal').innerText=gl.length;
+
+                const mts=await savedata.baca(savedata.fileMTS, []);
+                let totalDebet=0,totalKredit=0,lrDariMutasi=0;
+                mts.forEach(r=>{
+                    const d=parseFloat(ambilField(r,['debet','DEBET','Debit']))||0;
+                    const k=parseFloat(ambilField(r,['kredit','KREDIT','Credit']))||0;
+                    const kode=String(ambilField(r,['coa','COA','kode','KODE'])).trim();
+                    totalDebet+=d; totalKredit+=k;
+                    if(kode.startsWith('4'))lrDariMutasi+=(k-d);
+                    else if(/^[567]/.test(kode))lrDariMutasi-=(d-k);
+                });
+                if(!mts.length){
+                    gl.forEach(r=>{
+                        const j=parseFloat(ambilField(r,['jumlah','JUMLAH']))||0;
+                        totalDebet+=j; totalKredit+=j;
+                    });
+                }
+                document.getElementById('judulDebet').innerText='Total Debet - '+savedata.fileMTS;
+                document.getElementById('totalDebet').innerText=formatRp(totalDebet);
+                document.getElementById('judulKredit').innerText='Total Kredit - '+savedata.fileMTS;
+                document.getElementById('totalKredit').innerText=formatRp(totalKredit);
+
+                const so=await savedata.baca(savedata.fileSO, []);
+                let saldoKas=0,labaRugi=null;
+                so.forEach(r=>{
+                    const kode=String(ambilField(r,['kode','COA','coa','KODE'])).trim();
+                    const sAwal=parseFloat(ambilField(r,['s_awal','SAWAL','sawal']))||0;
+                    const sAkhir=parseFloat(ambilField(r,['s_akhir','SAKHIR','sakhir']))||0;
+                    if(kode.startsWith('111'))saldoKas+=sAkhir;
+                    if(kode==='32')labaRugi=sAkhir-sAwal;
+                });
+                if(labaRugi===null)labaRugi=lrDariMutasi;
+                document.getElementById('judulKas').innerText='Saldo Kas - '+savedata.fileSO;
+                document.getElementById('saldoKas').innerText=formatRp(saldoKas);
+                document.getElementById('judulLabaRugi').innerText='Laba/Rugi Bulan Ini - '+savedata.fileSO;
+                document.getElementById('labaRugi').innerText=formatRp(labaRugi);
+                document.getElementById('labaRugi').style.color=labaRugi<0?'#ff8a80':'#FFD700';
+
+                const selisih=totalDebet-totalKredit;
+                status.innerText=namaPT+' | Folder: '+folder.name+' ✅ Periode '+namaBulan+' '+periode.tahun+
+                    ' - '+coa.length+' Akun, '+gl.length+' Jurnal, Debet '+formatRp(totalDebet)+
+                    ', Kredit '+formatRp(totalKredit)+
+                    (Math.abs(selisih)<0.005?' (BALANCE)':' (SELISIH '+formatRp(selisih)+'!)')+
+                    ', Laba/Rugi '+formatRp(labaRugi)+(userPT?', User: '+userPT:'')+' beb';
+            }catch(e){
+                status.innerText='❌ Gagal baca folder beb: '+e.message;
+            }
+        }
+        loadDashboard();
+</script>
+</body>
+</html>

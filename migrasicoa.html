@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Migrasi COA VFP -> Web - DRIVE G:\DATAGLWEB BEB</title>
+<meta charset="UTF-8">
+<style>
+body{font-family:Arial; padding:30px; text-align:center; background:#ecf0f1;}
+.container{background:white; padding:30px; border-radius:10px; max-width:650px; margin:auto; box-shadow:0 4px 12px rgba(0,0,0,.1);}
+button{padding:12px 25px; font-size:16px; background:#27ae60; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold}
+button:disabled{background:#999}
+#log{margin-top:20px; text-align:left; background:#f4f4f4; padding:15px; border-radius:5px; height:250px; overflow:auto; font-size:12px; border:1px solid #ccc}
+#statusDrive{font-size:12px; background:#000; color:#0f0; padding:8px; border-radius:6px; margin-bottom:12px; text-align:left}
+#btnPick{background:#FFC107; color:#000; margin-top:10px; display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Alat Migrasi Database COA - DRIVE G:\DATAGLWEB</h2>
+<div id="statusDrive">Cek Drive G:\DATAGLWEB\coa.json Beb...</div>
+<p>1. Export dulu tabel COA dari VFP jadi.CSV Beb</p>
+<p>2. Pilih file CSV di bawah ini Beb - Save ke G:\DATAGLWEB\coa.json</p>
+
+<input type="file" id="fileCsv" accept=".csv">
+<br><br>
+<button id="btnPick">📁 Pilih Folder G:\DATAGLWEB Beb Untuk Save Beb</button>
+<br><br>
+<button id="btnMigrasi" onclick="mulaiMigrasi()">Mulai Pindahkan Data Ke Drive Beb</button>
+<br><br>
+<label style="font-size:12px"><input type="checkbox" id="modeUpdate" checked> Mode Update Beb (Kalau kode sama, di-update, bukan duplikat Beb)</label>
+
+<div id="log">Log Migrasi - Drive G:\DATAGLWEB Beb:<br></div>
+</div>
+
+<script>
+// ===== DRIVE G:\DATAGLWEB BEB - AUTO CREATE coa.json BEB =====
+const DB_NAME='appLogicDB'; const STORE_NAME='app_config';
+function openLogicDB(){return new Promise(r=>{let req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=e=>{let db=e.target.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME)};req.onsuccess=e=>r(e.target.result)})}
+async function getLogic(k){let db=await openLogicDB();return new Promise(r=>{let tx=db.transaction(STORE_NAME,'readonly');let q=tx.objectStore(STORE_NAME).get(k);q.onsuccess=()=>r(q.result)})}
+async function setLogic(k,v){let db=await openLogicDB();return new Promise(r=>{let tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(v,k);tx.oncomplete=()=>r()})}
+let folderHandle=null;
+
+async function getFolderHandleBeb(){
+  folderHandle = await getLogic('folderHandle');
+  if(folderHandle){
+    try{ for await(let e of folderHandle.values()){break;}
+      document.getElementById('statusDrive').innerText='Folder: G:\\DATAGLWEB\\coa.json Beb ✅ - Drive Terhubung Beb';
+      return folderHandle;
+    }catch(e){ folderHandle=null; }
+  }
+  document.getElementById('statusDrive').innerText='⚠️ Belum pilih folder G:\\DATAGLWEB Beb - Klik Pick Beb';
+  document.getElementById('btnPick').style.display='inline-block';
+  return null;
+}
+async function pickFolderBeb(){
+  try{
+    folderHandle = await window.showDirectoryPicker();
+    await setLogic('folderHandle', folderHandle);
+    document.getElementById('statusDrive').innerText='Folder: G:\\DATAGLWEB\\coa.json Beb ✅ - Drive Terhubung Beb';
+    document.getElementById('btnPick').style.display='none';
+    return folderHandle;
+  }catch(e){ return null; }
+}
+document.getElementById('btnPick').onclick = async()=>{ await pickFolderBeb(); };
+
+async function loadCoaDariDriveBeb(){
+  if(!folderHandle) folderHandle = await getLogic('folderHandle');
+  if(!folderHandle) return [];
+  try{
+    let fh = await folderHandle.getFileHandle('coa.json',{create:false});
+    let file = await fh.getFile();
+    let text = await file.text();
+    return text? JSON.parse(text): [];
+  }catch(e){
+    // BELUM ADA BEB, NANTI AUTO CREATE PAS SAVE BEB!
+    return [];
+  }
+}
+async function saveCoaKeDriveBeb(data){
+  if(!folderHandle) folderHandle = await getLogic('folderHandle');
+  if(!folderHandle) folderHandle = await pickFolderBeb();
+  if(!folderHandle) throw new Error('Folder G:\\DATAGLWEB belum dipilih Beb');
+  await folderHandle.requestPermission({mode:'readwrite'});
+  let fh = await folderHandle.getFileHandle('coa.json',{create:true}); // AUTO CREATE BEB KALAU BELUM ADA BEB!
+  let w = await fh.createWritable();
+  await w.write(JSON.stringify(data,null,2));
+  await w.close();
+}
+
+function log(pesan){
+  let el=document.getElementById('log');
+  el.innerHTML += pesan + '<br>';
+  el.scrollTop = el.scrollHeight;
+}
+
+async function mulaiMigrasi(){
+  let file = document.getElementById('fileCsv').files[0];
+  if(!file){ alert('Pilih file CSV dulu Beb'); return; }
+  if(!folderHandle) folderHandle = await getLogic('folderHandle');
+  if(!folderHandle){
+    folderHandle = await pickFolderBeb();
+    if(!folderHandle){ alert('Pilih folder G:\\DATAGLWEB dulu Beb'); return; }
+  }
+
+  let reader = new FileReader();
+  reader.onload = async function(e){
+    try{
+      let rows = e.target.result.split(/\r?\n/);
+      let dataBaru = [];
+      log(`Ditemukan ${rows.length-1} baris data di CSV Beb...`);
+
+      for(let i=1; i<rows.length; i++){
+        if(!rows[i].trim()) continue;
+        let cols = rows[i].split(',');
+        if(cols[0]){ // kalau kode tidak kosong
+          dataBaru.push({
+            kode: cols[0].replace(/"/g,'').trim(),
+            nama: cols[1].replace(/"/g,'').trim(),
+            golongan: cols[2].replace(/"/g,'').trim(),
+            level: cols[3].replace(/"/g,'').trim(), // tiang benerin levell jadi level Beb
+            levell: cols[3].replace(/"/g,'').trim(),
+            chat: cols[4]? cols[4].replace(/"/g,'').trim() : 'Umum',
+            ki: cols[5]? cols[5].replace(/"/g,'').trim() : ''
+          });
+        }
+      }
+
+      // LOAD DATA LAMA DARI DRIVE BEB
+      let coaLama = await loadCoaDariDriveBeb();
+      log(`📁 Data lama di G:\\DATAGLWEB\\coa.json Beb: ${coaLama.length} Data Beb`);
+
+      let isUpdate = document.getElementById('modeUpdate').checked;
+      let hasilAkhir = [];
+      let jmlUpdate=0, jmlBaru=0;
+
+      if(isUpdate){
+        // MODE UPDATE BEB - BISA UPDATE BEB!
+        let map = {};
+        coaLama.forEach(c=> map[c.kode]=c);
+        dataBaru.forEach(cBaru=>{
+          if(map[cBaru.kode]){
+            // UPDATE BEB!
+            map[cBaru.kode] = {...map[cBaru.kode],...cBaru};
+            jmlUpdate++;
+            log(`🔄 Update: ${cBaru.kode} - ${cBaru.nama} Beb`);
+          }else{
+            map[cBaru.kode]=cBaru;
+            jmlBaru++;
+            log(`➕ Baru: ${cBaru.kode} - ${cBaru.nama} Beb`);
+          }
+        });
+        hasilAkhir = Object.values(map);
+      }else{
+        // MODE TIMPA TOTAL BEB
+        hasilAkhir = dataBaru;
+        jmlBaru = dataBaru.length;
+        log(`⚠️ Mode Timpa Total Beb - ${dataBaru.length} Data Beb`);
+      }
+
+      // SIMPAN KE DRIVE G:\DATAGLWEB\coa.json BEB!
+      await saveCoaKeDriveBeb(hasilAkhir);
+
+      log(`<b>SELESAI BEB! ✅</b>`);
+      log(`<b>📁 File: G:\\DATAGLWEB\\coa.json Beb</b>`);
+      log(`<b>📊 Total: ${hasilAkhir.length} data COA Beb (Baru:${jmlBaru} Update:${jmlUpdate}) Beb</b>`);
+      log(`Sekarang buka file coa.html untuk melihat datanya Beb - Drive Mode Beb!`);
+
+      document.getElementById('statusDrive').innerText = `Folder: G:\\DATAGLWEB\\coa.json Beb ✅ - ${hasilAkhir.length} Data Beb - Baru:${jmlBaru} Update:${jmlUpdate} Beb`;
+      alert(`Migrasi Selesai Beb! ${hasilAkhir.length} data di G:\\DATAGLWEB\\coa.json Beb!\nBaru: ${jmlBaru} Update: ${jmlUpdate} Beb`);
+    }catch(err){
+      log(`❌ Gagal Beb: ${err.message} Beb`);
+    }
+  }
+  reader.readAsText(file);
+}
+
+// Init Beb
+(async()=>{ await getFolderHandleBeb(); })();
+</script>
+</body>
+</html>

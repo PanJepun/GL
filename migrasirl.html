@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Import Setup Rugilaba - VFP STYLE</title>
+<meta charset="UTF-8">
+<style>
+body{font-family: "Tahoma", Arial; font-size:12px; padding:10px; background:#d4d0c8;}
+.container{max-width:1100px; margin:auto; background:white; padding:10px; border:2px outset #808080;}
+h2{font-size:14px; margin:5px 0; font-weight:bold; background:#000080; color:white; padding:3px;}
+input,button{padding:3px; margin:2px; border:1px solid #808080; font-size:12px; background:white;}
+.btn-add{background:#c0c0c0; border:2px outset #c0c0c0; font-weight:bold; cursor:pointer;}
+.btn-del{background:#c0c0c0; border:2px outset #c0c0c0; padding:1px 5px; font-size:11px; cursor:pointer; margin:0 1px; color:#800000;}
+.tabel-wrap{height:400px; overflow-y:auto; border:2px inset #808080; background:white;}
+table{border-collapse:collapse; width:100%; table-layout:fixed;}
+thead{background:#c0c0c0; position:sticky; top:0;}
+th,td{padding:3px 4px; border:1px solid #808080; text-align:left; font-size:11px;}
+.status{font-size:11px; color:#000080; font-weight:bold; background:#ffffcc; padding:2px 4px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Import Setup Laporan Rugilaba - VFP STYLE</h2>
+
+<h3>1. Import dari CSV</h3>
+<input type="file" id="fileCsv" accept=".csv">
+<button class="btn-add" onclick="importCsv()">IMPORT CSV</button>
+<button class="btn-del" onclick="hapusSemua()">HAPUS SEMUA DATA</button>
+<span class="status" id="status">Total Data: 0</span>
+
+<h3>2. Data Setup Rugilaba</h3>
+<div class="tabel-wrap">
+<table id="tabelRL">
+<thead>
+  <tr>
+    <th>Brs</th><th>Spc</th><th>Keterangan</th><th>T</th><th>Ledger</th><th>Kd</th>
+    <th>A</th><th>B</th><th>C</th><th>Prs</th><th>K</th><th>Lh</th><th>Ch</th><th>Gl</th><th>Cl</th>
+    <th>Aksi</th>
+  </tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<script>
+let dataRL = JSON.parse(localStorage.getItem('tbl_rugilaba')) || [];
+
+function loadData(arr = dataRL){
+  let tb = '';
+  arr.forEach((r, i)=>{
+    tb += `<tr>
+    <td>${r.brs}</td><td>${r.spc}</td><td title="${r.ket}">${r.ket}</td><td>${r.t}</td><td>${r.ledger}</td>
+    <td>${r.kd}</td><td>${r.a}</td><td>${r.b}</td><td>${r.c}</td><td>${r.prs}</td>
+    <td>${r.k}</td><td>${r.lh}</td><td>${r.ch}</td><td>${r.gl}</td><td>${r.cl}</td>
+    <td><button class="btn-del" onclick="hapus(${i})">Hapus</button></td>
+    </tr>`
+  });
+  document.querySelector('#tabelRL tbody').innerHTML = tb;
+  document.getElementById('status').innerText = 'Total Data: ' + arr.length;
+}
+
+function importCsv(){
+  let file = document.getElementById('fileCsv').files[0];
+  if(!file){ alert('Pilih file RUGILABA.CSV dulu'); return; }
+
+  let reader = new FileReader();
+  reader.onload = function(e){
+    let text = e.target.result;
+    let baris = text.split(/\r\n|\n/);
+    dataRL = [];
+
+    for(let i=1; i<baris.length; i++){
+      if(!baris[i]) continue;
+      let kolom = baris[i].split(","); 
+      
+      // KUNCI: BUANG TANDA KUTIP "" DI SETIAP KOLOM
+      kolom = kolom.map(k => k.replace(/"/g, '').trim());
+      
+      if(kolom.length < 15) continue;
+
+      dataRL.push({
+        brs: +kolom[0] || 0, spc: +kolom[1] || 0, ket: kolom[2] || "", t: kolom[3] || "L",
+        ledger: kolom[4] || "", kd: kolom[5] || "", a: kolom[6] || "", b: kolom[7] || "",
+        c: kolom[8] || "", prs: kolom[9] || "49", k: kolom[10] || "1", lh: kolom[11] || "K",
+        ch: kolom[12] || "B", gl: kolom[13] || "", cl: kolom[14] || ""
+      });
+    }
+    localStorage.setItem('tbl_rugilaba', JSON.stringify(dataRL));
+    loadData();
+    alert('✅ Import Selesai. ' + dataRL.length + ' data masuk');
+  }
+  reader.readAsText(file);
+}
+
+function hapus(i){
+  if(confirm('Yakin hapus baris ini?')){
+    dataRL.splice(i,1);
+    localStorage.setItem('tbl_rugilaba', JSON.stringify(dataRL));
+    loadData();
+  }
+}
+
+function hapusSemua(){
+  if(confirm('Hapus semua data RUGILABA?')){
+    localStorage.removeItem('tbl_rugilaba');
+    dataRL = [];
+    loadData();
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>

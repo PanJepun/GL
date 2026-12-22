@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Master Setup Rugi Laba - Beb</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+body{background:#f1f5f9;color:#111;padding:8px}
+.container{width:fit-content;max-width:98vw;margin:0 auto}
+#statusPath{font-size:11px;color:#10b981;margin-bottom:6px;background:#000;padding:5px 8px;border-radius:6px;width:948px;max-width:98vw}
+#btnIzinkan{display:none;background:#FFC107;color:#000;margin-bottom:6px}
+.btn{padding:5px 12px;border-radius:6px;border:none;cursor:pointer;font-weight:600;font-size:12px}
+.btn-save{background:#FFC107;color:#000}
+.btn-cancel{background:#334155;color:#fff}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;width:948px;max-width:98vw}
+.panduan{border:1px solid #93c5fd;background:#eff6ff;border-radius:6px;margin-bottom:8px;width:948px;max-width:98vw}
+.panduan summary{cursor:pointer;padding:9px 12px;font-size:13px;color:#1d4ed8;list-style:none}
+.panduan summary::-webkit-details-marker{display:none}
+.panduan .isi{padding:0 14px 12px 34px;font-size:12px;line-height:1.7;color:#334155}
+.table-box{background:#fff;border:1px solid #cbd5e1;overflow:hidden;width:fit-content}
+.table-scroll{height:calc(100vh - 165px);overflow:auto}
+table{width:auto;border-collapse:collapse;table-layout:fixed}
+thead{background:#1677e8;position:sticky;top:0;z-index:2}
+th{color:#fff;font-size:12px;font-weight:700;padding:6px 4px;border:1px solid #0f5fc0;text-align:center;white-space:nowrap}
+td{border:1px solid #e2e8f0;padding:2px 3px;background:#fff}
+td input{width:100%;border:1px solid #e5e7eb;border-radius:3px;padding:3px 5px;font-size:12px;outline:none;background:#fff}
+td input:focus{border-color:#1677e8;background:#eff6ff}
+td.tengah input{text-align:center}
+td.brs{text-align:center;font-size:12px;background:#f8fafc}
+tr.selected td{background:#fef9c3}
+.pindah{display:flex;gap:2px;justify-content:center}
+.pindah button{width:22px;height:22px;border:none;border-radius:4px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;line-height:1}
+.btn-naik{background:#1677e8}.btn-turun{background:#16a34a}
+.btn-sisip{background:#f97316}.btn-hapus{background:#dc2626}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="statusPath">Master Setup RL Beb - Baca folder data beb...</div>
+<button class="btn" id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+
+<div class="tools">
+<button class="btn btn-save" id="btnSimpanSetup">💾 Simpan Setup</button>
+<button class="btn" id="btnTambahBawah" style="background:#16a34a;color:#fff">+ Tambah Baris di Bawah</button>
+<button class="btn" id="reloadBtn" style="background:#3b82f6;color:#fff">Muat Ulang dari Folder Beb</button>
+<button class="btn btn-cancel" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+<span id="totalData" style="font-size:12px;font-weight:600"></span>
+</div>
+
+<details class="panduan">
+<summary>▶ ☐ Panduan memasukkan data Setup Rugi Laba (klik untuk buka)</summary>
+<div class="isi">
+<b>Brs</b> nomor baris laporan &nbsp; <b>Spc</b> spasi / indent keterangan &nbsp; <b>T</b> tipe baris: J = judul, G = garis, D = kosong, L = ledger<br>
+<b>Ledger</b> kode COA yang diambil saldonya &nbsp; <b>Kd</b> kode tujuan subtotal &nbsp; <b>A / B / C</b> tanda hitung, misal +<br>
+<b>Prs</b> persen &nbsp; <b>K</b> karakter garis, misal - atau = &nbsp; <b>Lh</b> level &nbsp; <b>Ch</b> K = kredit &nbsp; <b>Gi</b> P = tampil persen<br>
+Tombol <b>Pindah</b>: ↑ naik, ↓ turun, + sisip baris baru di bawahnya, × hapus baris. Jangan lupa klik <b>Simpan Setup</b> beb.
+</div>
+</details>
+
+<div class="table-box"><div class="table-scroll"><table>
+<colgroup>
+<col style="width:38px"><col style="width:38px"><col style="width:300px"><col style="width:34px">
+<col style="width:64px"><col style="width:42px"><col style="width:34px"><col style="width:34px">
+<col style="width:34px"><col style="width:44px"><col style="width:34px"><col style="width:38px">
+<col style="width:38px"><col style="width:38px"><col style="width:38px"><col style="width:100px">
+</colgroup>
+<thead><tr>
+<th>Brs</th><th>Spc</th><th>Keterangan</th><th>T</th><th>Ledger</th><th>Kd</th>
+<th>A</th><th>B</th><th>C</th><th>Prs</th><th>K</th><th>Lh</th><th>Ch</th><th>Gi</th><th>Cl</th><th>Pindah</th>
+</tr></thead>
+<tbody id="tbodyRL"></tbody></table></div></div>
+</div>
+
+<script>
+/* ===== folder data, titipan index sama kayak COA beb ===== */
+window.savedata={folder:null,namaFolder:'',fileRL:'RUGILABA.json'};
+const savedata=window.savedata;
+const $=id=>document.getElementById(id);
+const statusPath=$('statusPath');
+let dataRL=[];
+
+/* contoh persis SS beb, dipakai kalau file setup belum ada */
+const DEFAULT_RL=[
+{brs:5, spc:0, keterangan:'--------------------', t:'G', ledger:'', kd:22, a:'',b:'',c:'', prs:0, k:'-', lh:1, ch:'',gi:'',cl:''},
+{brs:6, spc:53,keterangan:'PROFIT & LOSS STATEMENT', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:1, ch:'',gi:'',cl:''},
+{brs:7, spc:68,keterangan:'', t:'D', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:2, ch:'',gi:'',cl:''},
+{brs:8, spc:0, keterangan:'====================', t:'G', ledger:'', kd:140, a:'',b:'',c:'', prs:0, k:'=', lh:1, ch:'',gi:'',cl:''},
+{brs:9, spc:0, keterangan:'D E S C R I P T I O N', t:'J', ledger:0, kd:0, a:'',b:'',c:'', prs:0, k:'', lh:0, ch:'',gi:'',cl:''},
+{brs:10,spc:89,keterangan:'BUDGET', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:0, ch:'',gi:'',cl:''},
+{brs:11,spc:116,keterangan:'BUDGET VRC', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:1, ch:'',gi:'',cl:''},
+{brs:12,spc:39,keterangan:'MONTLY  %', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:0, ch:'',gi:'',cl:''},
+{brs:13,spc:66,keterangan:'YEARLY  %', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:0, ch:'',gi:'',cl:''},
+{brs:14,spc:89,keterangan:'MONTLY  %', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:0, ch:'',gi:'',cl:''},
+{brs:15,spc:116,keterangan:'YEARLY  %', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:1, ch:'',gi:'',cl:''},
+{brs:16,spc:0, keterangan:'--------------------', t:'G', ledger:'', kd:140, a:'',b:'',c:'', prs:0, k:'', lh:2, ch:'',gi:'',cl:''},
+{brs:17,spc:0, keterangan:'REVENUE', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:1, ch:'',gi:'',cl:''},
+{brs:18,spc:3, keterangan:'MUSEUM REVENUE', t:'J', ledger:'', kd:0, a:'',b:'',c:'', prs:0, k:'', lh:1, ch:'',gi:'',cl:''},
+{brs:19,spc:3, keterangan:'Entrance Fee', t:'L', ledger:41057, kd:0, a:'+',b:'',c:'', prs:49, k:'', lh:1, ch:'K',gi:'P',cl:''},
+{brs:20,spc:3, keterangan:'Beverage', t:'L', ledger:4123, kd:0, a:'+',b:'',c:'', prs:49, k:'', lh:1, ch:'K',gi:'P',cl:''},
+{brs:21,spc:3, keterangan:'Exhibition', t:'L', ledger:414, kd:0, a:'+',b:'',c:'', prs:49, k:'', lh:1, ch:'K',gi:'P',cl:''},
+{brs:22,spc:3, keterangan:'Workshop', t:'L', ledger:415, kd:0, a:'+',b:'',c:'', prs:49, k:'', lh:1, ch:'K',gi:'P',cl:''},
+{brs:23,spc:3, keterangan:'Food', t:'L', ledger:4122, kd:0, a:'+',b:'',c:'', prs:49, k:'', lh:1, ch:'K',gi:'P',cl:''},
+{brs:24,spc:3, keterangan:'Donation', t:'L', ledger:413, kd:0, a:'+',b:'',c:'', prs:49, k:'', lh:1, ch:'K',gi:'P',cl:''}
+];
+
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req=indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded=function(){req.result.createObjectStore('config');};
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+async function ambilConfig(key){
+  const db=await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req=db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess=function(){resolve(req.result||null);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+function ambilArray(j){
+  if(Array.isArray(j))return j;
+  if(j&&typeof j==='object')for(const k in j)if(Array.isArray(j[k]))return j[k];
+  return[];
+}
+async function bacaFileJSON(namaList){
+  for(const nama of namaList){
+    try{
+      const h=await savedata.folder.getFileHandle(nama);
+      const f=await h.getFile();
+      if(f.size>0){
+        const isi=ambilArray(JSON.parse(await f.text()));
+        if(isi.length)return {nama,isi};
+      }
+    }catch(e){}
+  }
+  return {nama:namaList[0],isi:[]};
+}
+function ambil(r,daftar){
+  for(const n of daftar){
+    if(r[n]!==undefined&&r[n]!==null)return r[n];
+    const k=Object.keys(r).find(k=>k.toLowerCase()===n.toLowerCase());
+    if(k!==undefined)return r[k];
+  }
+  return '';
+}
+function dariRL(r,i){
+  return {
+    brs:ambil(r,['brs','Brs','baris','no'])||(i+1),
+    spc:ambil(r,['spc','Spc','spasi']),
+    keterangan:String(ambil(r,['keterangan','Keterangan','ket','nama'])||''),
+    t:String(ambil(r,['t','T','tipe'])||''),
+    ledger:ambil(r,['ledger','Ledger','coa','kode']),
+    kd:ambil(r,['kd','Kd','KD']),
+    a:String(ambil(r,['a','A'])||''), b:String(ambil(r,['b','B'])||''), c:String(ambil(r,['c','C'])||''),
+    prs:ambil(r,['prs','Prs','persen']),
+    k:String(ambil(r,['k','K'])||''),
+    lh:ambil(r,['lh','Lh','level']),
+    ch:String(ambil(r,['ch','Ch','CH'])||''),
+    gi:String(ambil(r,['gi','Gi','GI'])||''),
+    cl:String(ambil(r,['cl','Cl','CL'])||''),
+    _asli:r
+  };
+}
+function keFile(x){
+  return {...x._asli, brs:Number(x.brs)||0, spc:Number(x.spc)||0, keterangan:x.keterangan,
+    t:x.t, ledger:isNaN(Number(x.ledger))||x.ledger==='' ? x.ledger : Number(x.ledger),
+    kd:Number(x.kd)||0, a:x.a, b:x.b, c:x.c, prs:Number(x.prs)||0, k:x.k,
+    lh:Number(x.lh)||0, ch:x.ch, gi:x.gi, cl:x.cl};
+}
+async function simpanKeFolder(){
+  ambilDariTabel();
+  const h=await savedata.folder.getFileHandle(savedata.fileRL,{create:true});
+  const w=await h.createWritable();
+  await w.write(JSON.stringify(dataRL.map(keFile),null,2));
+  await w.close();
+  statusPath.innerText='Master Setup RL Beb ✅ - '+dataRL.length+' Baris - Kesimpan di folder '+
+    savedata.namaFolder+'\\'+savedata.fileRL+' Beb';
+}
+async function mintaIzin(){
+  if(!savedata.folder)return window.location.href='index.html';
+  if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){
+    $('btnIzinkan').style.display='none';
+    muatDariFolder();
+  }else alert('Izin folder ditolak beb.');
+}
+async function muatDariFolder(){
+  const folder=await ambilConfig('folderData');
+  let periode=null;
+  try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+  if(!periode)periode=await ambilConfig('periodeLogin');
+  if(!folder||!periode){
+    statusPath.innerText='Belum login beb, balik ke index dulu ya.';
+    setTimeout(()=>window.location.href='index.html',1200);
+    return;
+  }
+  savedata.folder=folder; savedata.namaFolder=folder.name;
+  if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+    statusPath.innerText='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';
+    $('btnIzinkan').style.display='block';
+    return;
+  }
+  $('btnIzinkan').style.display='none';
+
+  const rl=await bacaFileJSON(['RUGILABA.json','rugilaba.json','setup-rl.json','SETUPRL.json','RL.json']);
+  savedata.fileRL=rl.nama;
+  dataRL=rl.isi.map(dariRL);
+  if(!dataRL.length){
+    dataRL=DEFAULT_RL.map(x=>({...x,_asli:{}}));
+    statusPath.innerText='File setup belum ada Beb, ini contoh dari SS. Klik Simpan Setup buat bikin '+savedata.fileRL+' di folder '+savedata.namaFolder;
+  }else{
+    statusPath.innerText='Master Setup RL Beb ✅ - '+dataRL.length+' Baris - Baca dari folder '+
+      savedata.namaFolder+'\\'+savedata.fileRL+' Beb';
+  }
+  render();
+}
+
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function render(){
+  $('totalData').innerText=dataRL.length+' baris';
+  $('tbodyRL').innerHTML=dataRL.map((x,i)=>`<tr data-index="${i}">
+    <td class="brs">${x.brs}</td>
+    <td class="tengah"><input data-f="spc" value="${esc(x.spc)}"></td>
+    <td><input data-f="keterangan" value="${esc(x.keterangan)}"></td>
+    <td class="tengah"><input data-f="t" value="${esc(x.t)}"></td>
+    <td class="tengah"><input data-f="ledger" value="${esc(x.ledger)}"></td>
+    <td class="tengah"><input data-f="kd" value="${esc(x.kd)}"></td>
+    <td class="tengah"><input data-f="a" value="${esc(x.a)}"></td>
+    <td class="tengah"><input data-f="b" value="${esc(x.b)}"></td>
+    <td class="tengah"><input data-f="c" value="${esc(x.c)}"></td>
+    <td class="tengah"><input data-f="prs" value="${esc(x.prs)}"></td>
+    <td class="tengah"><input data-f="k" value="${esc(x.k)}"></td>
+    <td class="tengah"><input data-f="lh" value="${esc(x.lh)}"></td>
+    <td class="tengah"><input data-f="ch" value="${esc(x.ch)}"></td>
+    <td class="tengah"><input data-f="gi" value="${esc(x.gi)}"></td>
+    <td class="tengah"><input data-f="cl" value="${esc(x.cl)}"></td>
+    <td><div class="pindah">
+      <button class="btn-naik" title="Naik" onclick="pindah(${i},-1)">↑</button>
+      <button class="btn-turun" title="Turun" onclick="pindah(${i},1)">↓</button>
+      <button class="btn-sisip" title="Sisip baris baru di bawah" onclick="sisip(${i})">+</button>
+      <button class="btn-hapus" title="Hapus baris" onclick="hapusBaris(${i})">×</button>
+    </div></td></tr>`).join('');
+}
+function ambilDariTabel(){
+  document.querySelectorAll('#tbodyRL tr').forEach(tr=>{
+    const i=parseInt(tr.dataset.index);
+    tr.querySelectorAll('input[data-f]').forEach(inp=>{
+      dataRL[i][inp.dataset.f]=inp.value;
+    });
+  });
+}
+function renumber(){
+  const awal=dataRL.length?Number(dataRL[0].brs)||1:1;
+  dataRL.forEach((x,i)=>x.brs=awal+i);
+}
+window.pindah=function(i,arah){
+  ambilDariTabel();
+  const j=i+arah;
+  if(j<0||j>=dataRL.length)return;
+  [dataRL[i],dataRL[j]]=[dataRL[j],dataRL[i]];
+  renumber(); render();
+};
+window.sisip=function(i){
+  ambilDariTabel();
+  dataRL.splice(i+1,0,{brs:0,spc:0,keterangan:'',t:'L',ledger:'',kd:0,
+    a:'',b:'',c:'',prs:0,k:'',lh:1,ch:'',gi:'',cl:'',_asli:{}});
+  renumber(); render();
+};
+window.hapusBaris=function(i){
+  ambilDariTabel();
+  if(!confirm('Hapus baris '+dataRL[i].brs+' - '+dataRL[i].keterangan+' Beb?'))return;
+  dataRL.splice(i,1);
+  renumber(); render();
+};
+$('btnTambahBawah').onclick=()=>{
+  ambilDariTabel();
+  dataRL.push({brs:0,spc:0,keterangan:'',t:'L',ledger:'',kd:0,
+    a:'',b:'',c:'',prs:0,k:'',lh:1,ch:'',gi:'',cl:'',_asli:{}});
+  renumber(); render();
+  document.querySelector('.table-scroll').scrollTop=999999;
+};
+$('btnSimpanSetup').onclick=async()=>{
+  try{await simpanKeFolder();alert('✓ Setup RL kesimpan Beb ke '+savedata.fileRL);}
+  catch(e){alert('Gagal save ke folder beb: '+e.message);}
+};
+$('reloadBtn').onclick=muatDariFolder;
+$('tbodyRL').addEventListener('click',e=>{
+  const tr=e.target.closest('tr');
+  document.querySelectorAll('#tbodyRL tr').forEach(r=>r.classList.remove('selected'));
+  if(tr)tr.classList.add('selected');
+});
+
+muatDariFolder();
+</script>
+</body>
+</html>

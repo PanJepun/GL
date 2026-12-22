@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Laba Rugi (Setup + SO + COA .DBF)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .control-panel {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            max-width: 1180px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="file"], select, input[type="number"] {
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-bottom: 8px;
+            font-size: 13px;
+        }
+        button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-print { background-color: #2e7d32; color: white; }
+        .btn-download { background-color: #d97706; color: white; }
+
+        .report-paper {
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            max-width: 1180px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+        pre.report-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            line-height: 1.35;
+            margin: 0;
+            white-space: pre;
+            color: #000;
+        }
+        @media print {
+            body { background: none; padding: 0; }
+            .control-panel { display: none !important; }
+            .report-paper { box-shadow: none; padding: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="control-panel">
+    <div class="form-group">
+        <label>1. File Setup Laba Rugi (.DBF)</label>
+        <input type="file" id="fileSetup" accept=".dbf,.DBF">
+    </div>
+    <div class="form-group">
+        <label>2. File Saldo SOxxxx (.DBF)</label>
+        <input type="file" id="fileSO" accept=".dbf,.DBF">
+    </div>
+    <div class="form-group">
+        <label>3. File Master COA (.DBF)</label>
+        <input type="file" id="fileCOA" accept=".dbf,.DBF">
+    </div>
+    <div class="form-group">
+        <label>Bulan</label>
+        <select id="pilihBulan">
+            <option value="1">January</option>
+            <option value="2" selected>February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Tahun</label>
+        <input type="number" id="pilihTahun" value="2024" style="width: 75px;">
+    </div>
+    <div class="checkbox-group">
+        <input type="checkbox" id="hideZero">
+        <label for="hideZero">Sembunyikan COA nilai 0,00</label>
+    </div>
+    <button class="btn-primary" onclick="prosesLaporan()">Tampilkan Laporan</button>
+    <button class="btn-print" onclick="window.print()">Cetak / PDF</button>
+    <button class="btn-download" onclick="downloadTXT()">Download .TXT</button>
+
+</div>
+
+<div class="report-paper" id="hasilLaporan">
+    <p style="text-align: center; color: #777;">Silakan pilih file <b>Setup</b>, <b>SOxxxx.DBF</b>, dan <b>COA.DBF</b> di atas, lalu klik <b>Tampilkan Laporan</b>.</p>
+</div>
+<script>
+// Deteksi otomatis bulan & tahun jika user memilih file berpola SO0224.DBF
+document.getElementById('fileSO').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const match = file.name.match(/so(\d{2})(\d{2})/i);
+    if (match) {
+        const bln = parseInt(match[1], 10);
+        const thn = 2000 + parseInt(match[2], 10);
+        if (bln >= 1 && bln <= 12) document.getElementById('pilihBulan').value = bln;
+        document.getElementById('pilihTahun').value = thn;
+    }
+});
+
+// ============================================================================
+// PARSER FILE .DBF (dBase III / IV / FoxPro) MURNI JAVASCRIPT
+// ============================================================================
+function parseDBF(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const decoder = new TextDecoder('latin1');
+    const numRecords = view.getUint32(4, true);
+    const headerLength = view.getUint16(8, true);
+    const recordLength = view.getUint16(10, true);
+
+    const fields = [];
+    let offset = 32;
+    while (offset < headerLength - 1) {
+        if (view.getUint8(offset) === 0x0D) break;
+        const nameBytes = new Uint8Array(arrayBuffer, offset, 11);
+        let name = decoder.decode(nameBytes).replace(/\0.*$/g, '').trim().toUpperCase();
+        const type = String.fromCharCode(view.getUint8(offset + 11)).toUpperCase();
+        const length = view.getUint8(offset + 16);
+        fields.push({ name, type, length });
+        offset += 32;
+    }
+
+    const records = [];
+    let recOffset = headerLength;
+    for (let i = 0; i < numRecords; i++) {
+        if (recOffset + recordLength > arrayBuffer.byteLength) break;
+        if (view.getUint8(recOffset) === 0x2A) {
+            recOffset += recordLength;
+            continue;
+        }
+        const row = {};
+        let fieldOffset = recOffset + 1;
+        for (const f of fields) {
+            const rawBytes = new Uint8Array(arrayBuffer, fieldOffset, f.length);
+            const rawStr = decoder.decode(rawBytes).trim();
+            if (f.type === 'N' || f.type === 'F') {
+                row[f.name] = rawStr === '' ? 0 : parseFloat(rawStr);
+            } else {
+                row[f.name] = rawStr;
+            }
+            fieldOffset += f.length;
+        }
+        records.push(row);
+        recOffset += recordLength;
+    }
+    return records;
+}
+
+// ============================================================================
+// FUNGSI FORMAT UANG, PERSENTASE & SPASI KOLOM
+// ============================================================================
+function formatUang(nilai) {
+    if (Math.abs(nilai) < 0.005) return "0,00";
+    const negatif = nilai < 0;
+    const parts = Math.abs(nilai).toFixed(2).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const hasil = parts.join(',');
+    return negatif ? `(${hasil})` : hasil;
+}
+
+function formatPersen(nilai, pembagi) {
+    if (!pembagi || Math.abs(pembagi) < 0.005) return "0.00%";
+    const persen = (nilai / pembagi) * 100;
+    if (Math.abs(persen) >= 1000) return "***.**%";
+    return persen.toFixed(2) + "%";
+}
+
+function padRight(str, len) {
+    str = String(str);
+    return str.length >= len ? str.substring(0, len) : str + ' '.repeat(len - str.length);
+}
+
+function padLeft(str, len) {
+    str = String(str);
+    return str.length >= len ? str : ' '.repeat(len - str.length) + str;
+}
+// ============================================================================
+// LOGIKA UTAMA PERHITUNGAN (SETUP + SOxxxx + COA) & RENDER LAPORAN
+// ============================================================================
+async function prosesLaporan() {
+    const fileSetupInput = document.getElementById('fileSetup').files[0];
+    const fileSOInput    = document.getElementById('fileSO').files[0];
+    const fileCOAInput   = document.getElementById('fileCOA').files[0];
+
+    if (!fileSetupInput || !fileSOInput) {
+        alert("Harap pilih minimal file Setup Laba Rugi (.DBF) dan File Saldo SOxxxx (.DBF).");
+        return;
+    }
+
+    const bulanTarget = parseInt(document.getElementById('pilihBulan').value, 10);
+    const tahunTarget = parseInt(document.getElementById('pilihTahun').value, 10);
+    const hideZero    = document.getElementById('hideZero').checked;
+
+    const namaBulanList = [
+        "", "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+
+    try {
+        const setupBuffer = await fileSetupInput.arrayBuffer();
+        const soBuffer    = await fileSOInput.arrayBuffer();
+
+        const setupData = parseDBF(setupBuffer);
+        const soData    = parseDBF(soBuffer);
+
+        // Baca Master COA jika dilampirkan (untuk pemetaan sifat akun & validasi COA aktif)
+        const mapCOA = {};
+        if (fileCOAInput) {
+            const coaBuffer = await fileCOAInput.arrayBuffer();
+            const coaData   = parseDBF(coaBuffer);
+            for (const c of coaData) {
+                const kodeAkun = String(c.KODE || c.NO_ACC || c.ACNO || '').trim();
+                if (kodeAkun) {
+                    mapCOA[kodeAkun] = c;
+                }
+            }
+        }
+
+        // 1. Urutkan Setup berdasarkan kolom BRS (Nomor Baris)
+        setupData.sort((a, b) => (a.BRS || 0) - (b.BRS || 0));
+
+        // Kumpulkan semua kode COA yang terdaftar di setup untuk mencegah double-counting
+        const semuaKodeSetup = setupData
+            .filter(r => String(r.T || '').trim().toUpperCase() === 'L')
+            .map(r => String(r.LEDGER || '').trim())
+            .filter(k => k !== '');
+
+        // 2. Siapkan data saldo dari SOxxxx.DBF
+        const daftarSaldoSO = [];
+        for (const s of soData) {
+            const kode = String(s.KODE || '').trim();
+            if (!kode) continue;
+
+            // Jika file COA dilampirkan dan kode terdaftar, pastikan tidak terfilter non-aktif
+            daftarSaldoSO.push({
+                kode: kode,
+                mDebet:  Number(s.M_DEBET || 0),
+                mKredit: Number(s.M_KREDIT || 0),
+                yearly:  Number(s.YEARLY || 0)
+            });
+        }
+
+        // Fungsi hitung saldo Monthly (dari M_DEBET/M_KREDIT) dan Yearly (dari kolom YEARLY SOxxxx)
+        function hitungSaldoSO(prefix, isPendapatan) {
+            if (!prefix) return { m: 0, y: 0 };
+            let m = 0, y = 0;
+
+            for (const item of daftarSaldoSO) {
+                if (!item.kode.startsWith(prefix)) continue;
+
+                // Hindari menarik sub-akun yang sudah memiliki baris spesifik sendiri di Setup
+                const adaYangLebihSpesifik = semuaKodeSetup.some(
+                    other => other !== prefix && other.length > prefix.length && item.kode.startsWith(other)
+                );
+                if (adaYangLebihSpesifik) continue;
+
+                // Cek apakah di Master COA ada penanda khusus sifat akun (jika file COA di-upload)
+                let akunPendapatan = isPendapatan;
+                if (mapCOA[item.kode]) {
+                    const coaVals = Object.values(mapCOA[item.kode]).map(v => String(v).trim().toUpperCase());
+                    if (coaVals.includes('K') || coaVals.includes('KREDIT') || coaVals.includes('KP')) {
+                        akunPendapatan = true;
+                    }
+                }
+
+                // Monthly dihitung dari mutasi bulan berjalan di SOxxxx
+                const mutasiBulan = akunPendapatan
+                    ? (item.mKredit - item.mDebet)
+                    : (item.mDebet - item.mKredit);
+
+                // Yearly diambil dari kolom YEARLY di SOxxxx
+                // (Jika di SOxxxx saldo kredit tersimpan minus, dibalik menjadi positif untuk Pendapatan)
+                let saldoYearly = item.yearly;
+                if (akunPendapatan && saldoYearly < 0) {
+                    saldoYearly = Math.abs(saldoYearly);
+                }
+
+                m += mutasiBulan;
+                y += saldoYearly;
+            }
+            return { m, y };
+        }
+
+        // 3. Kalkulasi seluruh baris laporan
+        const hasilBaris = [];
+        let basisMonthly = 0, basisYearly = 0;
+        let akumulasiGrupM = 0, akumulasiGrupY = 0;
+        let labaOperasiM = 0, labaOperasiY = 0;
+
+        for (const row of setupData) {
+            const brs    = Number(row.BRS || 0);
+            const spc    = Number(row.SPC || 0);
+            const ket    = String(row.KETERANGAN || '');
+            const tipe   = String(row.T || '').trim().toUpperCase();
+            const ledger = String(row.LEDGER || '').trim();
+            const kd     = Number(row.KD || 0);
+            const opB    = String(row.B || '').trim();
+
+            const rowValues = Object.values(row).map(v => String(v).trim().toUpperCase());
+            const isPendapatan = ledger.startsWith('4') || rowValues.includes('KP');
+
+            let valM = 0, valY = 0;
+
+            if (tipe === 'L') {
+                const saldo = hitungSaldoSO(ledger, isPendapatan);
+                valM = saldo.m;
+                valY = saldo.y;
+                akumulasiGrupM += valM;
+                akumulasiGrupY += valY;
+
+                // Basis pembagi persentase sesuai baris BRS 49 (Cost Food)
+                if (brs === 49) {
+                    basisMonthly = valM;
+                    basisYearly = valY;
+                }
+            } else if (tipe === 'T') {
+                if (kd === 1) {
+                    valM = akumulasiGrupM;
+                    valY = akumulasiGrupY;
+
+                    if (opB === '-') {
+                        labaOperasiM -= valM;
+                        labaOperasiY -= valY;
+                    } else {
+                        labaOperasiM += valM;
+                        labaOperasiY += valY;
+                    }
+                    akumulasiGrupM = 0;
+                    akumulasiGrupY = 0;
+                } else if (kd === 2) {
+                    valM = labaOperasiM;
+                    valY = labaOperasiY;
+                }
+            }
+
+            hasilBaris.push({ brs, spc, ket, tipe, kd, valM, valY });
+        }
+
+        // 4. Susun Output Teks Persis Format Asli
+        const lines = [];
+
+        for (const item of hasilBaris) {
+            const { brs, spc, ket, tipe, kd, valM, valY } = item;
+
+            if (brs >= 9 && brs <= 15) {
+                if (brs === 9) {
+                    lines.push("D E S C R I P T I O N         ");
+                } else if (brs === 12) {
+                    lines.push("                                         MONTLY   %                    YEARLY  %                     MONTLY   %                    YEARLY   %                    ");
+                }
+                continue;
+            }
+
+            if (tipe === 'J') {
+                const indent = ' '.repeat(spc);
+                lines.push(indent + ket);
+            } 
+            else if (tipe === 'D') {
+                lines.push(`                               Periode ${namaBulanList[bulanTarget]} ${tahunTarget}`);
+            } 
+            else if (tipe === 'G') {
+                const ch = ket.trim() ? ket.trim()[0] : '-';
+                const len = kd > 0 ? kd : 140;
+                lines.push(ch.repeat(len));
+            } 
+            else if (tipe === 'P') {
+                if (brs !== 94) {
+                    lines.push("                              ----------------           -----------------");
+                }
+            } 
+            else if (tipe === 'L' || tipe === 'T') {
+                if (tipe === 'L' && hideZero && Math.abs(valM) < 0.005 && Math.abs(valY) < 0.005) {
+                    continue;
+                }
+
+                const labelRaw = (ket.startsWith(' ') ? ket : ' '.repeat(spc) + ket);
+                const colDesc  = padRight(labelRaw, 30);
+
+                const colM     = padLeft(formatUang(valM), 16);
+                const colMPct  = padLeft(formatPersen(valM, basisMonthly), 8);
+                const colY     = padLeft(formatUang(valY), 19);
+                const colYPct  = padLeft(formatPersen(valY, basisYearly), 8);
+
+                const colBM    = padLeft("0,00", 18);
+                const colBMPct = padLeft("0.00%", 8);
+                const colBY    = padLeft("0,00", 17);
+                const colBYPct = padLeft("0.00%", 10);
+
+                lines.push(`${colDesc}${colM}${colMPct}${colY}${colYPct}${colBM}${colBMPct}${colBY}${colBYPct}  `);
+            }
+        }
+
+        const safeText = lines.join('\n')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        document.getElementById('hasilLaporan').innerHTML = `<pre class="report-text">${safeText}</pre>`;
+
+    } catch (err) {
+        console.error(err);
+        alert("Terjadi kesalahan saat membaca file .DBF: " + err.message);
+    }
+}
+</script>
+</body>
+</html>

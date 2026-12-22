@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPT Tahunan</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.panel{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:980px;margin:0 auto 16px auto}
+.panel h3{margin:0 0 12px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;font-weight:600;color:#555}
+input,select{padding:8px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px;font-family:inherit}
+button{padding:10px 16px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8;color:#fff}.btn-print{background:#2e7d32;color:#fff}
+.btn-abu{background:#6c757d;color:#fff}.btn-oranye{background:#ef6c00;color:#fff}.btn-merah{background:#c62828;color:#fff}
+#btnIzinkan{display:none;background:#FFC107;color:#000}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.editor{width:100%;border-collapse:collapse;font-size:13px}
+table.editor th,table.editor td{border:1px solid #ccc;padding:4px}
+table.editor th{background:#e8f0fe}
+table.editor input,table.editor select{width:100%;box-sizing:border-box;padding:6px;border:1px solid #ddd}
+#infoSetup{max-width:980px;margin:0 auto 12px auto;background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap}
+.kertas{background:#fff;max-width:980px;margin:0 auto;padding:28px 34px;box-shadow:0 2px 10px rgba(0,0,0,.08);color:#000;font-family:Arial,sans-serif}
+.kertas h2{text-align:center;margin:0;font-size:17px}
+.kertas .sub{text-align:center;font-size:12px;margin:4px 0 14px 0}
+.kotak{border:1px solid #000;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.55}
+table.spt{width:100%;border-collapse:collapse;font-size:13px}
+table.spt th,table.spt td{border:1px solid #000;padding:6px 8px;vertical-align:top}
+table.spt th{background:#eee;text-align:left}
+table.spt td.angka{text-align:right;width:210px}
+table.spt tr.total td{font-weight:bold;background:#f7f7f7}
+table.spt tr.grand td{font-weight:bold;border-top:2px solid #000;border-bottom:3px double #000}
+.ttd{display:flex;justify-content:flex-end;margin-top:28px;font-size:13px;text-align:center}
+.ttd div{width:280px}
+.ttd .nama{margin-top:72px;font-weight:bold;text-decoration:underline}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+body{background:none;padding:0}
+.panel,#infoSetup{display:none!important}
+.kertas{box-shadow:none;max-width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="infoSetup">Memuat Setup Company beb...</div>
+
+<div class="panel">
+<h3>Data Wajib Pajak</h3>
+<div class="grid">
+<div class="form-group"><label>Tahun Pajak</label><input type="number" id="tahunPajak" value="2026"></div>
+<div class="form-group"><label>NPWP</label><input id="npwp" placeholder="NPWP badan beb"></div>
+<div class="form-group"><label>Bentuk Badan</label>
+<select id="bentukBadan"><option>PT</option><option>CV</option><option>Yayasan</option><option>Koperasi</option><option>Lainnya</option></select></div>
+<div class="form-group"><label>Tarif PPh Badan (%)</label><input type="number" id="tarifPPh" value="22" step="0.01"></div>
+<div class="form-group"><label>Laba/Rugi Akuntansi Setahun (Rp) - otomatis dari SO Des kode 32</label><input type="number" id="labaAkuntansi" value="0"></div>
+<div class="form-group"><label>Peredaran Bruto Setahun (Rp)</label><input type="number" id="peredaranBruto" value="0"></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Koreksi Fiskal</h3>
+<table class="editor">
+<colgroup><col style="width:36px"><col><col style="width:150px"><col style="width:170px"><col style="width:52px"></colgroup>
+<thead><tr><th>No</th><th>Uraian Koreksi</th><th>Jenis</th><th>Jumlah (Rp)</th><th></th></tr></thead>
+<tbody id="tbodyKoreksi"></tbody>
+</table>
+<div class="toolbar"><button class="btn-oranye" onclick="tambahKoreksi()">+ Tambah Koreksi</button></div>
+<div class="grid" style="margin-top:14px">
+<div class="form-group"><label>Kompensasi Kerugian Tahun Lalu (Rp)</label><input type="number" id="kompensasi" value="0"></div>
+<div class="form-group"><label>Fasilitas Pengurangan Tarif 31E (%) - isi 0 kalau nggak pakai</label><input type="number" id="fasilitas31E" value="0" step="0.01"></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Kredit Pajak</h3>
+<div class="grid">
+<div class="form-group"><label>PPh Pasal 22 (Rp)</label><input type="number" id="pph22" value="0"></div>
+<div class="form-group"><label>PPh Pasal 23 (Rp)</label><input type="number" id="pph23" value="0"></div>
+<div class="form-group"><label>PPh Pasal 24 (Rp)</label><input type="number" id="pph24" value="0"></div>
+<div class="form-group"><label>PPh Pasal 25 Dibayar Setahun (Rp)</label><input type="number" id="pph25" value="0"></div>
+<div class="form-group"><label>Nama Penandatangan</label><input id="penandatangan"></div>
+<div class="form-group"><label>Kota</label><input id="kota" value="Ubud"></div>
+</div>
+<div class="toolbar">
+<button class="btn-primary" onclick="tampilSPT()">Hitung / Tampilkan</button>
+<button class="btn-print" onclick="cetakPDF()">Cetak / PDF</button>
+<button class="btn-oranye" onclick="simpanSPT()">💾 Simpan ke Folder</button>
+<button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
+<button class="btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+</div>
+</div>
+
+<div class="kertas" id="kertasSPT"></div>
+
+<script>
+window.savedata={folder:null,namaFolder:'',company:{nama:'',alamat:'',user:''},
+fileSO(b,t){return 'SO'+String(b).padStart(2,'0')+String(t).slice(-2)+'.json';},
+async baca(namaFile){
+for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
+try{const h=await this.folder.getFileHandle(nama);const f=await h.getFile();
+if(f.size>0)return JSON.parse(await f.text());}catch(e){}}
+return null;},
+async tulis(namaFile,isi){const h=await this.folder.getFileHandle(namaFile,{create:true});const w=await h.createWritable();await w.write(isi);await w.close();}};
+const savedata=window.savedata;const $=id=>document.getElementById(id);
+let koreksi=[
+{uraian:'Biaya yang tidak dapat dikurangkan',jenis:'positif',jumlah:0},
+{uraian:'Penghasilan yang dikenakan PPh final',jenis:'negatif',jumlah:0},
+{uraian:'Penghasilan yang tidak termasuk objek pajak',jenis:'negatif',jumlah:0}];
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
+async function mintaIzin(){if(!savedata.folder)return window.location.href='index.html';if(await savedata.folder.requestPermission({mode:'readwrite'})==='granted'){$('btnIzinkan').style.display='none';mulai();}else alert('Izin folder ditolak beb.');}
+function ambilField(r,daftar){
+const o={};for(const k in r)o[k.toUpperCase()]=r[k];
+for(const n of daftar){const v=o[n.toUpperCase()];if(v!==undefined&&v!==null&&v!=='')return v;}
+return '';}
+async function mulai(){
+const folder=await ambilConfig('folderData');let periode=null;
+try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+if(!periode)periode=await ambilConfig('periodeLogin');
+if(!folder||!periode){$('infoSetup').textContent='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
+savedata.folder=folder;savedata.namaFolder=folder.name;
+$('tahunPajak').value=periode.tahun;
+if(await folder.queryPermission({mode:'readwrite'})!=='granted'){$('infoSetup').textContent='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';$('btnIzinkan').style.display='block';return;}
+$('btnIzinkan').style.display='none';
+let company=await savedata.baca('company.json');
+if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
+if(company&&company.nama){
+savedata.company={nama:company.nama,alamat:company.alamat||'',user:company.user||'',npwp:company.npwp||''};
+localStorage.setItem('company_login',JSON.stringify(savedata.company));
+document.title='SPT Tahunan - '+company.nama;
+if(company.npwp)$('npwp').value=company.npwp;
+if(company.user)$('penandatangan').value=company.user;
+}else alert('Nama Company belum diisi beb, isi dulu di Setup > Setup Company ya.');
+/* laba setahun dari SO Desember kode 32 beb */
+const namaSO=savedata.fileSO(12,parseInt($('tahunPajak').value,10));
+const so=await savedata.baca(namaSO);
+let infoSO='';
+if(so){
+let laba=0,bruto=0;
+for(const r of ambilArray(so)){
+const kode=String(ambilField(r,['kode','coa'])||'').trim();
+const sAwal=Number(ambilField(r,['s_awal','sawal'])||0)||0;
+const sAkhir=Number(ambilField(r,['s_akhir','sakhir','saldo'])||0)||0;
+if(kode==='32')laba+=sAkhir;
+if(kode.startsWith('4'))bruto+=Math.abs(sAkhir);
+}
+$('labaAkuntansi').value=laba;
+if(bruto)$('peredaranBruto').value=bruto;
+infoSO='Laba akuntansi diambil dari '+namaSO+' kode 32 beb: '+formatUang(laba)+'.';
+}else infoSO='⚠️ '+namaSO+' belum ada beb, laba akuntansi isi manual ya.';
+const lama=await savedata.baca('spt_tahunan.json');
+if(lama&&lama.tahunPajak==$('tahunPajak').value){
+$('npwp').value=lama.npwp||$('npwp').value;
+$('bentukBadan').value=lama.bentukBadan||'PT';
+$('tarifPPh').value=lama.tarifPPh??22;
+if(lama.koreksi&&lama.koreksi.length)koreksi=lama.koreksi;
+$('kompensasi').value=lama.kompensasi||0;
+$('fasilitas31E').value=lama.fasilitas31E||0;
+$('pph22').value=lama.pph22||0;$('pph23').value=lama.pph23||0;
+$('pph24').value=lama.pph24||0;$('pph25').value=lama.pph25||0;
+infoSO+=' Data SPT tersimpan dimuat dari spt_tahunan.json.';
+}
+$('infoSetup').textContent='✅ '+savedata.company.nama+' - '+infoSO;
+renderKoreksi();tampilSPT();}
+function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function renderKoreksi(){
+$('tbodyKoreksi').innerHTML=koreksi.map((r,i)=>
+'<tr><td style="text-align:center">'+(i+1)+'</td>'
++'<td><input data-i="'+i+'" data-k="uraian" value="'+esc(r.uraian)+'"></td>'
++'<td><select data-i="'+i+'" data-k="jenis"><option value="positif" '+(r.jenis==='positif'?'selected':'')+'>Positif (+)</option><option value="negatif" '+(r.jenis==='negatif'?'selected':'')+'>Negatif (-)</option></select></td>'
++'<td><input type="number" data-i="'+i+'" data-k="jumlah" value="'+esc(r.jumlah)+'"></td>'
++'<td><button class="btn-merah" style="padding:6px 10px" onclick="hapusKoreksi('+i+')">X</button></td></tr>'
+).join('');}
+function bacaKoreksi(){
+document.querySelectorAll('#tbodyKoreksi [data-i]').forEach(inp=>{
+const r=koreksi[+inp.dataset.i],k=inp.dataset.k;
+r[k]=k==='jumlah'?(Number(inp.value)||0):inp.value.trim();});}
+function tambahKoreksi(){bacaKoreksi();koreksi.push({uraian:'',jenis:'positif',jumlah:0});renderKoreksi();}
+function hapusKoreksi(i){bacaKoreksi();koreksi.splice(i,1);renderKoreksi();}
+function formatUang(n){if(Math.abs(n)<0.005)return"0,00";const p=Math.abs(n).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return n<0?'('+p.join(',')+')':p.join(',');}
+function hitung(){
+bacaKoreksi();
+const laba=Number($('labaAkuntansi').value)||0;
+const korPos=koreksi.filter(r=>r.jenis==='positif').reduce((s,r)=>s+r.jumlah,0);
+const korNeg=koreksi.filter(r=>r.jenis==='negatif').reduce((s,r)=>s+r.jumlah,0);
+const labaFiskal=laba+korPos-korNeg;
+const kompensasi=Number($('kompensasi').value)||0;
+let pkp=labaFiskal-kompensasi;
+if(pkp<0)pkp=0;
+pkp=Math.floor(pkp/1000)*1000;
+const tarif=Number($('tarifPPh').value)||0;
+const fasilitas=Number($('fasilitas31E').value)||0;
+const pphTerutang=pkp*tarif/100*(1-fasilitas/100);
+const kredit=(Number($('pph22').value)||0)+(Number($('pph23').value)||0)+(Number($('pph24').value)||0)+(Number($('pph25').value)||0);
+const kurang=pphTerutang-kredit;
+const angsuran25=Math.max(pphTerutang-((Number($('pph22').value)||0)+(Number($('pph23').value)||0)+(Number($('pph24').value)||0)),0)/12;
+return{laba,korPos,korNeg,labaFiskal,kompensasi,pkp,tarif,fasilitas,pphTerutang,kredit,kurang,angsuran25};}
+function tampilSPT(){
+const h=hitung();
+const barisKoreksi=koreksi.filter(r=>r.jumlah||r.uraian).map(r=>
+'<tr><td style="padding-left:28px">Koreksi fiskal '+r.jenis+': '+esc(r.uraian)+'</td><td class="angka">'+(r.jenis==='negatif'?'('+formatUang(r.jumlah)+')':formatUang(r.jumlah))+'</td></tr>').join('');
+$('kertasSPT').innerHTML=
+'<h2>SPT TAHUNAN PAJAK PENGHASILAN WAJIB PAJAK BADAN</h2>'
++'<div class="sub">Formulir 1771 - Tahun Pajak '+esc($('tahunPajak').value)+'</div>'
++'<div class="kotak">'
++'Nama Wajib Pajak: <b>'+esc(savedata.company.nama.toUpperCase())+'</b><br>'
++'NPWP: '+esc($('npwp').value||'-')+'<br>'
++'Alamat: '+esc(savedata.company.alamat)+'<br>'
++'Bentuk Badan: '+esc($('bentukBadan').value)+'<br>'
++'Peredaran Bruto: Rp '+formatUang(Number($('peredaranBruto').value)||0)
++'</div>'
++'<table class="spt"><thead><tr><th>Uraian</th><th style="text-align:right">Jumlah (Rp)</th></tr></thead><tbody>'
++'<tr><td>Penghasilan Neto Komersial (Laba/Rugi Akuntansi)</td><td class="angka">'+formatUang(h.laba)+'</td></tr>'
++barisKoreksi
++'<tr class="total"><td>Penghasilan Neto Fiskal</td><td class="angka">'+formatUang(h.labaFiskal)+'</td></tr>'
++'<tr><td>Kompensasi Kerugian</td><td class="angka">('+formatUang(h.kompensasi)+')</td></tr>'
++'<tr class="total"><td>Penghasilan Kena Pajak (dibulatkan ribuan)</td><td class="angka">'+formatUang(h.pkp)+'</td></tr>'
++'<tr><td>PPh Terutang ('+h.tarif+'%'+(h.fasilitas?', fasilitas 31E '+h.fasilitas+'%':'')+')</td><td class="angka">'+formatUang(h.pphTerutang)+'</td></tr>'
++'<tr><td>Kredit Pajak (PPh 22 + 23 + 24 + 25)</td><td class="angka">('+formatUang(h.kredit)+')</td></tr>'
++'<tr class="grand"><td>'+(h.kurang>=0?'PPh Pasal 29 Kurang Bayar':'PPh Lebih Bayar')+'</td><td class="angka">'+formatUang(Math.abs(h.kurang))+'</td></tr>'
++'<tr><td>Angsuran PPh Pasal 25 Tahun Berikutnya per Bulan</td><td class="angka">'+formatUang(h.angsuran25)+'</td></tr>'
++'</tbody></table>'
++'<div class="ttd"><div>'+esc($('kota').value)+', '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'<br>Wajib Pajak / Kuasa'
++'<div class="nama">'+esc($('penandatangan').value||savedata.company.user||'-')+'</div></div></div>';}
+async function simpanSPT(){
+if(!savedata.folder)return alert('Folder belum nyambung beb.');
+const h=hitung();
+const data={tahunPajak:Number($('tahunPajak').value),nama:savedata.company.nama,
+alamat:savedata.company.alamat,npwp:$('npwp').value.trim(),
+bentukBadan:$('bentukBadan').value,tarifPPh:h.tarif,
+peredaranBruto:Number($('peredaranBruto').value)||0,
+labaAkuntansi:h.laba,koreksi:JSON.parse(JSON.stringify(koreksi)),
+korPositif:h.korPos,korNegatif:h.korNeg,labaFiskal:h.labaFiskal,
+kompensasi:h.kompensasi,pkp:h.pkp,fasilitas31E:h.fasilitas,
+pphTerutang:h.pphTerutang,
+pph22:Number($('pph22').value)||0,pph23:Number($('pph23').value)||0,
+pph24:Number($('pph24').value)||0,pph25:Number($('pph25').value)||0,
+kreditPajak:h.kredit,kurangBayar:h.kurang,angsuran25:h.angsuran25};
+await savedata.tulis('spt_tahunan.json',JSON.stringify(data,null,2));
+$('infoSetup').textContent='✅ SPT Tahun '+data.tahunPajak+' tersimpan ke '+savedata.namaFolder+'\\spt_tahunan.json beb. PKP '+formatUang(h.pkp)+', PPh terutang '+formatUang(h.pphTerutang)+', '+(h.kurang>=0?'kurang bayar ':'lebih bayar ')+formatUang(Math.abs(h.kurang))+'.';
+alert('✓ SPT Tahunan tersimpan beb!');
+tampilSPT();}
+function cetakPDF(){tampilSPT();window.print();}
+mulai();
+</script>
+</body>
+</html>

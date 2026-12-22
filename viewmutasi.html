@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><title>VIEW MUTASI</title><meta charset="UTF-8">
+<style>body{font-family:Times New Roman;font-size:8.5pt;margin:5px;background:#FFF0F0}h2{text-align:center;font-size:10pt}.tabel-wrap{overflow-x:auto;border:2px inset #808080;background:white}table{border-collapse:collapse;width:100%}thead{background:#C0C0C0}th,td{padding:2px 4px;border:1px solid #808080;white-space:nowrap}th{text-align:center;font-weight:bold;border:1px outset #FFF}td.debet,td.kredit{text-align:right;font-family:Arial}td.key{font-family:Arial;font-size:8pt}.total{font-weight:bold;background:#FFFF00;text-align:right}</style>
+</head><body>
+<h2>DAFTAR MUTASI JURNAL</h2><div class="tabel-wrap"><table id="tabelMutasi"><thead><tr>
+<th>Tanggal</th><th>No Doc</th><th>No Voucher</th><th>No. COA</th><th>Keterangan</th>
+<th>Debet</th><th>Kredit</th><th>Key Mutasi</th><th>User</th></tr></thead><tbody></tbody>
+<tfoot><tr><td colspan="5" class="total">TOTAL</td><td class="total" id="totalDebet">0.00</td><td class="total" id="totalKredit">0.00</td><td colspan="2"></td></tr></tfoot>
+</table></div>
+<script>
+let dataMutasi = JSON.parse(localStorage.getItem('tbl_mutasi')) || [];
+function formatAngka(angka){ return parseFloat(angka||0).toLocaleString('id-ID',{minimumFractionDigits:2}); }
+function loadMutasi(){let tb='';let totalD=0;let totalK=0;
+if(dataMutasi.length===0){tb='<tr><td colspan="9" style="text-align:center">BELUM ADA DATA</td></tr>';}
+else{dataMutasi.forEach(x=>{tb+=`<tr><td>${x.tgl}</td><td>${x.nodoc}</td><td>${x.voucher}</td><td>${x.coa}</td><td>${x.ket}</td><td class="debet">${formatAngka(x.debet)}</td><td class="kredit">${formatAngka(x.kredit)}</td><td class="key">${x.key}</td><td>${x.user}</td></tr>`;totalD+=parseFloat(x.debet)||0;totalK+=parseFloat(x.kredit)||0;});}
+document.querySelector('#tabelMutasi tbody').innerHTML=tb;document.getElementById('totalDebet').innerText=formatAngka(totalD);document.getElementById('totalKredit').innerText=formatAngka(totalK);}
+window.onload=loadMutasi;
+</script></body></html>
