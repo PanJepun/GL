@@ -5,31 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laporan Laba Rugi</title>
 <style>
-body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
-.tabbar{max-width:1180px;margin:0 auto 15px auto;display:flex;gap:8px}
-.tabbar button{padding:12px 22px;border:none;border-radius:6px 6px 0 0;font-size:15px;font-weight:700;cursor:pointer;background:#e3e8ef;color:#333}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:8px;color:#333}
+.tabbar{max-width:1180px;margin:0 auto 6px auto;display:flex;gap:6px}
+.tabbar button{padding:6px 14px;border:none;border-radius:6px 6px 0 0;font-size:13px;font-weight:700;cursor:pointer;background:#e3e8ef;color:#333}
 .tabbar button.aktif{background:#1a73e8;color:#fff}
-.control-panel{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:1180px;margin:0 auto 20px auto;display:flex;flex-wrap:wrap;gap:15px;align-items:flex-end}
-.form-group{display:flex;flex-direction:column;gap:5px}
-.form-group label{font-size:13px;font-weight:600;color:#555}
-select,input[type=number],input[type=text]{padding:8px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px}
-.checkbox-group{display:flex;align-items:center;gap:6px;padding-bottom:8px;font-size:14px}
-button{padding:10px 18px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}
+.control-panel{background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:1180px;margin:0 auto 8px auto;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:2px}
+.form-group label{font-size:11px;font-weight:600;color:#555}
+select,input[type=number],input[type=text]{padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:13px}
+.checkbox-group{display:flex;align-items:center;gap:6px;padding-bottom:4px;font-size:13px}
+button{padding:6px 12px;border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer}
 .btn-primary{background:#1a73e8;color:#fff}.btn-print{background:#2e7d32;color:#fff}
 .btn-abu{background:#6c757d;color:#fff}.btn-mts{background:#FFC107;color:#000}
 .btn-ungu{background:#6a1b9a;color:#fff}.btn-oranye{background:#ef6c00;color:#fff}.btn-merah{background:#c62828;color:#fff}
 #btnIzinkan{display:none;background:#FFC107;color:#000}
-.report-paper{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:1180px;margin:0 auto;overflow-x:auto}
+.report-paper{background:#fff;padding:10px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:1180px;margin:0 auto;overflow-x:auto}
 pre.report-text{font-family:'Courier New',monospace;font-size:11px;line-height:1.35;margin:0;white-space:pre;color:#000}
-#infoSetup{max-width:1180px;margin:0 auto 12px auto;background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap}
-#panelMTS{display:none;max-width:1180px;margin:20px auto 0 auto;background:#fff;padding:20px;border-radius:8px;overflow-x:auto}
+#infoSetup{max-width:1180px;margin:0 auto 6px auto;background:#fffbe6;border:1px solid #f0c040;padding:5px 8px;font-size:11px;line-height:1.3;border-radius:4px;white-space:pre-wrap}
+#panelMTS{display:none;max-width:1180px;margin:8px auto 0 auto;background:#fff;padding:10px;border-radius:8px;overflow-x:auto}
 #panelMTS table{border-collapse:collapse;width:100%;font-size:13px}
 #panelMTS th,#panelMTS td{border:1px solid #ccc;padding:5px 8px;white-space:nowrap}
 #panelMTS thead{background:#e8f0fe}
 #panelMTS td.angka,#panelMTS th.angka{text-align:right;font-family:'Courier New',monospace}
 #panelMTS tfoot{background:#fffbe6;font-weight:bold}
-#tabMaster{display:none;max-width:1180px;margin:0 auto;background:#fff;padding:14px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.master-atas{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
+#tabMaster{display:none;max-width:1180px;margin:0 auto;background:#fff;padding:10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.master-atas{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
 .master-wrap{height:520px;overflow-y:auto;overflow-x:hidden;border:1px solid #ccc}
 .master-wrap table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}
 .master-wrap thead{background:#1a73e8;color:#fff;position:sticky;top:0;z-index:2}
@@ -39,7 +39,7 @@ pre.report-text{font-family:'Courier New',monospace;font-size:11px;line-height:1
 .master-wrap td.brs{font-weight:bold;background:#f4f6f9}
 .btn-kecil{padding:3px 5px;font-size:11px;color:#fff}
 .btn-naik{background:#1a73e8}.btn-turun{background:#2e7d32}.btn-dup{background:#ef6c00}.btn-hapus{background:#c62828}
-details.panduan{background:#e8f0fe;border:1px solid #1a73e8;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.6}
+details.panduan{background:#e8f0fe;border:1px solid #1a73e8;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:13px;line-height:1.6}
 details.panduan summary{font-weight:bold;cursor:pointer;color:#1a73e8}
 details.panduan table{border-collapse:collapse;margin:8px 0;background:#fff}
 details.panduan th,details.panduan td{border:1px solid #bbb;padding:4px 8px;text-align:left}
@@ -84,8 +84,9 @@ pre.report-text{font-size:8pt;line-height:1.25}
 <div class="form-group"><label>Nama Perusahaan (dari Setup Company)</label><input type="text" id="namaPerusahaan" value="" style="width:260px" readonly></div>
 <div class="form-group"><label>Judul Laporan</label><input type="text" id="judulLaporan" value="PROFIT &amp; LOSS STATEMENT" style="width:260px"></div>
 <button class="btn-print" onclick="simpanMaster()">Simpan Master (rugilaba.json)</button>
-<button class="btn-oranye" onclick="simpanDefault()">⭐ Simpan sbg Default</button>
-<button class="btn-merah" onclick="resetDefault()">↩ Reset ke Default</button>
+<button class="btn-oranye" onclick="simpanDefaultUser()">⭐ Simpan sbg Default Saya</button>
+<button class="btn-merah" onclick="resetDefaultUser()">↩ Reset ke Default Saya</button>
+<button class="btn-abu" onclick="resetDefaultSystem()">↩ Reset ke Default System</button>
 <button class="btn-ungu" onclick="downloadMaster()">Download rugilaba.json</button>
 <div class="form-group"><label>Muat rugilaba.json</label><input type="file" id="fileMaster" accept=".json" onchange="muatMasterManual(this)"></div>
 </div>
@@ -107,7 +108,7 @@ pre.report-text{font-size:8pt;line-height:1.25}
 </table>
 <p><b>Cara kerja:</b> baris L mengambil mutasi dari file SO bulan laporan sesuai Ledger, debet dari mdebet, kredit dari mkredit. Yearly jumlah SO Januari sampai bulan laporan. Budget dari file BG bulan yang sama sesuai Kode yang sama. Persen di sebelah realisasi dibanding TOTAL SALES, persen di sebelah budget = realisasi dibanding budget.</p>
 <p><b>Tombol:</b> ↑ naik, ↓ turun, + tambah salinan baris di bawahnya, X hapus. Habis mengubah, klik <b>Simpan Master</b> supaya tertulis ke rugilaba.json di folder DATAGLWEB.</p>
-<p><b>Default:</b> kalau setup sudah betul, klik <b>⭐ Simpan sbg Default</b> sekali. Nanti kalau setup rusak / salah edit, klik <b>↩ Reset ke Default</b>, data balik persis seperti saat disimpan jadi default.</p>
+<p><b>Default ada 2 beb:</b> <b>Default System</b> bawaan script, nggak bisa ketimpa. <b>Default Saya</b> simpananmu sendiri di default_user_rugilaba.json. Klik <b>⭐ Simpan sbg Default Saya</b> kalau setup sudah betul. Kalau setup rusak, klik <b>↩ Reset ke Default Saya</b>, atau <b>↩ Reset ke Default System</b> kalau default sayanya ikut rusak.</p>
 </details>
 <div class="master-wrap"><table>
 <colgroup>
@@ -121,6 +122,75 @@ pre.report-text{font-size:8pt;line-height:1.25}
 </table></div>
 </div>
 <script>
+/* ===== DEFAULT SYSTEM RUGILABA beb, bawaan script, nggak bisa ketimpa ===== */
+const DEFAULT_SYSTEM_RL=[
+{"brs":1,"spc":0,"ket":"PITA MAHA A TJAMPUHAN RESORT","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":2,"spc":0,"ket":"BAR & RESTAURANT","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":3,"spc":0,"ket":"Ubud - Gianyar - Bali","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":4,"spc":0,"ket":"Telp. 974330","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":5,"spc":0,"ket":"------------------------------","t":"G","ledger":"","kd":22,"a":"","b":"","c":"","prs":"0","k":"-","lh":"1","ch":"","gl":"","cl":""},
+{"brs":6,"spc":53,"ket":"PROFIT & LOSS STATEMENT","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":7,"spc":68,"ket":"","t":"D","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"2","ch":"","gl":"","cl":""},
+{"brs":8,"spc":0,"ket":"==============================","t":"G","ledger":"","kd":140,"a":"","b":"","c":"","prs":"0","k":"=","lh":"1","ch":"","gl":"","cl":""},
+{"brs":9,"spc":0,"ket":"D E S C R I P T I O N","t":"J","ledger":"0","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"0","ch":"","gl":"","cl":""},
+{"brs":10,"spc":89,"ket":"BUDGET","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"0","ch":"","gl":"","cl":""},
+{"brs":11,"spc":116,"ket":"BUDGET  VRC","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":12,"spc":39,"ket":"MONTLY   %","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"0","ch":"","gl":"","cl":""},
+{"brs":13,"spc":66,"ket":"YEARLY  %","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"0","ch":"","gl":"","cl":""},
+{"brs":14,"spc":89,"ket":"MONTLY   %","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"0","ch":"","gl":"","cl":""},
+{"brs":15,"spc":116,"ket":"YEARLY   %","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":16,"spc":0,"ket":"-----------------------------","t":"G","ledger":"","kd":140,"a":"","b":"","c":"","prs":"0","k":"","lh":"2","ch":"","gl":"","cl":""},
+{"brs":17,"spc":0,"ket":"REVENUE","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":18,"spc":3,"ket":"ROOM","t":"L","ledger":"401","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":19,"spc":3,"ket":"FOOD","t":"L","ledger":"402","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":20,"spc":3,"ket":"BEVERAGE","t":"L","ledger":"403","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":21,"spc":3,"ket":"S P A","t":"L","ledger":"404","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":22,"spc":3,"ket":"TELEPHONE","t":"L","ledger":"405","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":23,"spc":3,"ket":"LAUNDRY","t":"L","ledger":"406","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":24,"spc":3,"ket":"TRANSPORT","t":"L","ledger":"408","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":25,"spc":3,"ket":"BANK FEE","t":"L","ledger":"409","kd":0,"a":"+","b":"","c":"","prs":"29","k":"","lh":"1","ch":"K","gl":"P","cl":""},
+{"brs":26,"spc":3,"ket":"OTHERS","t":"L","ledger":"41","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"U","gl":"P","cl":""},
+{"brs":27,"spc":0,"ket":"-----------------","t":"P","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"-","lh":"1","ch":"","gl":"","cl":""},
+{"brs":28,"spc":0,"ket":"TOTAL REVENUE","t":"T","ledger":"","kd":1,"a":"","b":"+","c":"","prs":"28","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":29,"spc":0,"ket":"COST OF SALES","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":30,"spc":3,"ket":"ROOM","t":"L","ledger":"511","kd":0,"a":"+","b":"","c":"","prs":"19","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":31,"spc":3,"ket":"FOOD","t":"L","ledger":"513","kd":0,"a":"+","b":"","c":"","prs":"20","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":32,"spc":3,"ket":"BEVERAGE","t":"L","ledger":"512","kd":0,"a":"+","b":"","c":"","prs":"21","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":33,"spc":3,"ket":"SPA","t":"L","ledger":"514","kd":0,"a":"+","b":"","c":"","prs":"22","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":34,"spc":3,"ket":"TELEPHONE","t":"L","ledger":"517","kd":0,"a":"+","b":"","c":"","prs":"23","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":35,"spc":3,"ket":"LOUNDRY","t":"L","ledger":"518","kd":0,"a":"+","b":"","c":"","prs":"24","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":36,"spc":3,"ket":"TRANSPORT","t":"L","ledger":"519","kd":0,"a":"+","b":"","c":"","prs":"26","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":37,"spc":3,"ket":"OTHER","t":"L","ledger":"516","kd":0,"a":"+","b":"","c":"","prs":"28","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":38,"spc":0,"ket":"-----------------","t":"P","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"-","lh":"1","ch":"","gl":"","cl":""},
+{"brs":39,"spc":0,"ket":"TOTAL COST OF SALES","t":"T","ledger":"","kd":1,"a":"","b":"-","c":"","prs":"30","k":"","lh":"2","ch":"","gl":"","cl":""},
+{"brs":40,"spc":0,"ket":"EXPENSES","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":41,"spc":3,"ket":"ROOM","t":"L","ledger":"521","kd":0,"a":"+","b":"","c":"","prs":"19","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":42,"spc":3,"ket":"FOOD & BVR","t":"L","ledger":"522","kd":0,"a":"+","b":"","c":"","prs":"20","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":43,"spc":3,"ket":"S P A","t":"L","ledger":"524","kd":0,"a":"+","b":"","c":"","prs":"22","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":44,"spc":3,"ket":"TELP. & FAX","t":"L","ledger":"525","kd":0,"a":"+","b":"","c":"","prs":"23","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":45,"spc":3,"ket":"LOUNDRY","t":"L","ledger":"526","kd":0,"a":"+","b":"","c":"","prs":"42","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":46,"spc":3,"ket":"TRANSPORT","t":"L","ledger":"527","kd":0,"a":"+","b":"","c":"","prs":"26","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":47,"spc":0,"ket":"-------------------","t":"P","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"-","lh":"1","ch":"","gl":"","cl":""},
+{"brs":48,"spc":0,"ket":"TOTAL EXPENSES","t":"T","ledger":"","kd":1,"a":"","b":"-","c":"","prs":"30","k":"","lh":"2","ch":"K","gl":"B","cl":""},
+{"brs":49,"spc":0,"ket":"CONSTANT COST","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":50,"spc":3,"ket":"PEMASARAN","t":"L","ledger":"531","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":51,"spc":3,"ket":"ADMINISTRASI & GENERAL","t":"L","ledger":"532","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":52,"spc":3,"ket":"PAYROLL & RELATED EXP.","t":"L","ledger":"533","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":53,"spc":3,"ket":"PEMELIHARAAN & ENERGY","t":"L","ledger":"534","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":54,"spc":0,"ket":"--------------------","t":"P","ledger":"","kd":1,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":55,"spc":0,"ket":"TOTAL CONSTANT COST","t":"T","ledger":"","kd":1,"a":"","b":"-","c":"","prs":"30","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":56,"spc":0,"ket":"------------------","t":"P","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":57,"spc":0,"ket":"GROSS OPER. PROFIT/LOSS","t":"T","ledger":"","kd":2,"a":"","b":"+","c":"","prs":"30","k":"","lh":"2","ch":"","gl":"","cl":""},
+{"brs":58,"spc":0,"ket":"FIXED COST","t":"J","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":59,"spc":3,"ket":"PENYUSUTAN & AMORT.","t":"L","ledger":"541","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":60,"spc":3,"ket":"INTEREST EXP","t":"L","ledger":"542","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"K","gl":"B","cl":""},
+{"brs":61,"spc":3,"ket":"OWNING EXPENSES","t":"L","ledger":"544","kd":0,"a":"+","b":"","c":"","prs":"30","k":"","lh":"1","ch":"U","gl":"B","cl":""},
+{"brs":62,"spc":0,"ket":"-------------------","t":"P","ledger":"","kd":0,"a":"","b":"","c":"","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":63,"spc":0,"ket":"TOTAL FIXED COST","t":"T","ledger":"","kd":1,"a":"","b":"-","c":"","prs":"30","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":64,"spc":0,"ket":"-------------------","t":"G","ledger":"","kd":140,"a":"","b":"","c":"-","prs":"0","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":65,"spc":0,"ket":"NET PROFIT OR LOSS","t":"T","ledger":"","kd":2,"a":"","b":"","c":"","prs":"30","k":"","lh":"1","ch":"","gl":"","cl":""},
+{"brs":66,"spc":0,"ket":"-------------------","t":"G","ledger":"","kd":140,"a":"","b":"","c":"","prs":"0","k":"=","lh":"0","ch":"","gl":"","cl":""}
+];
 window.savedata={folder:null,namaFolder:'',bulan:'',tahun:'',periode:'',company:{nama:'',alamat:'',user:''},
 setPeriode(b,t){this.bulan=String(b).padStart(2,'0');this.tahun=String(t);this.periode=this.bulan+this.tahun.slice(-2);},
 fileSO(bulan,tahun){return 'SO'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
@@ -165,15 +235,13 @@ document.title='Laporan Laba Rugi - '+company.nama;
 $('namaPerusahaan').value=company.nama.toUpperCase();
 }else alert('Nama Company belum diisi beb, isi dulu di Setup > Setup Company ya.');
 setupData=null;
-for(const nama of['RUGILABA.json','RUGILABA.JSON','rugilaba.json','SETUPRL.json','setuprl.json','default_rugilaba.json']){
+for(const nama of['RUGILABA.json','RUGILABA.JSON','rugilaba.json','SETUPRL.json','setuprl.json']){
 const j=await savedata.baca(nama);
 if(j){setupData=petakanSetupJSON(j);if(setupData.length){infoSetupTeks='✅ '+(savedata.company.nama||'(company belum diisi)')+' - Setup kebaca dari folder '+folder.name+'\\'+nama+' beb: '+setupData.length+' baris.';break;}}}
-if(!setupData||!setupData.length){infoSetupTeks='⚠️ rugilaba.json belum ada isinya di folder '+folder.name+' beb.';tampilInfo();return;}
+if(!setupData||!setupData.length){
+setupData=petakanSetupJSON(JSON.parse(JSON.stringify(DEFAULT_SYSTEM_RL)));
+infoSetupTeks='✅ '+(savedata.company.nama||'(company belum diisi)')+' - rugilaba.json belum ada di folder '+folder.name+' beb, pakai Default System: '+setupData.length+' baris.';}
 tampilInfo();renderMaster();prosesLaporan();}
-/* satu baris file diubah jadi entri debet/kredit beb.
-   Format SO: kode, mdebet, mkredit.
-   Format jurnal MTS: kd_debet, kd_kredit, jumlah, dipecah dua sisi.
-   Format ringkasan lama: Kode, Debet, Kredit, tetap jalan */
 function pecahBaris(semua,b,r){
 if(r.mdebet!==undefined||r.mkredit!==undefined||r.MDEBET!==undefined||r.MKREDIT!==undefined||r.m_debet!==undefined||r.m_kredit!==undefined){
 const o={};for(const k in r)o[k.toUpperCase()]=r[k];
@@ -271,29 +339,40 @@ try{await savedata.tulis('rugilaba.json',JSON.stringify(data,null,2));
 infoSetupTeks='✅ Setup tersimpan ke '+savedata.namaFolder+'\\rugilaba.json beb: '+data.length+' baris.';tampilInfo();
 alert('✅ Tersimpan beb: rugilaba.json, '+data.length+' baris.');prosesLaporan();}
 catch(e){alert('Gagal simpan beb: '+e.message);}}
-async function simpanDefault(){
-if(!confirm('Jadikan setup yang tampil sekarang sebagai DEFAULT beb? Default lama ketimpa.'))return;
+/* ===== DEFAULT USER beb: simpanan user di default_user_rugilaba.json ===== */
+async function simpanDefaultUser(){
+if(!confirm('Jadikan setup yang tampil sekarang sebagai DEFAULT SAYA beb? Default Saya lama ketimpa, Default System tetap aman.'))return;
 const data=masterKeJSON();
-localStorage.setItem('tbl_rugilaba_default',JSON.stringify(data));
+localStorage.setItem('tbl_rugilaba_default_user',JSON.stringify(data));
 localStorage.setItem('tbl_rugilaba',JSON.stringify(data));
 if(savedata.folder){
-try{await savedata.tulis('default_rugilaba.json',JSON.stringify(data,null,2));
+try{await savedata.tulis('default_user_rugilaba.json',JSON.stringify(data,null,2));
 await savedata.tulis('rugilaba.json',JSON.stringify(data,null,2));}
-catch(e){alert('Gagal simpan default ke folder beb: '+e.message);return;}}
-infoSetupTeks='⭐ Default tersimpan beb: '+data.length+' baris di default_rugilaba.json.';tampilInfo();
-alert('⭐ Default tersimpan beb, '+data.length+' baris. Nanti reset balik ke data ini.');}
-async function resetDefault(){
-if(!confirm('Reset setup ke DEFAULT beb? Perubahan yang belum jadi default akan hilang.'))return;
-let data=null,sumber='';
-if(savedata.folder){const j=await savedata.baca('default_rugilaba.json');if(j){data=ambilArray(j);sumber='default_rugilaba.json';}}
-if(!data||!data.length){try{data=JSON.parse(localStorage.getItem('tbl_rugilaba_default'));sumber='browser';}catch(e){}}
-if(!data||!data.length){alert('Belum ada default beb, klik ⭐ Simpan sbg Default dulu.');return;}
+catch(e){alert('Gagal simpan Default Saya ke folder beb: '+e.message);return;}}
+infoSetupTeks='⭐ Default Saya tersimpan beb: '+data.length+' baris di default_user_rugilaba.json.';tampilInfo();
+alert('⭐ Default Saya tersimpan beb, '+data.length+' baris.');}
+async function pakaiSetup(data,sumber){
 setupData=petakanSetupJSON(data);
 localStorage.setItem('tbl_rugilaba',JSON.stringify(data));
 if(savedata.folder){try{await savedata.tulis('rugilaba.json',JSON.stringify(data,null,2));}catch(e){}}
-infoSetupTeks='↩ Setup direset ke default dari '+sumber+' beb: '+setupData.length+' baris.';tampilInfo();
+infoSetupTeks='↩ Setup direset ke '+sumber+' beb: '+setupData.length+' baris, tertulis ke rugilaba.json.';tampilInfo();
 renderMaster();prosesLaporan();
-alert('↩ Sudah balik ke default beb, '+setupData.length+' baris.');}
+alert('↩ Sudah balik ke '+sumber+' beb, '+setupData.length+' baris.');}
+async function resetDefaultUser(){
+if(!confirm('Reset setup ke DEFAULT SAYA beb? Perubahan yang belum jadi Default Saya akan hilang.'))return;
+let data=null,sumber='';
+if(savedata.folder){
+let j=await savedata.baca('default_user_rugilaba.json');
+if(j){data=ambilArray(j);sumber='Default Saya (default_user_rugilaba.json)';}
+else{j=await savedata.baca('default_rugilaba.json');
+if(j){data=ambilArray(j);sumber='Default Saya lama (default_rugilaba.json)';}}}
+if(!data||!data.length){try{data=JSON.parse(localStorage.getItem('tbl_rugilaba_default_user')||localStorage.getItem('tbl_rugilaba_default'));sumber='Default Saya di browser';}catch(e){}}
+if(!data||!data.length){alert('Belum ada Default Saya beb, klik ⭐ Simpan sbg Default Saya dulu, atau reset ke Default System.');return;}
+await pakaiSetup(data,sumber);}
+/* ===== DEFAULT SYSTEM beb: bawaan script, nggak bisa ketimpa ===== */
+async function resetDefaultSystem(){
+if(!confirm('Reset setup ke DEFAULT SYSTEM beb? Balik ke bawaan script '+DEFAULT_SYSTEM_RL.length+' baris, perubahanmu hilang. Default Saya tetap aman.'))return;
+await pakaiSetup(JSON.parse(JSON.stringify(DEFAULT_SYSTEM_RL)),'Default System');}
 function downloadMaster(){
 const blob=new Blob([JSON.stringify(masterKeJSON(),null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rugilaba.json';a.click();URL.revokeObjectURL(a.href);}
@@ -304,9 +383,7 @@ infoSetupTeks='✅ Setup dimuat manual dari '+f.name+' beb: '+setupData.length+'
 catch(err){alert('File-nya nggak kebaca beb: '+err.message);}};
 rd.readAsText(f);}
 function formatUang(nilai){if(Math.abs(nilai)<0.005)return"0,00";const p=Math.abs(nilai).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return nilai<0?'('+p.join(',')+')':p.join(',');}
-
 function formatPersen(nilai,pembagi){if(!pembagi||Math.abs(pembagi)<0.005)return"0.00%";const x=(nilai/pembagi)*100;return x.toFixed(2)+"%";}
-
 function padRight(s,len){s=String(s);return s.length>=len?s.substring(0,len):s+' '.repeat(len-s.length);}
 function padLeft(s,len){s=String(s);return s.length>=len?s:' '.repeat(len-s.length)+s;}
 function tengah(s,w){s=String(s).trim();return s.length>=w?s.substring(0,w):' '.repeat(Math.floor((w-s.length)/2))+s;}

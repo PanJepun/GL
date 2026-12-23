@@ -13,8 +13,10 @@ body{background:#008080; padding:15px; min-height:100vh; display:flex; justify-c
 .header-judul div{font-size:11pt;}
 .top-bar{display:flex; justify-content:space-between; align-items:center; padding:5px 10px; font-size:11pt; gap:10px; background:#C0C0C0;}
 #filterTanggal{border:2px inset #fff; background:#FFFF99; width:120px; padding:4px 6px; font-weight:bold; font-size:11pt; text-align:center;}
-#searchCOA{border:2px inset #fff; background:#FFF; width:240px; padding:4px 6px; font-size:11pt; outline:none;}
-#searchCOA:focus{background:#FFFFE1;}
+#searchCOA,#searchNama{border:2px inset #fff; background:#FFF; padding:4px 6px; font-size:11pt; outline:none;}
+#searchCOA{width:90px; text-align:center; font-weight:bold;}
+#searchNama{width:180px;}
+#searchCOA:focus,#searchNama:focus{background:#FFFFE1;}
 #jamNow{font-family:"Courier New", monospace; font-size:12pt; font-weight:bold;}
 #infoSaldo{background:#FFFF99; border:1px solid #808080; padding:4px 8px; font-size:11pt; font-weight:bold; color:#800000; text-align:center; margin:0 6px;}
 #statusPath{background:#000; color:#10b981; font-size:9pt; padding:4px 8px; margin:0 6px 4px 6px;}
@@ -43,6 +45,9 @@ body{background:#008080; padding:15px; min-height:100vh; display:flex; justify-c
 #tblSaldo th:nth-child(6), #tblSaldo td:nth-child(6){width:130px; text-align:right;}
 #tblSaldo th:nth-child(7), #tblSaldo td:nth-child(7){width:130px; text-align:right;}
 #tblSaldo th:nth-child(8), #tblSaldo td:nth-child(8){width:150px; text-align:right; background:#E8F5E9;}
+td.edit-angka{cursor:text;}
+td.edit-angka:hover{outline:2px solid #FFC107; outline-offset:-2px;}
+td.edit-angka input{width:100%; border:none; outline:2px solid #0000FF; background:#FFFF99; color:#000; font-family:"Courier New", monospace; font-size:10px; text-align:right; padding:0;}
 input[type=checkbox]{width:11px; height:11px; cursor:pointer; accent-color:#000080; vertical-align:middle;}
 tr.selected td{background:#000080!important; color:white!important;}
 tr.dicentang td{background:#FFD6D6!important;}
@@ -68,12 +73,14 @@ tr.bulan-depan:hover td{background:#000080!important; color:yellow!important;}
       <b>Tanggal :</b><input id="filterTanggal" value="">
       <span style="font-size:9pt; color:#FF0000;">*akhir bulan auto</span>
       <span style="margin-left:10px;"><b>Search COA :</b></span>
-      <input id="searchCOA" placeholder="Ketik COA / Rekening..." oninput="aksiSearch()">
+      <input id="searchCOA" placeholder="3 / 31" oninput="aksiSearch()">
+      <span style="margin-left:6px;"><b>Search Nama :</b></span>
+      <input id="searchNama" placeholder="Ketik nama..." oninput="aksiSearch()">
       <button class="btn-vfp" style="height:28px;" onclick="clearSearch()">X</button>
     </div>
     <div id="jamNow">--:--:--</div>
   </div>
-  <div id="infoSaldo">Data yang tampil = 2 Bulan Beb</div>
+  <div id="infoSaldo">Data yang tampil = 2 Bulan Beb - Klik angka di tabel buat edit langsung Beb</div>
   <div class="entry-wrap">
     <div class="entry-grid">
       <input id="eTANGGAL" class="tgl" readonly disabled>
@@ -97,16 +104,14 @@ tr.bulan-depan:hover td{background:#000080!important; color:yellow!important;}
   </div>
   <div class="grid-wrap" id="gridWrap" tabindex="0">
     <table id="tblSaldo">
-      <thead><tr><th><input type="checkbox" id="cekSemua" title="Centang semua yang tampil"></th><th>TANGGAL</th><th>COA</th><th>REKENING</th><th>SAWAL</th><th>MDEBET</th><th>MKREDIT</th><th>SAKHIR</th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="cekSemua" title="Centang semua yang tampil"></th><th>TANGGAL</th><th>COA</th><th>REKENING</th><th>SAWAL ✏️</th><th>MDEBET ✏️</th><th>MKREDIT ✏️</th><th>SAKHIR</th></tr></thead>
       <tbody id="bodySaldo"></tbody>
     </table>
   </div>
-  <div style="background:#E0E0E0; border-top:2px solid #000; padding:6px 10px; font-size:11pt; font-weight:bold; display:flex; justify-content:space-between; margin:0 6px 6px 6px;"><span id="totalInfo">Total: 0 baris</span><span>Beb, tampil 2 bulan beb: Bulan Berjalan + Bulan Depan beb!</span></div>
+  <div style="background:#E0E0E0; border-top:2px solid #000; padding:6px 10px; font-size:11pt; font-weight:bold; display:flex; justify-content:space-between; margin:0 6px 6px 6px;"><span id="totalInfo">Total: 0 baris</span><span>Klik angka = edit, klik tempat lain = save Beb!</span></div>
 </div>
 <div id="printArea" style="display:none;"></div>
 <script>
-/* ===== folder + periode titipan index beb =====
-   file saldo: so + bulan + tahun, misal Februari 2027 = so0227.json beb */
 window.savedata={folder:null,namaFolder:'',bulan:'',tahun:'',
   fileSALDO:'',fileSALDOdepan:'',fileACCOUNT:'ACCOUNT.json',
   setPeriode(b,t){
@@ -120,8 +125,19 @@ const statusPath=document.getElementById('statusPath');
 
 let masterCOA=[];
 let fileSALDO=[];
-let selectedKey=''; let editKey=''; let listFiltered=[]; let idxSelected=-1; let inputEnabled=false; let searchKeyword='';
+let selectedKey=''; let editKey=''; let listFiltered=[]; let idxSelected=-1; let inputEnabled=false;
+let searchCOAKeyword=''; let searchNamaKeyword='';
 let keyDicentang=new Set();
+let antrianSimpan=Promise.resolve();
+
+/* ===== RUMUS SAKHIR beb =====
+   kepala 2,3,4 normal kredit: SAWAL - MDEBET + MKREDIT
+   kepala 1,5,6,7 normal debet: SAWAL + MDEBET - MKREDIT */
+function hitungSakhir(coa,sawal,mdebet,mkredit){
+  return '234'.includes(String(coa).trim().charAt(0))
+    ? sawal-mdebet+mkredit
+    : sawal+mdebet-mkredit;
+}
 
 function bukaDB(){
   return new Promise(function(resolve,reject){
@@ -195,7 +211,6 @@ function namaFileDariTgl(tgl){
   return 'so'+p[1]+p[2].slice(-2)+'.json';
 }
 async function simpanKeFolder(){
-  /* simpan balik ke file bulannya masing-masing beb */
   const perFile={};
   perFile[savedata.fileSALDO]=[];
   perFile[savedata.fileSALDOdepan]=[];
@@ -215,6 +230,12 @@ async function simpanKeFolder(){
   }
   statusPath.innerText='✅ '+fileSALDO.length+' data SALDO - Kesimpan di folder '+
     savedata.namaFolder+'\\'+ditulis.join(' + ')+' Beb';
+}
+function simpanAntri(){
+  antrianSimpan=antrianSimpan.then(()=>simpanKeFolder()).catch(e=>{
+    alert('Gagal save ke folder beb: '+e.message); loadData();
+  });
+  return antrianSimpan;
 }
 async function mintaIzin(){
   if(!savedata.folder)return window.location.href='index.html';
@@ -277,14 +298,22 @@ function setInputEnabled(en){
   document.getElementById('eREKENING').disabled=!en;
   document.getElementById('eSAWAL').disabled=!en;
   document.getElementById('btnSimpan').disabled=!en;
-  if(!en){document.getElementById('coaDropdown').style.display='none'; document.getElementById('gridWrap').focus();}
+  if(!en){document.getElementById('coaDropdown').style.display='none';
+    if(!document.activeElement.id.startsWith('search'))document.getElementById('gridWrap').focus();}
 }
 function getAkhirBulan(t=new Date()){let y=t.getFullYear(), m=t.getMonth(), last=new Date(y,m+1,0).getDate(); return `${String(last).padStart(2,'0')}-${String(m+1).padStart(2,'0')}-${y}`;}
 function getAkhirBulanDariStr(s){if(!s) return getAkhirBulan(); let p=s.split('-'); if(p.length!==3) return getAkhirBulan(); let d=new Date(p[2],p[1]-1,1); return getAkhirBulan(d);}
 function getAkhirBulanDepanDariStr(s){ let akhir=getAkhirBulanDariStr(s); let p=akhir.split('-'); let y=parseInt(p[2]), m=parseInt(p[1])-1; let dNext=new Date(y,m+1,1); let lastNext=new Date(dNext.getFullYear(), dNext.getMonth()+1, 0).getDate(); return `${String(lastNext).padStart(2,'0')}-${String(dNext.getMonth()+1).padStart(2,'0')}-${dNext.getFullYear()}`; }
 function formatR(a){return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});}
-function parseAngka(s){if(!s) return 0; return parseFloat(s.toString().replace(/\./g,'').replace(/,/g,'.').replace(/[^0-9.-]/g,''))||0;}
+function parseAngka(s){if(!s) return 0; s=s.toString().trim(); let negatif=s.startsWith('(')&&s.endsWith(')'); let n=parseFloat(s.replace(/\./g,'').replace(/,/g,'.').replace(/[^0-9.-]/g,''))||0; return negatif?-Math.abs(n):n;}
 function getNamaMaster(coa){let f=masterCOA.find(x=>x.COA===coa); return f?f.REKENING:'';}
+
+function cocokSearch(coa,rekening,kw){
+  kw=String(kw||'').trim();
+  if(!kw)return true;
+  if(/^\d+$/.test(kw))return String(coa).startsWith(kw);
+  return String(rekening).toLowerCase().includes(kw.toLowerCase());
+}
 
 function getSorted(){
   let sorted=[...fileSALDO].sort((a,b)=>{let pa=a.TANGGAL.split('-'), pb=b.TANGGAL.split('-'); let da=new Date(pa[2],pa[1]-1,pa[0]), db=new Date(pb[2],pb[1]-1,pb[0]); return da-db || a.COA.localeCompare(b.COA);});
@@ -295,14 +324,26 @@ function getSorted(){
     let pIni=tglIni.split('-'); let pDepan=tglDepan.split('-');
     sorted=sorted.filter(r=>{let pr=r.TANGGAL.split('-'); let isIni=(pr[1]===pIni[1] && pr[2]===pIni[2]); let isDepan=(pr[1]===pDepan[1] && pr[2]===pDepan[2]); return isIni || isDepan;});
   }
-  if(searchKeyword){
-    let kw=searchKeyword.toLowerCase();
-    sorted=sorted.filter(r=>r.COA.toLowerCase().includes(kw) || r.REKENING.toLowerCase().includes(kw));
+  if(searchCOAKeyword){
+    sorted=sorted.filter(r=>String(r.COA).startsWith(searchCOAKeyword));
+  }
+  if(searchNamaKeyword){
+    let kw=searchNamaKeyword.toLowerCase();
+    sorted=sorted.filter(r=>r.REKENING.toLowerCase().includes(kw));
   }
   return sorted;
 }
-function aksiSearch(){searchKeyword=document.getElementById('searchCOA').value.trim(); loadData();}
-function clearSearch(){document.getElementById('searchCOA').value=''; searchKeyword=''; loadData();}
+function aksiSearch(){
+  searchCOAKeyword=document.getElementById('searchCOA').value.trim();
+  searchNamaKeyword=document.getElementById('searchNama').value.trim();
+  loadData();
+}
+function clearSearch(){
+  document.getElementById('searchCOA').value='';
+  document.getElementById('searchNama').value='';
+  searchCOAKeyword=''; searchNamaKeyword='';
+  loadData(); document.getElementById('searchCOA').focus();
+}
 function updateTombolHapus(){
   const b=document.getElementById('btnHapusBanyak');
   b.style.display=keyDicentang.size?'block':'none';
@@ -321,9 +362,11 @@ document.getElementById('cekSemua').onchange=function(){
 function showMasterDropdown(filter){
   if(!inputEnabled) return;
   let dd=document.getElementById('coaDropdown');
-  let kw=(filter||'').toLowerCase();
-  if(filter && masterCOA.some(c=>c.COA.toLowerCase()===kw)){dd.style.display='none'; return;}
-  if(!kw){listFiltered=masterCOA;} else {listFiltered=masterCOA.filter(c=>c.COA.toLowerCase().includes(kw) || c.REKENING.toLowerCase().includes(kw)); if(listFiltered.length===0) listFiltered=masterCOA;}
+  let kw=(filter||'').trim();
+  if(kw && masterCOA.some(c=>c.COA===kw)){dd.style.display='none'; return;}
+  if(!kw){listFiltered=masterCOA;}
+  else{listFiltered=masterCOA.filter(c=>cocokSearch(c.COA,c.REKENING,kw));
+       if(listFiltered.length===0) listFiltered=masterCOA;}
   idxSelected=-1; dd.innerHTML=listFiltered.map((c,i)=>`<div id="coa-${i}" onclick="pilihCOA('${c.COA}')"><b>${c.COA}</b> - ${c.REKENING}</div>`).join(''); dd.style.display='block';
 }
 function highlight(idx){document.querySelectorAll('#coaDropdown div[id^="coa-"]').forEach((el,i)=>{if(i===idx) el.classList.add('selected'); else el.classList.remove('selected');});}
@@ -345,30 +388,67 @@ eCOA.addEventListener('keydown', function(e){
   else if(e.key==='Escape'){dd.style.display='none'; idxSelected=-1;}
 });
 eCOA.addEventListener('click', function(){if(!inputEnabled) return; if(this.value.trim()==='') showMasterDropdown('');});
+
+function editSel(td,ev){
+  ev.stopPropagation();
+  if(td.querySelector('input'))return;
+  const tr=td.parentElement;
+  selectRow(tr);
+  const [tgl,coa]=tr.dataset.key.split('|');
+  const rec=fileSALDO.find(x=>x.TANGGAL===tgl && x.COA===coa);
+  if(!rec)return;
+  const field=td.dataset.field;
+  const nilaiLama=rec[field];
+  td.innerHTML='';
+  const inp=document.createElement('input');
+  inp.value=formatR(nilaiLama);
+  td.appendChild(inp);
+  inp.focus(); inp.select();
+  let batal=false, selesai=false;
+  inp.addEventListener('click',e=>e.stopPropagation());
+  inp.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Enter'){e.preventDefault(); inp.blur();}
+    else if(e.key==='Escape'){batal=true; inp.blur();}
+  });
+  inp.addEventListener('blur',()=>{
+    if(selesai)return; selesai=true;
+    const nilaiBaru=batal?nilaiLama:parseAngka(inp.value);
+    td.textContent=formatR(nilaiBaru);
+    if(batal||nilaiBaru===nilaiLama)return;
+    rec[field]=nilaiBaru;
+    rec.SAKHIR=hitungSakhir(rec.COA,rec.SAWAL,rec.MDEBET,rec.MKREDIT);
+    tr.children[7].textContent=formatR(rec.SAKHIR);
+    if(field==='SAWAL')document.getElementById('eSAWAL').value=formatR(rec.SAWAL);
+    statusPath.innerText='💾 Nyimpan '+coa+' '+field+' = '+formatR(nilaiBaru)+' Beb...';
+    simpanAntri();
+  });
+}
+
 function loadData(){
   let sorted=getSorted();
   let tglIni=getAkhirBulanDariStr(document.getElementById('filterTanggal').value);
   let tglDepan=getAkhirBulanDepanDariStr(document.getElementById('filterTanggal').value);
-  document.getElementById('infoSaldo').innerText=`Data yang tampil = ${tglIni} + ${tglDepan} Beb - File ${savedata.fileSALDO} + ${savedata.fileSALDOdepan} Beb - ${sorted.length} baris Beb - 2 Bulan Beb!`;
+  document.getElementById('infoSaldo').innerText=`Data yang tampil = ${tglIni} + ${tglDepan} Beb - File ${savedata.fileSALDO} + ${savedata.fileSALDOdepan} Beb - ${sorted.length} baris Beb - Klik angka buat edit Beb!`;
   document.getElementById('totalInfo').innerText=`Total: ${sorted.length} baris | ${tglIni} + ${tglDepan} Beb`;
   if(sorted.length===0){
-    if(searchKeyword){document.getElementById('bodySaldo').innerHTML=`<tr><td colspan=8 style="text-align:center; padding:20px; color:#800000; font-size:11pt;">Tidak ada COA "${searchKeyword}" untuk 2 bulan ini Beb</td></tr>`;}
+    if(searchCOAKeyword||searchNamaKeyword){document.getElementById('bodySaldo').innerHTML=`<tr><td colspan=8 style="text-align:center; padding:20px; color:#800000; font-size:11pt;">Tidak ada COA "${searchCOAKeyword}" nama "${searchNamaKeyword}" untuk 2 bulan ini Beb</td></tr>`;}
     else {
       document.getElementById('bodySaldo').innerHTML=`<tr><td colspan=8 style="text-align:center; padding:20px; color:#808080; font-style:italic; font-size:11pt;">File ${savedata.fileSALDO} + ${savedata.fileSALDOdepan} kosong Beb - Tidak ada data untuk ${tglIni} + ${tglDepan} - belum ada data</td></tr>`;
     }
-    selectedKey=''; updateTombolHapus(); setInputEnabled(false); document.getElementById('gridWrap').focus(); return;
+    selectedKey=''; updateTombolHapus(); setInputEnabled(false); return;
   }
   let html=''; sorted.forEach(r=>{
     const key=`${r.TANGGAL}|${r.COA}`;
     let sel=selectedKey===key; let dic=keyDicentang.has(key);
     let isRL=String(r.COA)==='32'; let pDepan=tglDepan.split('-'); let pr=r.TANGGAL.split('-'); let isDepan=(pr[1]===pDepan[1] && pr[2]===pDepan[2]);
-    html+=`<tr data-key="${key}" ondblclick="editRow('${r.TANGGAL}','${r.COA}')" onclick="selectRow(this,event)" class="${sel?'selected':''} ${dic?'dicentang':''} ${isRL?'rugilaba':''} ${isDepan?'bulan-depan':''}"><td><input type="checkbox" ${dic?'checked':''}></td><td>${r.TANGGAL}</td><td style="text-align:center; font-weight:bold;">${r.COA}</td><td>${r.REKENING}</td><td style="text-align:right;">${formatR(r.SAWAL)}</td><td style="text-align:right;">${formatR(r.MDEBET)}</td><td style="text-align:right;">${formatR(r.MKREDIT)}</td><td style="text-align:right;">${formatR(r.SAKHIR)}</td></tr>`;
+    html+=`<tr data-key="${key}" ondblclick="editRow('${r.TANGGAL}','${r.COA}')" onclick="selectRow(this,event)" class="${sel?'selected':''} ${dic?'dicentang':''} ${isRL?'rugilaba':''} ${isDepan?'bulan-depan':''}"><td><input type="checkbox" ${dic?'checked':''}></td><td>${r.TANGGAL}</td><td style="text-align:center; font-weight:bold;">${r.COA}</td><td>${r.REKENING}</td><td class="edit-angka" data-field="SAWAL" title="Klik buat edit Beb" onclick="editSel(this,event)">${formatR(r.SAWAL)}</td><td class="edit-angka" data-field="MDEBET" title="Klik buat edit Beb" onclick="editSel(this,event)">${formatR(r.MDEBET)}</td><td class="edit-angka" data-field="MKREDIT" title="Klik buat edit Beb" onclick="editSel(this,event)">${formatR(r.MKREDIT)}</td><td style="text-align:right;">${formatR(r.SAKHIR)}</td></tr>`;
   });
   document.getElementById('bodySaldo').innerHTML=html;
   if(!selectedKey && sorted.length>0){selectedKey=`${sorted[0].TANGGAL}|${sorted[0].COA}`;}
   document.querySelectorAll('#bodySaldo tr').forEach(tr=>{if(tr.dataset.key===selectedKey) tr.classList.add('selected');});
   updateTombolHapus();
-  setInputEnabled(false); document.getElementById('gridWrap').focus();
+  setInputEnabled(false);
 }
 function selectRow(tr,ev){
   if(ev && ev.target.type==='checkbox'){
@@ -392,11 +472,11 @@ async function aksiSimpan(){
   if(!TANGGAL||!COA){alert('COA wajib Beb!'); return;}
   let idx=fileSALDO.findIndex(x=>x.TANGGAL===TANGGAL && x.COA===COA);
   let lama=idx>=0?fileSALDO[idx]:null;
-  let rec={TANGGAL,COA,REKENING,SAWAL,
-    MDEBET:lama?lama.MDEBET:0, MKREDIT:lama?lama.MKREDIT:0,
-    SAKHIR:SAWAL+(lama?lama.MDEBET-lama.MKREDIT:0)};
+  let MDEBET=lama?lama.MDEBET:0, MKREDIT=lama?lama.MKREDIT:0;
+  let rec={TANGGAL,COA,REKENING,SAWAL,MDEBET,MKREDIT,
+    SAKHIR:hitungSakhir(COA,SAWAL,MDEBET,MKREDIT)};
   if(idx>=0) fileSALDO[idx]=rec; else fileSALDO.push(rec);
-  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message); return;}
+  await simpanAntri();
   selectedKey=`${TANGGAL}|${COA}`; loadData();
 }
 async function aksiHapus(){
@@ -405,7 +485,7 @@ async function aksiHapus(){
   let [tgl,coa]=selectedKey.split('|');
   fileSALDO=fileSALDO.filter(x=>!(x.TANGGAL===tgl && x.COA===coa));
   keyDicentang.delete(selectedKey);
-  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message); return;}
+  await simpanAntri();
   selectedKey=''; editKey=''; loadData();
 }
 async function aksiHapusBanyak(){
@@ -413,13 +493,13 @@ async function aksiHapusBanyak(){
   if(!confirm('Hapus '+keyDicentang.size+' data terpilih Beb? Nggak bisa dibalikin ya.'))return;
   fileSALDO=fileSALDO.filter(x=>!keyDicentang.has(x.TANGGAL+'|'+x.COA));
   keyDicentang.clear(); selectedKey=''; editKey='';
-  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message); return;}
+  await simpanAntri();
   loadData();
 }
 async function aksiKosongkan(){
   if(!confirm('Kosongkan semua SALDO Beb? Ini nulis kosong ke '+savedata.fileSALDO+' + '+savedata.fileSALDOdepan+' di folder data ya.')) return;
   fileSALDO=[]; keyDicentang.clear();
-  try{await simpanKeFolder();}catch(e){alert('Gagal save ke folder beb: '+e.message); return;}
+  await simpanAntri();
   loadData();
 }
 function aksiTop(){let sorted=getSorted(); if(sorted.length===0) return; selectedKey=`${sorted[0].TANGGAL}|${sorted[0].COA}`; loadData(); document.getElementById('gridWrap').scrollTop=0; document.getElementById('gridWrap').focus();}
@@ -457,8 +537,9 @@ function cetakSatuBaris(){
 setInterval(()=>{let d=new Date(); document.getElementById('jamNow').innerText=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;},1000);
 document.getElementById('filterTanggal').addEventListener('change', function(){let akhir=getAkhirBulanDariStr(this.value); this.value=akhir; if(inputEnabled) document.getElementById('eTANGGAL').value=akhir; loadData();});
 window.onload=()=>{ muatDariFolder(); };
-document.addEventListener('click', e=>{if(!e.target.closest('#eCOA') &&!e.target.closest('#coaDropdown') &&!e.target.closest('#searchCOA')){document.getElementById('coaDropdown').style.display='none'; idxSelected=-1;}});
+document.addEventListener('click', e=>{if(!e.target.closest('#eCOA') &&!e.target.closest('#coaDropdown') &&!e.target.closest('#searchCOA') &&!e.target.closest('#searchNama')){document.getElementById('coaDropdown').style.display='none'; idxSelected=-1;}});
 document.getElementById('gridWrap').addEventListener('keydown', function(e){
+  if(e.target.tagName==='INPUT')return;
   let sorted=getSorted(); if(sorted.length===0) return;
   let idx=sorted.findIndex(r=>`${r.TANGGAL}|${r.COA}`===selectedKey);
   if(e.key==='ArrowDown'){e.preventDefault(); idx++; if(idx>=sorted.length) idx=0; selectedKey=`${sorted[idx].TANGGAL}|${sorted[idx].COA}`; loadData();}

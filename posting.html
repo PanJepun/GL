@@ -72,7 +72,7 @@ tr.bulan-depan td{background:#E0F7FA!important}
 <div id="infoFolder">Memuat folder data beb...</div>
 <button class="btn-vfp" id="btnIzinkan" onclick="mintaIzin()" style="margin:0 6px 4px 6px">🔓 Izinkan Folder</button>
 <div id="panelEOM">
-<div class="header-judul"><h1>TABEL GL MUTASI - PROSES EOM</h1><div>SAKHIR = SAWAL bulan lalu + DEBET - KREDIT bulan ini, semua akun Beb</div></div>
+<div class="header-judul"><h1>TABEL GL MUTASI - PROSES EOM</h1><div>Golongan A/B/O: SAWAL + DEBET - KREDIT | Selain itu: SAWAL - DEBET + KREDIT | 33 SAKHIR + HASIL Beb</div></div>
 <div class="top-bar"><div><b>Tanggal EOM :</b> <input id="filterTanggal" value="31-12-2026"></div><div id="jamNow">--:--:--</div></div>
 <div id="infoEOM">Data yang tampil = Bulan + Tahun dari Tanggal EOM Beb</div>
 <div style="display:flex;gap:3px;justify-content:flex-end;padding:4px 6px"><button class="btn-vfp btn-eom" onclick="prosesEOM()">▶ PROSES EOM</button><button class="btn-vfp" onclick="muatDariFolder()">Refresh</button><button class="btn-vfp btn-keluar" onclick="aksiKeluar()">Keluar</button></div>
@@ -116,6 +116,18 @@ function parseAngkaID(v){if(v===null||v===undefined||v==='')return 0;if(typeof v
 function ambilField(m,daftar){if(!m)return '';for(let n of daftar){if(m[n]!==undefined&&m[n]!==null&&m[n]!=='')return m[n];let k=Object.keys(m).find(k=>k.toLowerCase()===n.toLowerCase());if(k!==undefined&&m[k]!==''&&m[k]!==null)return m[k];}return '';}
 function formatR(a){return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});}
 function getKepala(coa){return String(coa).trim().charAt(0);}
+function getGolongan(coa){
+let f=masterCOA.find(x=>String(x.COA)===String(coa));
+return f?String(f.GOLONGAN||'').trim().toUpperCase().charAt(0):'';}
+/* ===== RUMUS SAKHIR versi Clipper beb =====
+   golongan A/B/O: SAWAL + MDEBET - MKREDIT
+   selain itu:     SAWAL - MDEBET + MKREDIT
+   golongan kosong: fallback kepala 2,3,4 kredit
+   khusus 33: SAKHIR ditambah HASIL bulan ini */
+function hitungSakhir(coa,sawal,mdebet,mkredit){
+let gol=getGolongan(coa);
+let debetNormal=gol?'ABO'.includes(gol):!'234'.includes(getKepala(coa));
+return debetNormal?sawal+mdebet-mkredit:sawal-mdebet+mkredit;}
 function getNamaMaster(coa){let f=masterCOA.find(x=>String(x.COA)===String(coa));return f?f.REKENING:'';}
 function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){if(Array.isArray(j.data))return j.data;if(Array.isArray(j.baris))return j.baris;for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
 function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
@@ -147,7 +159,9 @@ const baris=ambilArray(isi);
 if(atas==='ACCOUNT.JSON'){
 fileAccountDibaca.push(nama+' ('+baris.length+')');
 baris.forEach(m=>{let coa=String(ambilField(m,['kode','COA','KODE'])||'').trim();
-if(coa)masterCOA.push({COA:coa,REKENING:String(ambilField(m,['nama','Rekening','REKENING','Keterangan'])||'')});});
+if(coa)masterCOA.push({COA:coa,
+REKENING:String(ambilField(m,['nama','Rekening','REKENING','Keterangan'])||''),
+GOLONGAN:String(ambilField(m,['golongan','Golongan','GOLONGAN'])||'')});});
 }else if(/^GL\d{4}\.JSON$/.test(atas)){
 fileMutasiDibaca.push(nama+' ('+baris.length+')');
 let tH='',kH='',vH='',dH='';
@@ -249,7 +263,7 @@ if(!sorted.length){$('bodySaldo').innerHTML='<tr><td colspan=8 style="text-align
 $('bodySaldo').innerHTML=sorted.map(r=>{
 let p=parseTglBulan(r.TANGGAL),isDepan=p.b===pd.b&&p.t===pd.t;
 let key=r.TANGGAL+'|'+r.COA, dic=keyDicentang.has(key);
-let cls=(String(r.COA)==='32'?'rugilaba':'')+(isDepan?' bulan-depan':'')+(dic?' dicentang':'');
+let cls=(String(r.COA)==='32'||String(r.COA)==='33'?'rugilaba':'')+(isDepan?' bulan-depan':'')+(dic?' dicentang':'');
 return '<tr class="'+cls+'"><td><input type="checkbox" '+(dic?'checked':'')+' onchange="klikCentang(this,\''+key+'\')"></td><td>'+toAkhirBulan(r.TANGGAL)+'</td><td style="text-align:center;font-weight:bold">'+r.COA+'</td><td>'+r.REKENING+'</td><td style="text-align:right">'+formatR(r.SAWAL)+'</td><td style="text-align:right">'+formatR(r.MDEBET)+'</td><td style="text-align:right">'+formatR(r.MKREDIT)+'</td><td style="text-align:right">'+formatR(r.SAKHIR)+'</td></tr>';}).join('');
 updateTombolHapus();}
 function aksiTop(){$('gridWrap2').scrollTop=0;}
@@ -286,18 +300,18 @@ let pb=parseTglBulan(tglAkhir),pd=parseTglBulan(tglDepan);
 let mutasiBulan=fileGL.filter(m=>{let p=parseTglBulan(m.Tanggal);return p.b===pb.b&&p.t===pb.t;});
 let adaSaldoAwal=fileSALDO.some(s=>{let p=parseTglBulan(s.TANGGAL);return p.b===pb.b&&p.t===pb.t;});
 if(!mutasiBulan.length&&!adaSaldoAwal)return alert('Tidak ada MUTASI dan tidak ada SALDO AWAL untuk '+pb.b+'-'+pb.t+' Beb di folder '+namaFolder+'!');
-if(!confirm('Proses EOM '+tglAkhir+' Beb?\n\nMutasi: '+mutasiBulan.length+' baris Beb\nSAKHIR = SAWAL + DEBET - KREDIT, SEMUA akun Beb\n'+tglDepan+': cuma SAWAL = SAKHIR bulan ini Beb'))return;
+if(!confirm('Proses EOM '+tglAkhir+' Beb?\n\nMutasi: '+mutasiBulan.length+' baris Beb\nGolongan A/B/O: SAKHIR = SAWAL + DEBET - KREDIT Beb\nSelain itu: SAKHIR = SAWAL - DEBET + KREDIT Beb\n33: SAKHIR ditambah HASIL bulan ini Beb\n'+tglDepan+': SAWAL = SAKHIR, khusus 33 SAWAL = SAKHIR - MKREDIT*2 Beb'))return;
 bukaModal();
 let totD=0,totK=0;mutasiBulan.forEach(m=>{totD+=m.Debet;totK+=m.Kredit;});
 setInfo('=== PROSES EOM '+tglAkhir+' Beb ===\n\n[1/5] Baca mutasi dari folder '+namaFolder+' Beb...\n'+fileMutasiDibaca.join(', ')+'\nBulan ini: '+mutasiBulan.length+' baris\nDebet: '+formatR(totD)+' | Kredit: '+formatR(totK));
 setProgress(10,'Baca MUTASI Beb...');await tunggu(500);
 let rekap={};
 mutasiBulan.forEach(m=>{let coa=String(m.COA||'').trim();
-if(!coa||coa.includes('/')||coa.includes(',')||coa==='32'||coa==='33')return;
+if(!coa||coa.includes('/')||coa.includes(','))return;
 if(!rekap[coa])rekap[coa]={MDEBET:0,MKREDIT:0,KET:getNamaMaster(coa)||m.Keterangan||coa,JML:0};
 rekap[coa].MDEBET+=m.Debet;rekap[coa].MKREDIT+=m.Kredit;rekap[coa].JML++;});
 let listCOA=Object.keys(rekap);
-setInfo('=== PROSES EOM '+tglAkhir+' Beb ===\n\n[2/5] Rekap per COA Beb...\n'+mutasiBulan.length+' baris → '+listCOA.length+' COA ada mutasi (32 dihitung sendiri)\n'+listCOA.map(c=>'  '+c+' [KEPALA '+getKepala(c)+'] : '+rekap[c].JML+' baris | Debet '+formatR(rekap[c].MDEBET)+' | Kredit '+formatR(rekap[c].MKREDIT)).join('\n'));
+setInfo('=== PROSES EOM '+tglAkhir+' Beb ===\n\n[2/5] Rekap per COA Beb...\n'+mutasiBulan.length+' baris → '+listCOA.length+' COA ada mutasi\n'+listCOA.map(c=>'  '+c+' [GOLONGAN '+(getGolongan(c)||getKepala(c))+'] : '+rekap[c].JML+' baris | Debet '+formatR(rekap[c].MDEBET)+' | Kredit '+formatR(rekap[c].MKREDIT)).join('\n'));
 setProgress(30,'Rekap '+listCOA.length+' COA Beb...');await tunggu(500);
 function sawalBulanIni(coa){
 let idx=fileSALDO.findIndex(s=>String(s.COA)===coa&&parseTglBulan(s.TANGGAL).b===pb.b&&parseTglBulan(s.TANGGAL).t===pb.t);
@@ -305,40 +319,57 @@ if(idx>=0)return{idx,sawal:parseAngkaID(fileSALDO[idx].SAWAL)};
 let lalu=fileSALDO.filter(s=>String(s.COA)===coa&&nilaiBulan(parseTglBulan(s.TANGGAL))<nilaiBulan(pb))
 .sort((a,b)=>nilaiBulan(parseTglBulan(b.TANGGAL))-nilaiBulan(parseTglBulan(a.TANGGAL)));
 return{idx:-1,sawal:lalu.length?parseAngkaID(lalu[0].SAKHIR):0};}
+/* nhasil versi Clipper beb: totpend golongan P - totbiaya golongan B */
+let totpend=0,totbiaya=0;
+listCOA.forEach(coa=>{let gol=getGolongan(coa),k=getKepala(coa);
+if(gol==='P'||(!gol&&k==='4'))totpend+=(rekap[coa].MKREDIT-rekap[coa].MDEBET);
+if(gol==='B'||(!gol&&'567'.includes(k)))totbiaya+=(rekap[coa].MDEBET-rekap[coa].MKREDIT);});
+let nhasil=totpend-totbiaya;
 listCOA.forEach(coa=>{let r=rekap[coa],{idx,sawal}=sawalBulanIni(coa);
-let rec={TANGGAL:tglAkhir,COA:coa,REKENING:r.KET,SAWAL:sawal,MDEBET:r.MDEBET,MKREDIT:r.MKREDIT,SAKHIR:sawal+r.MDEBET-r.MKREDIT};
+let rec={TANGGAL:tglAkhir,COA:coa,REKENING:r.KET,SAWAL:sawal,MDEBET:r.MDEBET,MKREDIT:r.MKREDIT,
+SAKHIR:hitungSakhir(coa,sawal,r.MDEBET,r.MKREDIT)+(coa==='33'?nhasil:0)};
 if(idx>=0)fileSALDO[idx]=rec;else fileSALDO.push(rec);});
 let jmlTanpaMutasi=0;
 fileSALDO.forEach(s=>{
 let p=parseTglBulan(s.TANGGAL);
 if(p.b!==pb.b||p.t!==pb.t)return;
-if(String(s.COA)==='32'||String(s.COA)==='33')return;
+if(String(s.COA)==='33')return;
 if(rekap[String(s.COA)])return;
 s.MDEBET=0;s.MKREDIT=0;
 s.SAKHIR=parseAngkaID(s.SAWAL);
 jmlTanpaMutasi++;});
-let total4=0,total567=0;
-listCOA.forEach(coa=>{let k=getKepala(coa);
-if(k==='4')total4+=(rekap[coa].MKREDIT-rekap[coa].MDEBET);
-if(k==='5'||k==='6'||k==='7')total567+=(rekap[coa].MDEBET-rekap[coa].MKREDIT);});
-let hasil=total4-total567;
-let s32=sawalBulanIni('32'),sakhir32=s32.sawal+hasil;
-let rec32={TANGGAL:tglAkhir,COA:'32',REKENING:getNamaMaster('32')||'RUGILABA',SAWAL:s32.sawal,MDEBET:0,MKREDIT:0,SAKHIR:sakhir32};
-if(s32.idx>=0)fileSALDO[s32.idx]=rec32;else fileSALDO.push(rec32);
-fileSALDO=fileSALDO.filter(s=>String(s.COA)!=='33');
-setInfo('=== PROSES EOM '+tglAkhir+' Beb ===\n\n[4/5] Laporan selesai Beb...\nAkun tanpa mutasi tetap dihitung: '+jmlTanpaMutasi+' akun, SAKHIR = SAWAL\nRUGILABA:\n  KEPALA 4 = '+formatR(total4)+'\n  KEPALA 5,6,7 = '+formatR(total567)+'\n  HASIL BULAN INI = '+formatR(hasil)+'\n  32: SAWAL '+formatR(s32.sawal)+' | MDEBET 0 | MKREDIT 0 | SAKHIR '+formatR(sakhir32));
+/* 33 tanpa mutasi GL tetap dibuat beb, SAKHIR = SAWAL + nhasil */
+if(!rekap['33']){
+let s33=sawalBulanIni('33');
+let rec33={TANGGAL:tglAkhir,COA:'33',REKENING:getNamaMaster('33')||'LABA RUGI BERJALAN',
+SAWAL:s33.sawal,MDEBET:0,MKREDIT:0,SAKHIR:s33.sawal+nhasil};
+if(s33.idx>=0)fileSALDO[s33.idx]=rec33;else fileSALDO.push(rec33);}
+let s32=sawalBulanIni('32');
+let sakhir32=s32.idx>=0?fileSALDO[s32.idx].SAKHIR:s32.sawal;
+let s33akhir=sawalBulanIni('33');
+let sakhir33=s33akhir.idx>=0?fileSALDO[s33akhir.idx].SAKHIR:0;
+setInfo('=== PROSES EOM '+tglAkhir+' Beb ===\n\n[4/5] Laporan selesai Beb...\nAkun tanpa mutasi tetap dihitung: '+jmlTanpaMutasi+' akun, SAKHIR = SAWAL\nRUGILABA:\n  TOTPEND (P) = '+formatR(totpend)+'\n  TOTBIAYA (B) = '+formatR(totbiaya)+'\n  NHASIL BULAN INI = '+formatR(nhasil)+'\n  32: SAWAL '+formatR(s32.sawal)+' | SAKHIR '+formatR(sakhir32)+'\n  33: SAKHIR '+formatR(sakhir33)+' (sudah + NHASIL)');
 setProgress(75,'Lanjut pindah saldo Beb...');await tunggu(500);
 let dataBulanIni=fileSALDO.filter(s=>parseTglBulan(s.TANGGAL).b===pb.b&&parseTglBulan(s.TANGGAL).t===pb.t);
+let isDesember=pb.b==='12';
 let jmlBaru=0,jmlReplace=0,logPindah=[];
 dataBulanIni.forEach(s=>{
 let coa=String(s.COA);
-let sawalDepan=parseAngkaID(s.SAKHIR);
+let gol=getGolongan(coa),k=getKepala(coa);
+let sawalDepan;
+if(isDesember&&(gol?'PBO'.includes(gol):'4567'.includes(k))){
+sawalDepan=0;
+}else if(!isDesember&&coa==='33'){
+sawalDepan=parseAngkaID(s.SAKHIR)-parseAngkaID(s.MKREDIT)*2;
+}else{
+sawalDepan=parseAngkaID(s.SAKHIR);
+}
 let idx=fileSALDO.findIndex(x=>String(x.COA)===coa&&parseTglBulan(x.TANGGAL).b===pd.b&&parseTglBulan(x.TANGGAL).t===pd.t);
 let rec={TANGGAL:tglDepan,COA:coa,REKENING:s.REKENING,SAWAL:sawalDepan,MDEBET:0,MKREDIT:0,SAKHIR:0};
 if(idx>=0){fileSALDO[idx]=rec;jmlReplace++;}else{fileSALDO.push(rec);jmlBaru++;}
 logPindah.push('  '+coa+' | '+tglDepan+' : SAWAL = '+formatR(sawalDepan)+' | MDEBET 0 | MKREDIT 0 | SAKHIR 0');});
 let ditulis=await simpanSaldoKeFolder();
-setInfo('=== PROSES EOM '+tglAkhir+' SELESAI Beb! ✓ ===\n\nSAVE BARU '+jmlBaru+' + REPLACE '+jmlReplace+' Beb\nDitulis ke folder '+namaFolder+':\n'+ditulis.join('\n')+'\n\n'+tglAkhir+': SAKHIR = SAWAL + DEBET - KREDIT semua akun, 32 cuma SAKHIR\n'+tglDepan+': HANYA SAWAL = SAKHIR bulan ini Beb\n'+logPindah.join('\n')+'\n\nKlik OK Beb, lihat di LEDGER INFO!');
+setInfo('=== PROSES EOM '+tglAkhir+' SELESAI Beb! ✓ ===\n\nSAVE BARU '+jmlBaru+' + REPLACE '+jmlReplace+' Beb\nDitulis ke folder '+namaFolder+':\n'+ditulis.join('\n')+'\n\n'+tglAkhir+': golongan A/B/O SAKHIR = SAWAL + DEBET - KREDIT, selain itu SAKHIR = SAWAL - DEBET + KREDIT, 33 SAKHIR + NHASIL\n'+tglDepan+': SAWAL = SAKHIR'+(isDesember?', golongan P/B/O SAWAL = 0 Beb':', khusus 33 SAWAL = SAKHIR - MKREDIT*2 Beb')+'\n'+logPindah.join('\n')+'\n\nKlik OK Beb, lihat di LEDGER INFO!');
 setProgress(100,'SELESAI Beb! ✓');
 $('modalTitle').firstElementChild.innerText='✓ EOM SELESAI BEB!';
 $('btnModalOk').style.display='block';

@@ -5,50 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Neraca</title>
 <style>
-body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:8px;color:#333}
 .container{max-width:1100px;margin:0 auto}
-.tabs{display:flex;gap:10px;margin-bottom:15px}
-.tab-btn{padding:12px 22px;border:none;border-radius:6px 6px 0 0;font-size:14px;font-weight:600;cursor:pointer;background:#dde3ec;color:#444}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tab-btn{padding:6px 14px;border:none;border-radius:6px 6px 0 0;font-size:13px;font-weight:600;cursor:pointer;background:#dde3ec;color:#444}
 .tab-btn.active{background:#1a73e8;color:#fff}
-.tab-content{display:none;background:#fff;padding:20px;border-radius:0 8px 8px 8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tab-content{display:none;background:#fff;padding:10px;border-radius:0 8px 8px 8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .tab-content.active{display:block}
-.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid #e5e7eb}
-.form-group{display:flex;flex-direction:column;gap:4px}
-.form-group label{font-size:12px;font-weight:600;color:#555}
-input[type=text],input[type=number],select{padding:7px 10px;border:1px solid #ccc;border-radius:4px;font-size:13px}
-button.btn{padding:9px 15px;border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e5e7eb}
+.form-group{display:flex;flex-direction:column;gap:2px}
+.form-group label{font-size:11px;font-weight:600;color:#555}
+input[type=text],input[type=number],select{padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:13px}
+button.btn{padding:6px 12px;border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
 .btn-blue{background:#1a73e8}.btn-green{background:#2e7d32}.btn-orange{background:#ef6c00}.btn-purple{background:#6d28d9}.btn-red{background:#dc2626}.btn-abu{background:#6c757d}
 .btn-mini{padding:3px 6px;font-size:11px;border:none;border-radius:4px;cursor:pointer;color:#fff;font-weight:bold}
 .btn-up{background:#1a73e8}.btn-down{background:#0f9d58}.btn-plus{background:#d97706}.btn-del{background:#dc2626}
 #btnIzinkan{display:none;background:#FFC107;color:#000}
-.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:950px){.setup-grid{grid-template-columns:1fr}}
-.setup-box{border:1px solid #d1d5db;border-radius:6px;padding:10px;background:#fafafa}
-.setup-box h3{margin:0 0 10px 0;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.setup-box{border:1px solid #d1d5db;border-radius:6px;padding:8px;background:#fafafa}
+.setup-box h3{margin:0 0 6px 0;font-size:14px;display:flex;justify-content:space-between;align-items:center}
 table.editor-table{width:100%;border-collapse:collapse;font-size:11px;background:#fff;table-layout:fixed}
 table.editor-table th,table.editor-table td{border:1px solid #e5e7eb;padding:2px;overflow:hidden}
 table.editor-table th{background:#1a73e8;color:#fff;text-align:center}
 table.editor-table input,table.editor-table select{width:100%;box-sizing:border-box;padding:3px 2px;font-size:11px;border:1px solid #d1d5db}
 pre.report-text{font-family:'Courier New',monospace;font-size:12px;line-height:1.3;margin:0;white-space:pre;color:#000;overflow-x:auto}
-#infoSetup{background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap;margin-bottom:12px}
-#debugBox{background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:11px;white-space:pre-wrap;margin-top:10px}
-#panelSO{display:none;margin-top:20px;overflow-x:auto}
+#infoSetup{background:#fffbe6;border:1px solid #f0c040;padding:5px 8px;font-size:11px;line-height:1.3;border-radius:4px;white-space:pre-wrap;margin-bottom:6px}
+#debugBox{background:#fffbe6;border:1px solid #f0c040;padding:6px 8px;font-size:11px;white-space:pre-wrap;margin-top:6px}
+#panelSO{display:none;margin-top:8px;overflow-x:auto}
 #panelSO table{border-collapse:collapse;width:100%;font-size:12px}
 #panelSO th,#panelSO td{border:1px solid #ccc;padding:4px 7px;white-space:nowrap}
 #panelSO thead{background:#e8f0fe}
 #panelSO td.angka,#panelSO th.angka{text-align:right;font-family:'Courier New',monospace}
-details.panduan{background:#e8f0fe;border:1px solid #1a73e8;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.6}
+details.panduan{background:#e8f0fe;border:1px solid #1a73e8;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:13px;line-height:1.6}
 details.panduan summary{font-weight:bold;cursor:pointer;color:#1a73e8}
 details.panduan table{border-collapse:collapse;margin:8px 0;background:#fff}
 details.panduan th,details.panduan td{border:1px solid #bbb;padding:4px 8px;text-align:left}
-@page{size:A4 portrait;margin:10mm}
+@page{size:A4 portrait;margin:8mm}
 @media print{
 body{background:none;padding:0}
 .tabs,.no-print,#infoSetup,#panelSO{display:none!important}
 .container{max-width:100%}
 .tab-content{box-shadow:none;padding:0;display:block!important}
 #tabSetup{display:none!important}
-pre.report-text{font-size:9pt;line-height:1.2;overflow:visible}
+pre.report-text{font-size:7.5pt;line-height:1.25;letter-spacing:0;overflow:visible}
 }
 </style>
 </head>
@@ -85,13 +85,14 @@ pre.report-text{font-size:9pt;line-height:1.2;overflow:visible}
 <div class="form-group"><label>Nama Perusahaan (dari Setup Company)</label><input type="text" id="namaPerusahaan" value="" style="width:240px" readonly></div>
 <div class="form-group"><label>Judul Laporan</label><input type="text" id="judulLaporan" value="BALANCE SHEET STATEMENT" style="width:240px"></div>
 <button class="btn btn-green" onclick="simpanKeBrowser()">Simpan Master</button>
-<button class="btn btn-orange" onclick="simpanDefault()">⭐ Simpan sbg Default</button>
-<button class="btn btn-red" onclick="resetDefaultSetup()">↩ Reset ke Default</button>
+<button class="btn btn-orange" onclick="simpanDefaultUser()">⭐ Simpan sbg Default Saya</button>
+<button class="btn btn-red" onclick="resetDefaultUser()">↩ Reset ke Default Saya</button>
+<button class="btn btn-abu" onclick="resetDefaultSystem()">↩ Reset ke Default System</button>
 <button class="btn btn-purple" onclick="exportSetupFile()">Download Master (.JSON)</button>
 </div>
 <details class="panduan">
 <summary>📖 Panduan memasukkan data Setup Neraca (klik untuk buka)</summary>
-<p>Setup ini langsung nempel di script beb, kayak tabel yang di-<b>USE</b> di VFP, nggak ambil file. Sisi kiri ASSET, sisi kanan LIABILITY &amp; CAPITAL. Satu baris = satu baris laporan. Header Nama + Alamat Perusahaan otomatis dari Setup Company (company.json) beb, nggak diketik di sini. Keterangan tampil maksimal 27 huruf biar muat portrait 1 halaman.</p>
+<p>Setup ini langsung nempel di script beb, kayak tabel yang di-<b>USE</b> di VFP, nggak ambil file. Sisi kiri ASSET, sisi kanan LIABILITY &amp; CAPITAL. Satu baris = satu baris laporan. Header Nama + Alamat Perusahaan otomatis dari Setup Company (company.json) beb, nggak diketik di sini. Keterangan tampil maksimal 37 huruf biar muat portrait 1 halaman.</p>
 <table>
 <tr><th>Kolom</th><th>Isi</th><th>Contoh</th></tr>
 <tr><td><b>No.</b></td><td>Nomor baris, otomatis</td><td>6</td></tr>
@@ -101,7 +102,7 @@ pre.report-text{font-size:9pt;line-height:1.2;overflow:visible}
 </table>
 <p><b>Cara kerja:</b> Akun COA mengambil saldo akhir (s_akhir) dari file saldo bulan laporan sesuai kodenya. Contoh City Ledger Kode COA-nya <b>1131,1138</b>, induk dan anaknya ikut semua. Contoh Capital: Owner's Equity <b>=31</b>, Retained Earning <b>=32</b>, Capital Additional <b>=34</b>. Akun Pengurang ditampilkan dalam kurung dan mengurangi subtotal di atasnya jadi Nett Value. Profit dari kode <b>33</b> persis Clipper beb: Profit Bln Lalu = s_awal - m_debet + m_kredit, Profit Bln Ini = s_akhir - s_awal + m_debet - m_kredit.</p>
 <p><b>Tombol:</b> ↑ naik, ↓ turun, + tambah baris di bawahnya, X hapus. Habis mengubah klik <b>Simpan Master</b>.</p>
-<p><b>Default:</b> data bawaan script ini default-nya. Kalau setup sudah diubah dan mau dijadikan pegangan baru, klik <b>⭐ Simpan sbg Default</b>. Klik <b>↩ Reset ke Default</b> buat balik, baris yang kehapus muncul lagi.</p>
+<p><b>Default ada 2 beb:</b> <b>Default System</b> bawaan script kiri 54 kanan 36 baris, nggak bisa ketimpa. <b>Default Saya</b> simpananmu sendiri di default_user_neraca.json. Klik <b>⭐ Simpan sbg Default Saya</b> kalau setup sudah betul. Kalau setup rusak, klik <b>↩ Reset ke Default Saya</b>, atau <b>↩ Reset ke Default System</b> kalau default sayanya ikut rusak.</p>
 </details>
 <div class="setup-grid">
 <div class="setup-box"><h3><span>SISI KIRI: ASSET</span><button class="btn btn-blue" style="padding:5px 10px;font-size:12px" onclick="tambahBaris('kiri')">+ Tambah Baris</button></h3>
@@ -114,50 +115,58 @@ pre.report-text{font-size:9pt;line-height:1.2;overflow:visible}
 </div>
 </div>
 <script>
-const DEFAULT_SETUP={perusahaan:"",judul:"BALANCE SHEET STATEMENT",
+/* ===== DEFAULT SYSTEM NERACA beb, bawaan script, nggak bisa ketimpa ===== */
+const DEFAULT_SYSTEM_NERACA={perusahaan:"",judul:"BALANCE SHEET STATEMENT",
 kiri:[
 {tipe:"HEADER",label:"A S S E T",coa:""},{tipe:"GARIS_K",label:"-----",coa:""},
 {tipe:"SUBHEADER",label:"CURRENT ASSET",coa:""},{tipe:"GARIS_K",label:"-------",coa:""},
-{tipe:"AKUN",label:" - Cash",coa:"111"},{tipe:"AKUN",label:" - BCA",coa:"1121"},
-{tipe:"AKUN",label:" - BNI",coa:"1122"},{tipe:"AKUN",label:" - City Ledger",coa:"1131,1138"},
-{tipe:"AKUN",label:" - Guest Ledger",coa:"1132"},
-{tipe:"AKUN",label:" - Stock",coa:"115"},{tipe:"AKUN",label:" - Prepaid",coa:"116,118"},
-{tipe:"AKUN",label:" - Operating Equipment",coa:"117"},{tipe:"GARIS_SUB",label:"",coa:""},
-{tipe:"SUBTOTAL",label:"   Total Current Asset",coa:""},{tipe:"GARIS_DBL",label:"",coa:""},
-{tipe:"SUBHEADER",label:"FIXED ASSET",coa:""},{tipe:"GARIS_K",label:"-------",coa:""},
-{tipe:"AKUN",label:" - Land",coa:"1211"},{tipe:"AKUN",label:" - Building",coa:"1221"},
-{tipe:"AKUN",label:" - Vehicles",coa:"1241"},{tipe:"AKUN",label:" - Equipment",coa:"1231,1251,13711"},
-{tipe:"AKUN",label:" - Furniture & Office",coa:"1261"},{tipe:"AKUN",label:" - Uniform",coa:"1271"},
-{tipe:"AKUN",label:" - Parkir & Candi",coa:"1301"},{tipe:"AKUN",label:" - Building 2010",coa:"13511"},
-{tipe:"AKUN",label:" - Sekitar Gedung Timur",coa:"13611"},{tipe:"GARIS_SUB",label:"",coa:""},
-{tipe:"SUBTOTAL",label:"   Total Fixed Asset",coa:""},{tipe:"GARIS_DBL",label:"",coa:""},
+{tipe:"AKUN",label:" - Petty Cash",coa:"1113,1114"},{tipe:"AKUN",label:" - cash in hand",coa:"1111"},
+{tipe:"AKUN",label:" - GENERAL CASHIER",coa:""},{tipe:"AKUN",label:" - HOUSE BANK",coa:""},
+{tipe:"AKUN",label:" - Bank Danamon (Rp)",coa:"1121"},{tipe:"AKUN",label:" - Bank Danamon (Rp A)",coa:"1116"},
+{tipe:"AKUN",label:" - Bank Danamon US$",coa:"1122"},{tipe:"AKUN",label:" - BNI (0049381579)",coa:"1123"},
+{tipe:"AKUN",label:" - BNI (0049381580)",coa:"1124"},{tipe:"AKUN",label:" - Bank BPD 0190202177505",coa:"1125"},
+{tipe:"AKUN",label:" - Bank Danamon 17335076",coa:"1126"},{tipe:"AKUN",label:" - Bank BNI Rp",coa:"1127"},
+{tipe:"AKUN",label:" - Piutang BNI RP",coa:"1128"},{tipe:"AKUN",label:" - Bank BNI US$",coa:"1129"},
+{tipe:"AKUN",label:" - Account Recievable",coa:""},{tipe:"AKUN",label:"   City Ledger",coa:"1131,1138"},
+{tipe:"AKUN",label:"   Guest Ledger",coa:"1132"},
+{tipe:"AKUN",label:"   Other Recievable",coa:"1133,1134,1136,1137,11390,11391"},
+{tipe:"AKUN",label:" - Operating Supplier",coa:""},{tipe:"AKUN",label:"    F o o d",coa:"1141"},
+{tipe:"AKUN",label:"    Beverage",coa:"1142"},{tipe:"AKUN",label:"   Material Supplies",coa:"114"},
+{tipe:"GARIS_K",label:" ",coa:""},{tipe:"SUBTOTAL",label:"   Total Current Asset",coa:""},
+{tipe:"GARIS_DBL",label:"",coa:""},{tipe:"SUBHEADER",label:"FIXED ASSET",coa:""},
+{tipe:"GARIS_K",label:"-------------------",coa:""},{tipe:"AKUN",label:" - Building",coa:"1211"},
+{tipe:"AKUN",label:" - Vehicles",coa:"1221"},{tipe:"AKUN",label:" - Equipment",coa:"1231"},
+{tipe:"AKUN",label:" - Furniture ",coa:"124,125"},{tipe:"AKUN",label:" - Operating Equipment",coa:"126"},
+{tipe:"AKUN",label:" - Linen & Towel",coa:"1271"},{tipe:"AKUN",label:" - Cina Ware",coa:"128"},
+{tipe:"GARIS_SUB",label:"",coa:""},{tipe:"SUBTOTAL",label:"   Total Fixed Asset",coa:""},
+{tipe:"GARIS_DBL",label:"",coa:""},
 {tipe:"AKUN_KURANG",label:"   Acc. Depreciation",coa:"1212,1222,1232,1242,1252,1262,1272,1302,13512,13612,13712"},
 {tipe:"GARIS_SUB",label:"",coa:""},{tipe:"NET_VALUE",label:"   Nett Value Fixed Asset",coa:""},
 {tipe:"GARIS_DBL",label:"",coa:""},{tipe:"SUBHEADER",label:"OTHER ASSET",coa:""},
-{tipe:"AKUN",label:"   Lukisan",coa:"13311"},{tipe:"AKUN",label:"   Patung",coa:"13312"},
-{tipe:"AKUN",label:"   Computer System",coa:"13101"},{tipe:"AKUN",label:"   Pre Opening",coa:"1341"},
-{tipe:"GARIS_SUB",label:"",coa:""},{tipe:"SUBTOTAL",label:"   Total Other Asset",coa:""},
-{tipe:"AKUN_KURANG",label:"   Acc. Amort. Other",coa:"13201,1342"},
-{tipe:"GARIS_SUB",label:"",coa:""},{tipe:"NET_VALUE",label:"   Nett Total Other Asset",coa:""},
-{tipe:"GARIS_DBL",label:"",coa:""}],
+{tipe:"AKUN",label:"  - Land Lease",coa:"1311"},{tipe:"AKUN",label:"  - Rekapitulisasi Asset",coa:"1321"},
+{tipe:"AKUN",label:"   Acc. Amortization",coa:"1312,1322"},{tipe:"GARIS_SUB",label:"   ",coa:""},
+{tipe:"SUBTOTAL",label:"   Total Other Asset",coa:""},{tipe:"GARIS_SUB",label:"",coa:""},
+{tipe:"NET_VALUE",label:"   Nett Total Other Asset",coa:""},{tipe:"GARIS_DBL",label:"",coa:""}],
 kanan:[
 {tipe:"HEADER",label:"LIABILITY",coa:""},{tipe:"GARIS_K",label:"-----",coa:""},
 {tipe:"SUBHEADER",label:"CURRENT LIABILITY",coa:""},{tipe:"GARIS_K",label:"-------",coa:""},
-{tipe:"AKUN",label:" - AP Supplier",coa:"211"},{tipe:"AKUN",label:" - Accrued Expenses",coa:"21200,213"},
-{tipe:"AKUN",label:" - Hutang PB 1",coa:"21201,215"},{tipe:"AKUN",label:" - Hutang Service",coa:"212011,216"},
-{tipe:"AKUN",label:" - Reserve Loss & Damage",coa:"217"},{tipe:"GARIS_SUB",label:"",coa:""},
-{tipe:"SUBHEADER",label:"OTHER LOAN",coa:""},{tipe:"AKUN",label:" - Bank Loan",coa:"221"},
-{tipe:"AKUN",label:" - Cok Putra",coa:"223"},{tipe:"AKUN",label:" - Hutang PPH 21",coa:"224"},
-{tipe:"AKUN",label:" - Hutang Pajak 25",coa:"225"},{tipe:"AKUN",label:" - Hutang PPH",coa:"226"},
-{tipe:"GARIS_SUB",label:"",coa:""},{tipe:"SUBTOTAL",label:"   Total Current Liab.",coa:""},
-{tipe:"SUBHEADER",label:"CAPITAL",coa:""},{tipe:"GARIS_K",label:"-------",coa:""},
-{tipe:"AKUN",label:" - Owner's Equity",coa:"=31"},
-{tipe:"AKUN",label:" - Capital Additional",coa:"=34"},
-{tipe:"AKUN",label:" - Retained Earning",coa:"=32"},
-{tipe:"LR_LALU",label:" - Profit Last Month",coa:"33"},
+{tipe:"AKUN",label:" - Account Payable",coa:"211"},{tipe:"AKUN",label:" - Depoist",coa:"212"},
+{tipe:"AKUN",label:" - Salaries & Wages",coa:"213"},{tipe:"AKUN",label:" - Hutang PB I",coa:"214"},
+{tipe:"AKUN",label:" - Hutang Service",coa:"215"},{tipe:"GARIS_SUB",label:"",coa:""},
+{tipe:"SUBTOTAL",label:" - Total Current Liability",coa:""},{tipe:"GARIS_DBL",label:" ",coa:""},
+{tipe:"KOSONG",label:" ",coa:""},{tipe:"KOSONG",label:" ",coa:""},
+{tipe:"KOSONG",label:" ",coa:""},{tipe:"KOSONG",label:" ",coa:""},
+{tipe:"SUBHEADER",label:"LONG TERM LIABILITY",coa:""},{tipe:"AKUN",label:" - Bank Payable",coa:"221"},
+{tipe:"AKUN",label:" - Interest Payable",coa:"222"},{tipe:"AKUN",label:" - Interest Capital",coa:"223"},
+{tipe:"GARIS_SUB",label:"",coa:""},{tipe:"SUBTOTAL",label:"   Total Long Term Liability",coa:""},
+{tipe:"GARIS_DBL",label:" ",coa:""},{tipe:"KOSONG",label:" ",coa:""},
+{tipe:"SUBHEADER",label:"CAPITAL",coa:""},{tipe:"GARIS_K",label:"-----------",coa:""},
+{tipe:"AKUN",label:" - Owner's Equity",coa:"=31"},{tipe:"AKUN",label:" - Capital Additional",coa:"=34"},
+{tipe:"AKUN",label:" - Earning",coa:"=32"},{tipe:"KOSONG",label:"",coa:""},
+{tipe:"LR_LALU",label:" - Profit Last Month To Date",coa:"33"},{tipe:"KOSONG",label:"",coa:""},
 {tipe:"LR_INI",label:" - Profit [PERIODE]",coa:"33"},{tipe:"GARIS_SUB",label:"",coa:""},
 {tipe:"SUBTOTAL",label:"   Total Capital",coa:""},{tipe:"GARIS_DBL",label:"",coa:""}]};
-let masterSetup=JSON.parse(localStorage.getItem('master_neraca_v1'))||JSON.parse(JSON.stringify(DEFAULT_SETUP));
+let masterSetup=JSON.parse(localStorage.getItem('master_neraca_v1'))||JSON.parse(JSON.stringify(DEFAULT_SYSTEM_NERACA));
 const $=id=>document.getElementById(id);
 window.savedata={folder:null,namaFolder:'',company:{nama:'',alamat:'',user:''},
 fileSO(bulan,tahun){return 'SO'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
@@ -165,7 +174,8 @@ async baca(namaFile){
 for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
 try{const h=await this.folder.getFileHandle(nama);const f=await h.getFile();
 if(f.size>0)return JSON.parse(await f.text());}catch(e){}}
-return null;}};
+return null;},
+async tulis(namaFile,isi){const h=await this.folder.getFileHandle(namaFile,{create:true});const w=await h.createWritable();await w.write(isi);await w.close();}};
 const savedata=window.savedata;
 function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -220,16 +230,36 @@ function pindahBaris(sisi,idx,arah){const arr=masterSetup[sisi],baru=idx+arah;if
 function hapusBaris(sisi,idx){if(!confirm('Hapus baris '+(idx+1)+' beb?'))return;masterSetup[sisi].splice(idx,1);renderEditorSetup();}
 function ambilJudul(){if(savedata.company.nama)masterSetup.perusahaan=savedata.company.nama.toUpperCase();masterSetup.judul=$('judulLaporan').value;}
 function simpanKeBrowser(){ambilJudul();localStorage.setItem('master_neraca_v1',JSON.stringify(masterSetup));alert('✅ Master Setup Neraca tersimpan beb.');prosesNeraca();}
-function simpanDefault(){if(!confirm('Jadikan setup sekarang sebagai DEFAULT beb?'))return;ambilJudul();
+/* ===== DEFAULT USER beb: simpanan user di default_user_neraca.json ===== */
+async function simpanDefaultUser(){
+if(!confirm('Jadikan setup sekarang sebagai DEFAULT SAYA beb? Default Saya lama ketimpa, Default System tetap aman.'))return;
+ambilJudul();
+localStorage.setItem('master_neraca_default_user',JSON.stringify(masterSetup));
 localStorage.setItem('master_neraca_default',JSON.stringify(masterSetup));
 localStorage.setItem('master_neraca_v1',JSON.stringify(masterSetup));
-alert('⭐ Default neraca tersimpan beb. Reset nanti balik ke data ini.');}
-function resetDefaultSetup(){if(!confirm('Reset Master Setup Neraca ke DEFAULT beb? Baris yang kehapus balik lagi.'))return;
-let def=null;try{def=JSON.parse(localStorage.getItem('master_neraca_default'));}catch(e){}
-masterSetup=JSON.parse(JSON.stringify(def||DEFAULT_SETUP));
+if(savedata.folder){
+try{await savedata.tulis('default_user_neraca.json',JSON.stringify(masterSetup,null,2));}
+catch(e){alert('Tersimpan di browser beb, tapi gagal nulis default_user_neraca.json: '+e.message);return;}}
+alert('⭐ Default Saya tersimpan beb, kiri '+masterSetup.kiri.length+' kanan '+masterSetup.kanan.length+' baris.');}
+function pakaiSetup(data,sumber){
+masterSetup=JSON.parse(JSON.stringify(data));
 if(savedata.company.nama)masterSetup.perusahaan=savedata.company.nama.toUpperCase();
 localStorage.setItem('master_neraca_v1',JSON.stringify(masterSetup));
-renderEditorSetup();prosesNeraca();alert('↩ Sudah balik ke default beb.');}
+renderEditorSetup();prosesNeraca();
+alert('↩ Sudah balik ke '+sumber+' beb, kiri '+masterSetup.kiri.length+' kanan '+masterSetup.kanan.length+' baris.');}
+async function resetDefaultUser(){
+if(!confirm('Reset Master Setup Neraca ke DEFAULT SAYA beb? Perubahan yang belum jadi Default Saya akan hilang.'))return;
+let data=null,sumber='';
+if(savedata.folder){
+const j=await savedata.baca('default_user_neraca.json');
+if(j&&Array.isArray(j.kiri)&&Array.isArray(j.kanan)){data=j;sumber='Default Saya (default_user_neraca.json)';}}
+if(!data){try{data=JSON.parse(localStorage.getItem('master_neraca_default_user')||localStorage.getItem('master_neraca_default'));sumber='Default Saya di browser';}catch(e){}}
+if(!data||!Array.isArray(data.kiri)){alert('Belum ada Default Saya beb, klik ⭐ Simpan sbg Default Saya dulu, atau reset ke Default System.');return;}
+pakaiSetup(data,sumber);}
+/* ===== DEFAULT SYSTEM beb: bawaan script, nggak bisa ketimpa ===== */
+function resetDefaultSystem(){
+if(!confirm('Reset Master Setup Neraca ke DEFAULT SYSTEM beb? Balik ke bawaan script kiri '+DEFAULT_SYSTEM_NERACA.kiri.length+' kanan '+DEFAULT_SYSTEM_NERACA.kanan.length+' baris. Default Saya tetap aman.'))return;
+pakaiSetup(DEFAULT_SYSTEM_NERACA,'Default System');}
 function exportSetupFile(){ambilJudul();const blob=new Blob([JSON.stringify(masterSetup,null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='master_setup_neraca.json';a.click();URL.revokeObjectURL(a.href);}
 function normalSO(baris){return baris.map(r=>{const o={};for(const k in r)o[k.toUpperCase()]=r[k];
@@ -273,6 +303,7 @@ function formatUang(nilai){if(Math.abs(nilai)<0.005)return"0,00";const p=Math.ab
 function padRight(s,len){s=String(s);return s.length>=len?s.substring(0,len):s+' '.repeat(len-s.length);}
 function padLeft(s,len){s=String(s);return s.length>=len?s:' '.repeat(len-s.length)+s;}
 function centerText(s,width){s=String(s).trim();if(s.length>=width)return s.substring(0,width);return ' '.repeat(Math.floor((width-s.length)/2))+s;}
+const LEBAR_LABEL=37,LEBAR_ANGKA=18,LEBAR_SISI=56;
 async function prosesNeraca(){
 if(!savedata.folder)return;
 const{nama,bulan,tahun,baris:soData}=await muatSO();
@@ -286,8 +317,6 @@ const semuaBarisAkun=[];
 masterSetup.kiri.forEach((r,idx)=>{if(r.tipe==='AKUN'||r.tipe==='AKUN_KURANG')semuaBarisAkun.push({sisi:'kiri',idx,coa:r.coa});});
 masterSetup.kanan.forEach((r,idx)=>{if(r.tipe==='AKUN'||r.tipe==='AKUN_KURANG')semuaBarisAkun.push({sisi:'kanan',idx,coa:r.coa});});
 const totalPerBaris={},tidakKecatat=[],rincian={};
-/* semua baris dijumlah sesuai awalan kode beb, persis Left(kode,4) di Clipper.
-   Kode COA pakai = di depan artinya kode persis, persis wr("31") di Clipper */
 soData.forEach(row=>{
 if(!row.kode||row.kode==='33'||/^[4567]/.test(row.kode))return;
 let best=null,bestLen=-1;
@@ -300,9 +329,6 @@ if(!best){tidakKecatat.push(row.kode);return;}
 const key=best.sisi+'_'+best.idx;totalPerBaris[key]=(totalPerBaris[key]||0)+row.s_akhir;
 (rincian[key]=rincian[key]||[]).push(row.kode+'='+formatUang(row.s_akhir));});
 function ambilSaldoBaris(sisi,idx,isKanan,isKurang){let total=totalPerBaris[sisi+'_'+idx]||0;if(isKanan&&!isKurang)total=Math.abs(total);return total;}
-/* profit kode 33 persis Clipper beb:
-   Last Month = s_awal - m_debet + m_kredit
-   Bln Ini    = s_akhir - s_awal + m_debet - m_kredit */
 let lrBulanLalu=0,lrBulanIni=0,ada33=false,lrDariMutasi=0;
 for(const row of soData){
 if(row.kode==='33'){ada33=true;
@@ -311,40 +337,41 @@ lrBulanIni=row.s_akhir-row.s_awal+row.m_debet-row.m_kredit;}
 if(row.kode.startsWith('4'))lrDariMutasi+=(row.m_kredit-row.m_debet);
 else if(/^[567]/.test(row.kode))lrDariMutasi-=(row.m_debet-row.m_kredit);}
 if(!ada33)lrBulanIni=lrDariMutasi;
+function barisAngka(label,teksAngka){return padRight(label,LEBAR_LABEL)+padLeft(teksAngka,LEBAR_ANGKA)+" ";}
 function bangunSisi(daftarBaris,isSisiKanan,sisiNama){
 const hasil=[];let akGrup=0,subTerakhir=0,akKurang=0,grandTotal=0;
 daftarBaris.forEach((item,idx)=>{
 const tipe=item.tipe,label=item.label||'';
-if(tipe==='KOSONG')hasil.push(" ".repeat(46));
-else if(tipe==='HEADER'||tipe==='SUBHEADER'||tipe==='GARIS_K')hasil.push(" "+padRight(label,45));
-else if(tipe==='GARIS_SUB')hasil.push(" ".repeat(27)+"-".repeat(18)+" ");
-else if(tipe==='GARIS_DBL')hasil.push(" ".repeat(27)+"=".repeat(18)+" ");
-else if(tipe==='AKUN'){const val=ambilSaldoBaris(sisiNama,idx,isSisiKanan,false);akGrup+=val;hasil.push(padRight(label,27)+padLeft(formatUang(val),18)+" ");}
-else if(tipe==='AKUN_KURANG'){const val=Math.abs(ambilSaldoBaris(sisiNama,idx,false,true));akKurang+=val;hasil.push(padRight(label,27)+padLeft(val>0.005?'('+formatUang(val)+')':"0,00",18)+" ");}
-else if(tipe==='LR_LALU'){akGrup+=lrBulanLalu;hasil.push(padRight(label,27)+padLeft(formatUang(lrBulanLalu),18)+" ");}
-else if(tipe==='LR_INI'){akGrup+=lrBulanIni;hasil.push(padRight(label.replace('[PERIODE]',periodeIniStr).replace('xxx',''),27)+padLeft(formatUang(lrBulanIni),18)+" ");}
-else if(tipe==='SUBTOTAL'){subTerakhir=akGrup;grandTotal+=subTerakhir;hasil.push(padRight(label,27)+padLeft(formatUang(subTerakhir),18)+" ");akGrup=0;akKurang=0;}
-else if(tipe==='NET_VALUE'){const nett=subTerakhir-akKurang;grandTotal=grandTotal-subTerakhir+nett;hasil.push(padRight(label,27)+padLeft(formatUang(nett),18)+" ");akKurang=0;}});
+if(tipe==='KOSONG')hasil.push(" ".repeat(LEBAR_SISI));
+else if(tipe==='HEADER'||tipe==='SUBHEADER'||tipe==='GARIS_K')hasil.push(" "+padRight(label,LEBAR_SISI-1));
+else if(tipe==='GARIS_SUB')hasil.push(" ".repeat(LEBAR_LABEL)+"-".repeat(LEBAR_ANGKA)+" ");
+else if(tipe==='GARIS_DBL')hasil.push(" ".repeat(LEBAR_LABEL)+"=".repeat(LEBAR_ANGKA)+" ");
+else if(tipe==='AKUN'){const val=ambilSaldoBaris(sisiNama,idx,isSisiKanan,false);akGrup+=val;hasil.push(barisAngka(label,formatUang(val)));}
+else if(tipe==='AKUN_KURANG'){const val=Math.abs(ambilSaldoBaris(sisiNama,idx,false,true));akKurang+=val;hasil.push(barisAngka(label,val>0.005?'('+formatUang(val)+')':"0,00"));}
+else if(tipe==='LR_LALU'){akGrup+=lrBulanLalu;hasil.push(barisAngka(label,formatUang(lrBulanLalu)));}
+else if(tipe==='LR_INI'){akGrup+=lrBulanIni;hasil.push(barisAngka(label.replace('[PERIODE]',periodeIniStr).replace('xxx',''),formatUang(lrBulanIni)));}
+else if(tipe==='SUBTOTAL'){subTerakhir=akGrup;grandTotal+=subTerakhir;hasil.push(barisAngka(label,formatUang(subTerakhir)));akGrup=0;akKurang=0;}
+else if(tipe==='NET_VALUE'){const nett=subTerakhir-akKurang;grandTotal=grandTotal-subTerakhir+nett;hasil.push(barisAngka(label,formatUang(nett)));akKurang=0;}});
 return{lines:hasil,grandTotal};}
 const sisiKiri=bangunSisi(masterSetup.kiri,false,'kiri');
 const sisiKanan=bangunSisi(masterSetup.kanan,true,'kanan');
 const maxBaris=Math.max(sisiKiri.lines.length,sisiKanan.lines.length);
-while(sisiKiri.lines.length<maxBaris)sisiKiri.lines.push(" ".repeat(46));
-while(sisiKanan.lines.length<maxBaris)sisiKanan.lines.push(" ".repeat(46));
-const totalWidth=95,output=[];
+while(sisiKiri.lines.length<maxBaris)sisiKiri.lines.push(" ".repeat(LEBAR_SISI));
+while(sisiKanan.lines.length<maxBaris)sisiKanan.lines.push(" ".repeat(LEBAR_SISI));
+const totalWidth=LEBAR_SISI*2+3,output=[];
 if(savedata.company.nama)output.push(centerText(savedata.company.nama.toUpperCase(),totalWidth));
 if(savedata.company.alamat)output.push(centerText(savedata.company.alamat,totalWidth));
 output.push(centerText(masterSetup.judul,totalWidth));
 output.push(centerText('PER '+tglLaporanStr,totalWidth));
 output.push("=".repeat(totalWidth));
-output.push("| "+padRight("DESCRIPTION",27)+padLeft("AMOUNT",16)+" | "+padRight("DESCRIPTION",27)+padLeft("AMOUNT",16)+" |");
-output.push("| "+" ".repeat(27)+padLeft("(Rp)",16)+" | "+" ".repeat(27)+padLeft("(Rp)",16)+" |");
-output.push("|"+"-".repeat(46)+"|"+"-".repeat(46)+"|");
+output.push('|'+barisAngka(" DESCRIPTION","AMOUNT")+'|'+barisAngka(" DESCRIPTION","AMOUNT")+'|');
+output.push('|'+barisAngka("","(Rp)")+'|'+barisAngka("","(Rp)")+'|');
+output.push("|"+"-".repeat(LEBAR_SISI)+"|"+"-".repeat(LEBAR_SISI)+"|");
 for(let i=0;i<maxBaris;i++)output.push('|'+sisiKiri.lines[i]+'|'+sisiKanan.lines[i]+'|');
-output.push("|"+"-".repeat(46)+"|"+"-".repeat(46)+"|");
-output.push('|'+padRight("  TOTAL ASSET",27)+padLeft(formatUang(sisiKiri.grandTotal),18)+" |"+padRight("  TOTAL LIAB. & CAPITAL",27)+padLeft(formatUang(sisiKanan.grandTotal),18)+" |");
+output.push("|"+"-".repeat(LEBAR_SISI)+"|"+"-".repeat(LEBAR_SISI)+"|");
+output.push('|'+barisAngka("  TOTAL ASSET",formatUang(sisiKiri.grandTotal))+'|'+barisAngka("  TOTAL LIAB. & CAPITAL",formatUang(sisiKanan.grandTotal))+'|');
 const selisih=sisiKiri.grandTotal-sisiKanan.grandTotal;
-output.push('|'+padRight("  SELISIH (HARUS 0)",27)+padLeft(formatUang(selisih),18)+" |"+padRight(Math.abs(selisih)<0.005?"  -> BALANCE":"  -> TIDAK BALANCE!",27)+padLeft("",18)+" |");
+output.push('|'+barisAngka("  SELISIH (HARUS 0)",formatUang(selisih))+'|'+barisAngka(Math.abs(selisih)<0.005?"  -> BALANCE":"  -> TIDAK BALANCE!","")+'|');
 output.push("=".repeat(totalWidth));
 $('hasilNeraca').innerHTML='<pre class="report-text">'+output.join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';
 $('infoSetup').textContent='✅ '+(savedata.company.nama||'(company belum diisi)')+' - Saldo otomatis dari '+savedata.namaFolder+'\\'+nama+' ('+soData.length+' baris) beb.';
