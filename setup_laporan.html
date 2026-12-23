@@ -16,10 +16,14 @@ body{background:#008080;padding:12px;min-height:100vh}
 #btnIzinkan{display:none;margin:0 8px 8px 8px;background:#FFC107;font-weight:bold;padding:6px;cursor:pointer;border:1px outset #fff;width:calc(100% - 16px)}
 .layout{display:flex;gap:10px;padding:0 10px}
 .menu-laporan{width:230px;flex-shrink:0;background:#800080;border:2px inset #fff;padding:6px}
-.menu-laporan div{color:#fff;font-weight:bold;font-size:12pt;padding:7px 8px;cursor:pointer;white-space:nowrap;overflow:hidden}
-.menu-laporan div:hover{background:#FF00FF}
-.menu-laporan div.aktif{background:#FF0000;color:#FFFF00}
-.menu-laporan div small{font-weight:normal;font-size:9pt;color:#FFD700}
+.menu-laporan .item{color:#fff;font-weight:bold;font-size:12pt;padding:7px 8px;cursor:pointer;overflow:hidden;position:relative}
+.menu-laporan .item:hover{background:#FF00FF}
+.menu-laporan .item.aktif{background:#FF0000;color:#FFFF00}
+.menu-laporan .item small{font-weight:normal;font-size:9pt;color:#FFD700}
+.menu-laporan .item .x{position:absolute;top:4px;right:5px;background:#c62828;color:#fff;border:1px outset #fff;width:20px;height:20px;line-height:16px;text-align:center;font-size:10pt;cursor:pointer}
+.menu-kosong{color:#fff;font-size:11pt;padding:10px 6px;text-align:center}
+.menu-tombol{display:flex;gap:5px;margin-top:7px}
+.menu-tombol button{flex:1;border:1px outset #fff;background:#D4D0C8;padding:5px 2px;font-size:10pt;font-weight:bold;cursor:pointer}
 .editor{flex:1;min-width:0}
 .editor-atas{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
 .form-group{display:flex;flex-direction:column;gap:3px;font-size:10pt;font-weight:bold}
@@ -33,6 +37,7 @@ td input.ket{text-align:left}
 td.brs{font-weight:bold;background:#E8E8E8}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:10px}
 .btn-vfp{border:1px outset #fff;background:#D4D0C8;padding:6px 12px;font-size:11pt;font-weight:bold;cursor:pointer}
+.btn-vfp:focus{outline:2px solid #000080;outline-offset:-4px}
 .btn-simpan{background:#00FF00!important;color:#000080!important}
 .btn-keluar{background:#FFB0B0!important;color:#800000!important}
 .btn-kecil{padding:3px 5px;font-size:10pt;color:#fff;border:1px outset #fff;cursor:pointer;font-weight:bold}
@@ -41,6 +46,11 @@ details.panduan{background:#FFFFCC;border:1px solid #808080;margin:0 10px;paddin
 details.panduan summary{font-weight:bold;cursor:pointer;color:#000080}
 details.panduan table{font-size:10pt;background:#fff;margin:6px 0}
 details.panduan th,details.panduan td{padding:3px 7px;text-align:left}
+#kotakKonfirmasi{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+#kotakKonfirmasi .kotak{background:#C0C0C0;border:3px outset #fff;max-width:440px;margin:18vh auto}
+#kotakKonfirmasi .judul{background:#000080;color:#fff;font-weight:bold;padding:6px 10px}
+#teksKonfirmasi{padding:16px;font-size:12pt;white-space:pre-wrap}
+#kotakKonfirmasi .tombol{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 14px}
 @media(max-width:800px){.layout{flex-direction:column}.menu-laporan{width:100%}}
 </style>
 </head>
@@ -51,9 +61,16 @@ details.panduan th,details.panduan td{padding:3px 7px;text-align:left}
 <div id="infoSetup">Memuat folder data beb...</div>
 <button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
 <div class="layout">
+<div>
 <div class="menu-laporan" id="menuLaporan"></div>
+<div class="menu-tombol">
+<button onclick="tambahLaporan()">+ Laporan</button>
+<button onclick="hapusSemua()">Hapus Semua</button>
+</div>
+</div>
 <div class="editor">
 <div class="editor-atas">
+<div class="form-group"><label>Nama di Menu</label><input id="namaMenu" style="width:170px" oninput="bacaEditor();renderMenu()"></div>
 <div class="form-group"><label>Judul Laporan</label><input id="judulLaporan" style="width:280px"></div>
 <div class="form-group"><label>Sumber Data</label>
 <select id="sumberData"><option value="SO">SO (Saldo)</option><option value="MTS">MTS (Mutasi)</option><option value="GL">GL (Jurnal)</option><option value="ACCOUNT">ACCOUNT (COA)</option></select></div>
@@ -72,7 +89,7 @@ details.panduan th,details.panduan td{padding:3px 7px;text-align:left}
 </div>
 <details class="panduan">
 <summary>📖 Panduan Setup Laporan (klik untuk buka)</summary>
-<p>Klik nama laporan di menu ungu kiri, isi baris-barisnya di kanan. Satu baris = satu baris di laporan. Header nama perusahaan tetap dari Setup Company beb.</p>
+<p>Klik nama laporan di menu ungu kiri, isi baris-barisnya di kanan. Satu baris = satu baris di laporan. Tombol X merah di menu buat hapus laporan itu. Nama di Menu bebas kita isi sendiri beb.</p>
 <table>
 <tr><th>Kolom</th><th>Isi</th><th>Contoh</th></tr>
 <tr><td><b>Keterangan</b></td><td>Tulisan yang tampil di laporan. Kosongkan kalau mau ambil nama dari COA/SO</td><td>Account Receivable</td></tr>
@@ -80,67 +97,46 @@ details.panduan th,details.panduan td{padding:3px 7px;text-align:left}
 <tr><td><b>Tipe</b></td><td>AKUN = ada angka, JUDUL = tulisan aja, TOTAL = jumlah grup di atasnya, KURANG = pengurang dalam kurung, GARIS = garis</td><td>AKUN</td></tr>
 <tr><td><b>Spc</b></td><td>Jorok ke kanan</td><td>3</td></tr>
 </table>
-<p><b>Sumber Data:</b> SO = saldo (s_awal, m_debet, m_kredit, s_akhir), MTS = mutasi, GL = jurnal, ACCOUNT = master COA.</p>
-<p><b>Tombol:</b> ↑ naik, ↓ turun, + salin baris di bawahnya, X hapus. Habis mengubah klik <b>SIMPAN</b>, tertulis ke setup_laporan.json. <b>⭐ Default</b> buat pegangan, <b>↩ Reset</b> buat balik ke default.</p>
+<p><b>Sumber data:[STRIPPED] SO = saldo (s_awal, m_debet, m_kredit, s_akhir), MTS = mutasi, GL = jurnal, ACCOUNT = master COA.</p>
+<p><b>Tombol:[STRIPPED] SIMPAN</b> nulis ke setup_laporan.json. <b>📌 Save Setup</b> nyimpan salinan pegangan ke backup_setup_laporan.json. <b>↩ Restore Setup</b> balikin ke salinan itu. Nggak ada default bawaan beb, mulai kosong. Konfirmasi default-nya Batal, Enter aman.</p>
 </details>
 <div class="toolbar">
 <button class="btn-vfp btn-simpan" onclick="simpanSetup()">💾 SIMPAN</button>
-<button class="btn-vfp" onclick="simpanDefault()">⭐ Simpan sbg Default</button>
-<button class="btn-vfp" onclick="resetDefault()">↩ Reset ke Default</button>
+<button class="btn-vfp" onclick="saveSetup()">📌 Save Setup</button>
+<button class="btn-vfp" onclick="restoreSetup()">↩ Restore Setup</button>
 <button class="btn-vfp" onclick="downloadSetup()">Download setup_laporan.json</button>
 <button class="btn-vfp btn-keluar" onclick="window.location.href='dashboard.html'">Keluar</button>
 </div>
 </div>
+
+<div id="kotakKonfirmasi">
+<div class="kotak">
+<div class="judul">Konfirmasi Beb</div>
+<div id="teksKonfirmasi"></div>
+<div class="tombol">
+<button id="btnBatalKonfirmasi" class="btn-vfp">Batal</button>
+<button id="btnOkeKonfirmasi" class="btn-vfp">Oke</button>
+</div>
+</div>
+</div>
+
 <script>
-/* ===== DATABASE DEFAULT SETUP LAPORAN beb ===== */
-const DEFAULT_SETUP={
-coa:{judul:"CHART OF ACCOUNT",sumber:"ACCOUNT",orientasi:"portrait",detail:[
-{ket:"",kode:"1",tipe:"AKUN",spc:0},{ket:"",kode:"2",tipe:"AKUN",spc:0},
-{ket:"",kode:"3",tipe:"AKUN",spc:0},{ket:"",kode:"4",tipe:"AKUN",spc:0},
-{ket:"",kode:"5",tipe:"AKUN",spc:0},{ket:"",kode:"6",tipe:"AKUN",spc:0},
-{ket:"",kode:"7",tipe:"AKUN",spc:0}]},
-ar:{judul:"ACCOUNT RECEIVABLE",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Account Receivable",kode:"113",tipe:"AKUN",spc:0},
-{ket:"Other Receivable",kode:"114",tipe:"AKUN",spc:0}]},
-oth_ar:{judul:"OTHER RECEIVABLE",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Other Receivable",kode:"114",tipe:"AKUN",spc:0}]},
-inventory:{judul:"INVENTORY",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Stock",kode:"115",tipe:"AKUN",spc:0}]},
-prepayment:{judul:"PREPAYMENT",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Prepaid",kode:"116",tipe:"AKUN",spc:0},
-{ket:"Prepaid Lainnya",kode:"118",tipe:"AKUN",spc:0}]},
-fixed_assets:{judul:"FIXED ASSETS",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Land",kode:"1211",tipe:"AKUN",spc:0},
-{ket:"Building",kode:"1221",tipe:"AKUN",spc:0},
-{ket:"Equipment",kode:"1231",tipe:"AKUN",spc:0},
-{ket:"Vehicles",kode:"1241",tipe:"AKUN",spc:0},
-{ket:"Equipment Lainnya",kode:"1251",tipe:"AKUN",spc:0},
-{ket:"Furniture & Office Equipment",kode:"1261",tipe:"AKUN",spc:0},
-{ket:"Uniform",kode:"1271",tipe:"AKUN",spc:0},
-{ket:"Parkir & Candi",kode:"1301",tipe:"AKUN",spc:0},
-{ket:"Building 2010",kode:"13511",tipe:"AKUN",spc:0},
-{ket:"Sekitar Gedung Timur",kode:"13611",tipe:"AKUN",spc:0},
-{ket:"",kode:"",tipe:"GARIS",spc:0},
-{ket:"Total Fixed Assets",kode:"",tipe:"TOTAL",spc:3},
-{ket:"Acc. Depreciation",kode:"1212,1222,1232,1242,1252,1262,1272,1302,13512,13612,13712",tipe:"KURANG",spc:3}]},
-oper_equipment:{judul:"OPERATING EQUIPMENT",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Operating Equipment",kode:"117",tipe:"AKUN",spc:0}]},
-ap:{judul:"ACCOUNT PAYABLE",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"AP Supplier",kode:"211",tipe:"AKUN",spc:0}]},
-other_payable:{judul:"OTHER PAYABLE",sumber:"SO",orientasi:"landscape",detail:[
-{ket:"Accrued Expenses",kode:"21200,213",tipe:"AKUN",spc:0},
-{ket:"Hutang PB 1",kode:"21201,215",tipe:"AKUN",spc:0},
-{ket:"Hutang Service",kode:"212011,216",tipe:"AKUN",spc:0},
-{ket:"Reserve Loss & Damage",kode:"217",tipe:"AKUN",spc:0},
-{ket:"Bank Loan",kode:"221",tipe:"AKUN",spc:0},
-{ket:"Cok Putra",kode:"223",tipe:"AKUN",spc:0},
-{ket:"Hutang PPH 21",kode:"224",tipe:"AKUN",spc:0},
-{ket:"Hutang Pajak 25",kode:"225",tipe:"AKUN",spc:0},
-{ket:"Hutang PPH",kode:"226",tipe:"AKUN",spc:0}]}
-};
-const NAMA_MENU={coa:"Chart Of Account",ar:"Acc. Receivable",oth_ar:"Oth. Receivable",inventory:"Inventory",prepayment:"Prepayment",fixed_assets:"Fixed Assets",oper_equipment:"Oper. Equipment",ap:"Account Payable",other_payable:"Other Payable"};
-let setup=null,aktif='ar',folderData=null,namaFolder='',company={nama:'',alamat:'',user:''};
+let setup={},aktif=null,folderData=null,namaFolder='',company={nama:'',alamat:'',user:''};
 const $=id=>document.getElementById(id);
+
+function konfirmasiBeb(pesan){
+return new Promise(resolve=>{
+$('teksKonfirmasi').innerText=pesan;
+$('kotakKonfirmasi').style.display='block';
+$('btnBatalKonfirmasi').focus();
+const tutup=hasil=>{ $('kotakKonfirmasi').style.display='none'; document.removeEventListener('keydown',tekan); resolve(hasil); };
+const tekan=e=>{ if(e.key==='Escape')tutup(false); };
+document.addEventListener('keydown',tekan);
+$('btnBatalKonfirmasi').onclick=()=>tutup(false);
+$('btnOkeKonfirmasi').onclick=()=>tutup(true);
+});
+}
+
 function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
 async function bacaFile(nama){
@@ -169,22 +165,24 @@ $('btnIzinkan').style.display='none';
 let comp=await bacaFile('company.json');
 if(!comp){try{comp=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
 if(comp&&comp.nama){company=comp;document.title='Setup Laporan - '+comp.nama;}
-setup=await bacaFile('setup_laporan.json');
-if(setup&&Object.keys(setup).length){
-$('infoSetup').innerText='✅ '+(company.nama||'')+' - Setup kebaca dari '+namaFolder+'\\setup_laporan.json beb: '+Object.keys(setup).length+' laporan.';
-}else{
-setup=JSON.parse(JSON.stringify(DEFAULT_SETUP));
-$('infoSetup').innerText='⚠️ setup_laporan.json belum ada di '+namaFolder+' beb, ini data bawaan, cek terus SIMPAN ya.';
-}
-if(!setup[aktif])aktif=Object.keys(setup)[0];
+let data=await bacaFile('setup_laporan.json');
+setup=(data!==null && typeof data==='object' && !Array.isArray(data))?data:{};
+$('infoSetup').innerText='✅ '+(company.nama||'')+' - '+namaFolder+'\\setup_laporan.json beb: '+Object.keys(setup).length+' laporan.';
+aktif=Object.keys(setup)[0]||null;
 renderMenu();renderEditor();}
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function namaMenuLap(k){return setup[k].namaMenu||setup[k].judul||k;}
 function renderMenu(){
-$('menuLaporan').innerHTML=Object.keys(setup).map(k=>
-'<div class="'+(k===aktif?'aktif':'')+'" onclick="pilihLaporan(\''+k+'\')">'+esc(NAMA_MENU[k]||setup[k].judul||k)+'<br><small>'+esc(k)+' - '+(setup[k].detail||[]).length+' baris - '+esc(setup[k].sumber||'SO')+'</small></div>'
-).join('');}
+const kunci=Object.keys(setup);
+$('menuLaporan').innerHTML=kunci.length?kunci.map(k=>
+'<div class="item '+(k===aktif?'aktif':'')+'" onclick="pilihLaporan(\''+k+'\')">'
++esc(namaMenuLap(k))
++'<span class="x" title="Hapus laporan ini" onclick="event.stopPropagation();hapusLaporan(\''+k+'\')">X</span>'
++'<br><small>'+esc(k)+' - '+(setup[k].detail||[]).length+' baris - '+esc(setup[k].sumber||'SO')+'</small></div>'
+).join(''):'<div class="menu-kosong">Belum ada laporan beb.<br>Klik + Laporan di bawah.</div>';}
 function bacaEditor(){
-if(!setup[aktif])return;
+if(!aktif||!setup[aktif])return;
+setup[aktif].namaMenu=$('namaMenu').value.trim();
 setup[aktif].judul=$('judulLaporan').value.trim();
 setup[aktif].sumber=$('sumberData').value;
 setup[aktif].orientasi=$('orientasi').value;
@@ -194,10 +192,12 @@ r[k]=k==='spc'?(Number(inp.value)||0):inp.value.trim();
 if(k==='tipe')r[k]=r[k].toUpperCase();});}
 function pilihLaporan(k){bacaEditor();aktif=k;renderMenu();renderEditor();}
 function renderEditor(){
-const lap=setup[aktif];if(!lap)return;
-$('judulLaporan').value=lap.judul||'';
-$('sumberData').value=lap.sumber||'SO';
-$('orientasi').value=lap.orientasi||'landscape';
+const lap=aktif?setup[aktif]:null;
+$('namaMenu').value=lap?(lap.namaMenu||''):'';
+$('judulLaporan').value=lap?(lap.judul||''):'';
+$('sumberData').value=lap?(lap.sumber||'SO'):'SO';
+$('orientasi').value=lap?(lap.orientasi||'landscape'):'landscape';
+if(!lap){$('tbodyDetail').innerHTML='<tr><td colspan="6" style="padding:20px">Kosong beb, tambah laporan dulu ya.</td></tr>';return;}
 const tipeOpsi=['AKUN','JUDUL','TOTAL','KURANG','GARIS'];
 $('tbodyDetail').innerHTML=(lap.detail||[]).map((r,i)=>
 '<tr><td class="brs">'+(i+1)+'</td>'
@@ -209,22 +209,40 @@ $('tbodyDetail').innerHTML=(lap.detail||[]).map((r,i)=>
 ).join('');}
 function pindah(i,arah){bacaEditor();const d=setup[aktif].detail,j=i+arah;if(j<0||j>=d.length)return;[d[i],d[j]]=[d[j],d[i]];renderEditor();}
 function duplikat(i){bacaEditor();setup[aktif].detail.splice(i+1,0,{...setup[aktif].detail[i]});renderMenu();renderEditor();}
-function hapusBaris(i){if(!confirm('Hapus baris '+(i+1)+' beb?'))return;bacaEditor();setup[aktif].detail.splice(i,1);renderMenu();renderEditor();}
-function tambahBaris(){bacaEditor();setup[aktif].detail.push({ket:'',kode:'',tipe:'AKUN',spc:0});renderMenu();renderEditor();
+async function hapusBaris(i){
+if(!await konfirmasiBeb('Hapus baris '+(i+1)+' beb?'))return;
+bacaEditor();setup[aktif].detail.splice(i,1);renderMenu();renderEditor();await simpanDiam();}
+function tambahBaris(){if(!aktif)return alert('Tambah laporan dulu beb.');bacaEditor();setup[aktif].detail.push({ket:'',kode:'',tipe:'AKUN',spc:0});renderMenu();renderEditor();
 document.querySelector('.wrap-tabel').scrollTop=999999;}
 function tambahLaporan(){
 bacaEditor();
-const kunci=prompt('Kode laporan baru beb, huruf kecil tanpa spasi, contoh: kas_bank');
-if(!kunci)return;
-const k=kunci.trim().toLowerCase().replace(/[^a-z0-9_]/g,'_');
-if(setup[k])return alert('Kode '+k+' sudah ada beb.');
-const judul=prompt('Judul laporannya beb:','LAPORAN BARU')||'LAPORAN BARU';
-setup[k]={judul:judul.toUpperCase(),sumber:'SO',orientasi:'landscape',detail:[{ket:'',kode:'',tipe:'AKUN',spc:0}]};
+const nama=prompt('Nama laporan di menu beb, contoh: Kas & Bank');
+if(!nama)return;
+let k=nama.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+if(!k)k='laporan';
+let dasar=k,n=2;
+while(setup[k])k=dasar+'_'+(n++);
+const judul=prompt('Judul laporannya beb:',nama.trim().toUpperCase())||nama.trim().toUpperCase();
+setup[k]={namaMenu:nama.trim(),judul:judul.toUpperCase(),sumber:'SO',orientasi:'landscape',detail:[{ket:'',kode:'',tipe:'AKUN',spc:0}]};
 aktif=k;renderMenu();renderEditor();}
-function hapusLaporan(){
-if(!confirm('Hapus laporan '+(NAMA_MENU[aktif]||aktif)+' beb?'))return;
-delete setup[aktif];aktif=Object.keys(setup)[0];renderMenu();renderEditor();}
-async function simpanSetup(){
+async function hapusLaporan(k){
+k=k||aktif;
+if(!k||!setup[k])return;
+if(!await konfirmasiBeb('Hapus laporan '+namaMenuLap(k)+' beb?'))return;
+bacaEditor();
+delete setup[k];
+if(aktif===k)aktif=Object.keys(setup)[0]||null;
+renderMenu();renderEditor();await simpanDiam();}
+async function hapusSemua(){
+if(!Object.keys(setup).length)return;
+if(!await konfirmasiBeb('Hapus SEMUA laporan di menu beb?\nNanti kita isi sendiri dari kosong.'))return;
+setup={};aktif=null;renderMenu();renderEditor();await simpanDiam();}
+async function simpanDiam(){
+if(!folderData)return;
+await tulisFile('setup_laporan.json',JSON.stringify(setup,null,2));
+localStorage.setItem('setup_laporan',JSON.stringify(setup));
+$('infoSetup').innerText='✅ Kesimpan otomatis beb: '+Object.keys(setup).length+' laporan.';}
+async function simpanSetup(tanpaAlert){
 bacaEditor();
 if(!folderData)return alert('Folder belum nyambung beb, masuk dari index dulu!');
 await tulisFile('setup_laporan.json',JSON.stringify(setup,null,2));
@@ -232,22 +250,26 @@ localStorage.setItem('setup_laporan',JSON.stringify(setup));
 const total=Object.values(setup).reduce((s,l)=>s+(l.detail||[]).length,0);
 $('infoSetup').innerText='✅ Tersimpan ke '+namaFolder+'\\setup_laporan.json beb: '+Object.keys(setup).length+' laporan, '+total+' baris detail.';
 renderMenu();
-alert('✓ Setup Laporan tersimpan beb!\n'+Object.keys(setup).length+' laporan, '+total+' baris.');}
-async function simpanDefault(){
-if(!confirm('Jadikan setup sekarang sebagai DEFAULT beb?'))return;
+if(!tanpaAlert)alert('✓ Setup Laporan tersimpan beb!\n'+Object.keys(setup).length+' laporan, '+total+' baris.');}
+async function saveSetup(){
 bacaEditor();
-localStorage.setItem('setup_laporan_default',JSON.stringify(setup));
-if(folderData)await tulisFile('default_setup_laporan.json',JSON.stringify(setup,null,2));
-await simpanSetup();
-alert('⭐ Default Setup Laporan tersimpan beb.');}
-async function resetDefault(){
-if(!confirm('Reset Setup Laporan ke DEFAULT beb?'))return;
-let data=folderData?await bacaFile('default_setup_laporan.json'):null;
-if(!data){try{data=JSON.parse(localStorage.getItem('setup_laporan_default'));}catch(e){}}
-setup=data&&Object.keys(data).length?data:JSON.parse(JSON.stringify(DEFAULT_SETUP));
-if(!setup[aktif])aktif=Object.keys(setup)[0];
+if(!await konfirmasiBeb('Save Setup sekarang sebagai pegangan beb?\n'+Object.keys(setup).length+' laporan.\nPegangan lama ketimpa.'))return;
+if(!folderData)return alert('Folder belum nyambung beb.');
+await tulisFile('backup_setup_laporan.json',JSON.stringify(setup,null,2));
+localStorage.setItem('backup_setup_laporan',JSON.stringify(setup));
+await simpanSetup(true);
+alert('📌 Save Setup beres beb: '+Object.keys(setup).length+' laporan.\nRestore nanti balikin persis ini.');}
+async function restoreSetup(){
+let data=folderData?await bacaFile('backup_setup_laporan.json'):null;
+if(data===null){try{data=JSON.parse(localStorage.getItem('backup_setup_laporan'));}catch(e){}}
+if(data===null||typeof data!=='object'||Array.isArray(data))
+return alert('Belum ada Save Setup beb.\nKlik 📌 Save Setup dulu ya.');
+if(!await konfirmasiBeb('Restore Setup beb?\n'+Object.keys(data).length+' laporan dari pegangan.\nSusunan sekarang diganti.'))return;
+setup=data;
+aktif=Object.keys(setup)[0]||null;
 if(folderData)await tulisFile('setup_laporan.json',JSON.stringify(setup,null,2));
-$('infoSetup').innerText='↩ Setup Laporan balik ke default beb: '+Object.keys(setup).length+' laporan.';
+localStorage.setItem('setup_laporan',JSON.stringify(setup));
+$('infoSetup').innerText='↩ Restore Setup beres beb: '+Object.keys(setup).length+' laporan.';
 renderMenu();renderEditor();}
 function downloadSetup(){
 bacaEditor();
