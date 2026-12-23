@@ -97,9 +97,9 @@ pre.report-text{font-size:9pt;line-height:1.2;overflow:visible}
 <tr><td><b>No.</b></td><td>Nomor baris, otomatis</td><td>6</td></tr>
 <tr><td><b>Tipe Baris</b></td><td>Judul / Sub Judul / Akun COA (+) / Akun Pengurang (-) / Subtotal / Nett Value / Garis / Profit</td><td>Akun COA (+)</td></tr>
 <tr><td><b>Keterangan</b></td><td>Tulisan yang tampil di laporan</td><td> - BCA</td></tr>
-<tr><td><b>Kode COA</b></td><td>Kode di file saldo bulan laporan, contoh Februari 2027 file-nya SO0227.json, boleh lebih dari satu pisah koma, boleh kode induk</td><td>113,114</td></tr>
+<tr><td><b>Kode COA</b></td><td>Kode di file saldo bulan laporan, contoh Februari 2027 file-nya SO0227.json, boleh lebih dari satu pisah koma. Tanpa tanda = semua kode yang diawali itu dijumlah, persis Left(kode,4) Clipper. Pakai = di depan artinya kode persis itu aja, persis wr("31") Clipper</td><td>1131,1138 atau =31</td></tr>
 </table>
-<p><b>Cara kerja:</b> Akun COA mengambil saldo akhir (s_akhir) dari file saldo bulan laporan sesuai kodenya. Akun Pengurang ditampilkan dalam kurung dan mengurangi subtotal di atasnya jadi Nett Value. Profit Bln Lalu dari S_AWAL kode 32, Profit Bln Ini dari S_AKHIR dikurangi S_AWAL kode 32. Kode 32 dan 33 tidak dihitung sebagai Akun biasa biar tidak dobel.</p>
+<p><b>Cara kerja:</b> Akun COA mengambil saldo akhir (s_akhir) dari file saldo bulan laporan sesuai kodenya. Contoh City Ledger Kode COA-nya <b>1131,1138</b>, induk dan anaknya ikut semua. Contoh Capital: Owner's Equity <b>=31</b>, Retained Earning <b>=32</b>, Capital Additional <b>=34</b>. Akun Pengurang ditampilkan dalam kurung dan mengurangi subtotal di atasnya jadi Nett Value. Profit dari kode <b>33</b> persis Clipper beb: Profit Bln Lalu = s_awal - m_debet + m_kredit, Profit Bln Ini = s_akhir - s_awal + m_debet - m_kredit.</p>
 <p><b>Tombol:</b> ↑ naik, ↓ turun, + tambah baris di bawahnya, X hapus. Habis mengubah klik <b>Simpan Master</b>.</p>
 <p><b>Default:</b> data bawaan script ini default-nya. Kalau setup sudah diubah dan mau dijadikan pegangan baru, klik <b>⭐ Simpan sbg Default</b>. Klik <b>↩ Reset ke Default</b> buat balik, baris yang kehapus muncul lagi.</p>
 </details>
@@ -119,7 +119,8 @@ kiri:[
 {tipe:"HEADER",label:"A S S E T",coa:""},{tipe:"GARIS_K",label:"-----",coa:""},
 {tipe:"SUBHEADER",label:"CURRENT ASSET",coa:""},{tipe:"GARIS_K",label:"-------",coa:""},
 {tipe:"AKUN",label:" - Cash",coa:"111"},{tipe:"AKUN",label:" - BCA",coa:"1121"},
-{tipe:"AKUN",label:" - BNI",coa:"1122"},{tipe:"AKUN",label:" - Account Receivable",coa:"113,114"},
+{tipe:"AKUN",label:" - BNI",coa:"1122"},{tipe:"AKUN",label:" - City Ledger",coa:"1131,1138"},
+{tipe:"AKUN",label:" - Guest Ledger",coa:"1132"},
 {tipe:"AKUN",label:" - Stock",coa:"115"},{tipe:"AKUN",label:" - Prepaid",coa:"116,118"},
 {tipe:"AKUN",label:" - Operating Equipment",coa:"117"},{tipe:"GARIS_SUB",label:"",coa:""},
 {tipe:"SUBTOTAL",label:"   Total Current Asset",coa:""},{tipe:"GARIS_DBL",label:"",coa:""},
@@ -150,11 +151,11 @@ kanan:[
 {tipe:"AKUN",label:" - Hutang Pajak 25",coa:"225"},{tipe:"AKUN",label:" - Hutang PPH",coa:"226"},
 {tipe:"GARIS_SUB",label:"",coa:""},{tipe:"SUBTOTAL",label:"   Total Current Liab.",coa:""},
 {tipe:"SUBHEADER",label:"CAPITAL",coa:""},{tipe:"GARIS_K",label:"-------",coa:""},
-{tipe:"AKUN",label:" - Owner's Equity",coa:"311,312"},{tipe:"KOSONG",label:"",coa:""},
-{tipe:"AKUN",label:" - Earning",coa:""},{tipe:"KOSONG",label:"",coa:""},
-{tipe:"AKUN",label:" - Prepaid Advance",coa:"34"},{tipe:"KOSONG",label:"",coa:""},
-{tipe:"LR_LALU",label:" - Profit Last Month",coa:"32"},{tipe:"KOSONG",label:"",coa:""},
-{tipe:"LR_INI",label:" - Profit [PERIODE]",coa:"32"},{tipe:"GARIS_SUB",label:"",coa:""},
+{tipe:"AKUN",label:" - Owner's Equity",coa:"=31"},
+{tipe:"AKUN",label:" - Capital Additional",coa:"=34"},
+{tipe:"AKUN",label:" - Retained Earning",coa:"=32"},
+{tipe:"LR_LALU",label:" - Profit Last Month",coa:"33"},
+{tipe:"LR_INI",label:" - Profit [PERIODE]",coa:"33"},{tipe:"GARIS_SUB",label:"",coa:""},
 {tipe:"SUBTOTAL",label:"   Total Capital",coa:""},{tipe:"GARIS_DBL",label:"",coa:""}]};
 let masterSetup=JSON.parse(localStorage.getItem('master_neraca_v1'))||JSON.parse(JSON.stringify(DEFAULT_SETUP));
 const $=id=>document.getElementById(id);
@@ -179,7 +180,6 @@ savedata.folder=folder;savedata.namaFolder=folder.name;
 $('pilihBulan').value=parseInt(periode.bulan);$('pilihTahun').value=periode.tahun;
 if(await folder.queryPermission({mode:'readwrite'})!=='granted'){$('infoSetup').textContent='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';$('btnIzinkan').style.display='block';return;}
 $('btnIzinkan').style.display='none';
-/* HEADER dari Setup Company beb */
 let company=await savedata.baca('company.json');
 if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
 if(company&&company.nama){
@@ -210,7 +210,7 @@ const optionsHtml=opsiTipe.map(o=>'<option value="'+o[0]+'" '+(row.tipe===o[0]?'
 html+='<tr><td style="text-align:center;font-weight:bold">'+(idx+1)+'</td>'
 +'<td><select onchange="ubahDataSetup(\''+sisi+'\','+idx+',\'tipe\',this.value)">'+optionsHtml+'</select></td>'
 +'<td><input type="text" value="'+String(row.label).replace(/"/g,'&quot;')+'" onchange="ubahDataSetup(\''+sisi+'\','+idx+',\'label\',this.value)"></td>'
-+'<td><input type="text" value="'+row.coa+'" placeholder="mis: 111" onchange="ubahDataSetup(\''+sisi+'\','+idx+',\'coa\',this.value)"></td>'
++'<td><input type="text" value="'+row.coa+'" placeholder="mis: 111 atau =31" onchange="ubahDataSetup(\''+sisi+'\','+idx+',\'coa\',this.value)"></td>'
 +'<td style="text-align:center;white-space:nowrap"><button class="btn-mini btn-up" onclick="pindahBaris(\''+sisi+'\','+idx+',-1)">↑</button> <button class="btn-mini btn-down" onclick="pindahBaris(\''+sisi+'\','+idx+',1)">↓</button> <button class="btn-mini btn-plus" onclick="tambahBarisDiBawah(\''+sisi+'\','+idx+')">+</button> <button class="btn-mini btn-del" onclick="hapusBaris(\''+sisi+'\','+idx+')">X</button></td></tr>';});
 $(tbodyId).innerHTML=html;}
 function ubahDataSetup(sisi,idx,field,val){masterSetup[sisi][idx][field]=val;}
@@ -233,7 +233,11 @@ renderEditorSetup();prosesNeraca();alert('↩ Sudah balik ke default beb.');}
 function exportSetupFile(){ambilJudul();const blob=new Blob([JSON.stringify(masterSetup,null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='master_setup_neraca.json';a.click();URL.revokeObjectURL(a.href);}
 function normalSO(baris){return baris.map(r=>{const o={};for(const k in r)o[k.toUpperCase()]=r[k];
-return{kode:String(o.KODE??o.COA??'').trim(),s_awal:Number(o.S_AWAL??0)||0,s_akhir:Number(o.S_AKHIR??o.SALDO??0)||0,m_debet:Number(o.M_DEBET??o.DEBET??0)||0,m_kredit:Number(o.M_KREDIT??o.KREDIT??0)||0,raw:r};});}
+return{kode:String(o.KODE??o.COA??'').trim(),
+s_awal:Number(o.S_AWAL??o.SAWAL??0)||0,
+s_akhir:Number(o.S_AKHIR??o.SAKHIR??o.SALDO??0)||0,
+m_debet:Number(o.M_DEBET??o.MDEBET??o.DEBET??0)||0,
+m_kredit:Number(o.M_KREDIT??o.MKREDIT??o.KREDIT??0)||0,raw:r};});}
 async function muatSO(){
 const bulan=parseInt($('pilihBulan').value,10),tahun=parseInt($('pilihTahun').value,10);
 const nama=savedata.fileSO(bulan,tahun);
@@ -281,22 +285,32 @@ const periodeIniStr=namaBulanEN[bulan]+' '+tahun;
 const semuaBarisAkun=[];
 masterSetup.kiri.forEach((r,idx)=>{if(r.tipe==='AKUN'||r.tipe==='AKUN_KURANG')semuaBarisAkun.push({sisi:'kiri',idx,coa:r.coa});});
 masterSetup.kanan.forEach((r,idx)=>{if(r.tipe==='AKUN'||r.tipe==='AKUN_KURANG')semuaBarisAkun.push({sisi:'kanan',idx,coa:r.coa});});
-const totalPerBaris={},tidakKecatat=[];
+const totalPerBaris={},tidakKecatat=[],rincian={};
+/* semua baris dijumlah sesuai awalan kode beb, persis Left(kode,4) di Clipper.
+   Kode COA pakai = di depan artinya kode persis, persis wr("31") di Clipper */
 soData.forEach(row=>{
-if(!row.kode||row.kode==='32'||row.kode==='33'||/^[4567]/.test(row.kode))return;
+if(!row.kode||row.kode==='33'||/^[4567]/.test(row.kode))return;
 let best=null,bestLen=-1;
 semuaBarisAkun.forEach(b=>{(b.coa||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(pref=>{
-if(pref==='32'||pref==='33')return;
-if(row.kode.startsWith(pref)&&pref.length>bestLen){best=b;bestLen=pref.length;}});});
+if(pref==='33'||pref==='=33')return;
+if(pref.startsWith('=')){
+  if(row.kode===pref.slice(1)&&99>bestLen){best=b;bestLen=99;}
+}else if(row.kode.startsWith(pref)&&pref.length>bestLen){best=b;bestLen=pref.length;}});});
 if(!best){tidakKecatat.push(row.kode);return;}
-const key=best.sisi+'_'+best.idx;totalPerBaris[key]=(totalPerBaris[key]||0)+row.s_akhir;});
+const key=best.sisi+'_'+best.idx;totalPerBaris[key]=(totalPerBaris[key]||0)+row.s_akhir;
+(rincian[key]=rincian[key]||[]).push(row.kode+'='+formatUang(row.s_akhir));});
 function ambilSaldoBaris(sisi,idx,isKanan,isKurang){let total=totalPerBaris[sisi+'_'+idx]||0;if(isKanan&&!isKurang)total=Math.abs(total);return total;}
-let lrBulanLalu=0,lrBulanIni=0,ada32=false,lrDariMutasi=0;
+/* profit kode 33 persis Clipper beb:
+   Last Month = s_awal - m_debet + m_kredit
+   Bln Ini    = s_akhir - s_awal + m_debet - m_kredit */
+let lrBulanLalu=0,lrBulanIni=0,ada33=false,lrDariMutasi=0;
 for(const row of soData){
-if(row.kode==='32'){ada32=true;lrBulanLalu+=row.s_awal;lrBulanIni+=(row.s_akhir-row.s_awal);}
+if(row.kode==='33'){ada33=true;
+lrBulanLalu=row.s_awal-row.m_debet+row.m_kredit;
+lrBulanIni=row.s_akhir-row.s_awal+row.m_debet-row.m_kredit;}
 if(row.kode.startsWith('4'))lrDariMutasi+=(row.m_kredit-row.m_debet);
 else if(/^[567]/.test(row.kode))lrDariMutasi-=(row.m_debet-row.m_kredit);}
-if(!ada32)lrBulanIni=lrDariMutasi;
+if(!ada33)lrBulanIni=lrDariMutasi;
 function bangunSisi(daftarBaris,isSisiKanan,sisiNama){
 const hasil=[];let akGrup=0,subTerakhir=0,akKurang=0,grandTotal=0;
 daftarBaris.forEach((item,idx)=>{
@@ -318,7 +332,6 @@ const maxBaris=Math.max(sisiKiri.lines.length,sisiKanan.lines.length);
 while(sisiKiri.lines.length<maxBaris)sisiKiri.lines.push(" ".repeat(46));
 while(sisiKanan.lines.length<maxBaris)sisiKanan.lines.push(" ".repeat(46));
 const totalWidth=95,output=[];
-/* HEADER dari Setup Company beb */
 if(savedata.company.nama)output.push(centerText(savedata.company.nama.toUpperCase(),totalWidth));
 if(savedata.company.alamat)output.push(centerText(savedata.company.alamat,totalWidth));
 output.push(centerText(masterSetup.judul,totalWidth));
@@ -335,9 +348,10 @@ output.push('|'+padRight("  SELISIH (HARUS 0)",27)+padLeft(formatUang(selisih),1
 output.push("=".repeat(totalWidth));
 $('hasilNeraca').innerHTML='<pre class="report-text">'+output.join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';
 $('infoSetup').textContent='✅ '+(savedata.company.nama||'(company belum diisi)')+' - Saldo otomatis dari '+savedata.namaFolder+'\\'+nama+' ('+soData.length+' baris) beb.';
-$('debugBox').textContent='LR Bulan Ini (32 S_AKHIR-S_AWAL): '+formatUang(lrBulanIni)+' | LR Lalu (32 S_AWAL): '+formatUang(lrBulanLalu)+' | Cek mutasi 4-5-6-7: '+formatUang(lrDariMutasi)+'\n'
+$('debugBox').textContent='Profit Bln Ini (33 s_akhir-s_awal+m_debet-m_kredit): '+formatUang(lrBulanIni)+' | Profit Lalu (33 s_awal-m_debet+m_kredit): '+formatUang(lrBulanLalu)+' | Cek mutasi 4-5-6-7: '+formatUang(lrDariMutasi)+'\n'
 +'TOTAL ASSET: '+formatUang(sisiKiri.grandTotal)+' | TOTAL LIABILITY & CAPITAL: '+formatUang(sisiKanan.grandTotal)+' | SELISIH: '+formatUang(selisih)+(Math.abs(selisih)<0.005?' -> BALANCE':' -> TIDAK BALANCE!')+'\n'
-+'Kode kepala 1-3 di '+nama+' yang nggak kecatat di setup ('+[...new Set(tidakKecatat)].length+'): '+[...new Set(tidakKecatat)].slice(0,30).join(', ');}
++'Kode kepala 1-3 di '+nama+' yang nggak kecatat di setup ('+[...new Set(tidakKecatat)].length+'): '+[...new Set(tidakKecatat)].slice(0,30).join(', ')
++'\nRINCIAN PER BARIS:\n'+semuaBarisAkun.map(b=>b.sisi+' '+(b.idx+1)+' - '+masterSetup[b.sisi][b.idx].label.trim()+' ['+b.coa+'] -> '+((rincian[b.sisi+'_'+b.idx]||[]).join(' + ')||'(kosong)')).join('\n');}
 mulai();
 </script>
 </body>

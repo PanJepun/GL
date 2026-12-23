@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Budget</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.panel{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:900px;margin:0 auto 20px auto;display:flex;flex-wrap:wrap;gap:15px;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:13px;font-weight:600;color:#555}
+select,input[type=number]{padding:8px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px}
+button{padding:10px 18px;border:none;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8;color:#fff}.btn-print{background:#2e7d32;color:#fff}
+.btn-abu{background:#6c757d;color:#fff}.btn-oranye{background:#ef6c00;color:#fff}
+#btnIzinkan{display:none;background:#FFC107;color:#000}
+#info{max-width:900px;margin:0 auto 12px auto;background:#fffbe6;border:1px solid #f0c040;padding:10px;font-size:13px;border-radius:4px;white-space:pre-wrap}
+.kertas{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:900px;margin:0 auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid #ccc;padding:6px 8px}
+thead{background:#1a73e8;color:#fff}
+td.kode{font-family:'Courier New',monospace;font-weight:bold;width:80px}
+td.grup{background:#e8f0fe;font-weight:bold}
+input.budget{width:180px;padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:14px;text-align:right;font-family:'Courier New',monospace}
+tfoot{background:#fffbe6;font-weight:bold}
+td.angka{text-align:right;font-family:'Courier New',monospace}
+</style>
+</head>
+<body>
+<div id="info">Memuat folder data beb...</div>
+<div class="panel">
+<div class="form-group"><label>Bulan</label>
+<select id="pilihBulan" onchange="muatBudget()">
+<option value="1">January</option><option value="2">February</option><option value="3">March</option>
+<option value="4">April</option><option value="5">May</option><option value="6">June</option>
+<option value="7">July</option><option value="8">August</option><option value="9">September</option>
+<option value="10">October</option><option value="11">November</option><option value="12">December</option>
+</select></div>
+<div class="form-group"><label>Tahun</label><input type="number" id="pilihTahun" value="2026" style="width:80px" onchange="muatBudget()"></div>
+<button class="btn-print" onclick="simpanBudget()">💾 Simpan Budget</button>
+<button class="btn-oranye" onclick="salinBulanLalu()">📋 Salin Bulan Lalu</button>
+<button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
+<button class="btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
+</div>
+<div class="kertas">
+<h3 id="judul" style="margin-top:0">Budget</h3>
+<table>
+<thead><tr><th style="width:80px">Kode</th><th>Keterangan</th><th style="width:200px">Budget Bulan Ini</th></tr></thead>
+<tbody id="tbodyBudget"></tbody>
+<tfoot><tr><td colspan="2">TOTAL BUDGET</td><td class="angka" id="totalBudget">0,00</td></tr></tfoot>
+</table>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let folder=null,namaFolder='',daftarCOA=[],companyNama='';
+function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){if(Array.isArray(j.data))return j.data;if(Array.isArray(j.baris))return j.baris;for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
+async function baca(namaFile){
+for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
+try{const h=await folder.getFileHandle(nama);const f=await h.getFile();
+if(f.size>0)return JSON.parse(await f.text());}catch(e){}}
+return null;}
+async function tulis(namaFile,isi){const h=await folder.getFileHandle(namaFile,{create:true});const w=await h.createWritable();await w.write(isi);await w.close();}
+function namaBG(bulan,tahun){return 'BG'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';}
+function formatUang(n){if(Math.abs(n)<0.005)return'0,00';const p=Math.abs(n).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return n<0?'('+p.join(',')+')':p.join(',');}
+function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+async function mintaIzin(){if(!folder)return window.location.href='index.html';
+if(await folder.requestPermission({mode:'readwrite'})==='granted'){$('btnIzinkan').style.display='none';mulai();}
+else alert('Izin folder ditolak beb.');}
+async function mulai(){
+folder=await ambilConfig('folderData');let periode=null;
+try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+if(!periode)periode=await ambilConfig('periodeLogin');
+if(!folder||!periode){$('info').textContent='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
+namaFolder=folder.name;
+$('pilihBulan').value=parseInt(periode.bulan);$('pilihTahun').value=periode.tahun;
+if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+$('info').textContent='Folder: '+namaFolder+' - Chrome minta izin sekali beb, klik tombol kuning.';
+$('btnIzinkan').style.display='block';return;}
+$('btnIzinkan').style.display='none';
+const company=await baca('company.json');
+if(company&&company.nama){companyNama=company.nama;document.title='Setup Budget - '+company.nama;}
+let setup=null;
+for(const nama of['RUGILABA.json','rugilaba.json','SETUPRL.json','default_rugilaba.json']){
+const j=await baca(nama);if(j&&ambilArray(j).length){setup=ambilArray(j);break;}}
+if(!setup){$('info').textContent='⚠️ rugilaba.json belum kebaca di folder '+namaFolder+' beb, daftar COA budget ngambil dari situ.';return;}
+daftarCOA=[];const sudah=new Set();let grup='';
+for(const r of setup){
+const tipe=String(r.tipe??r.t??r.T??'').trim().toUpperCase();
+const ket=String(r.ket??r.keterangan??r.KETERANGAN??'').trim();
+const ledger=String(r.kode??r.ledger??r.LEDGER??'').trim();
+if(tipe==='J'&&ket)grup=ket;
+/* budget cuma pendapatan dan biaya beb: kepala 4,5,6,7.
+   Kepala 1 aset, 2 hutang, 3 modal disaring keluar */
+if(tipe==='L'&&/^[4567]/.test(ledger)&&!sudah.has(ledger)){sudah.add(ledger);daftarCOA.push({kode:ledger,ket:ket,grup:grup});}}
+$('info').textContent='✅ '+(companyNama||'(company belum diisi)')+' - '+daftarCOA.length+' COA pendapatan/biaya dari setup rugi laba beb. Isi budget per bulan, terus Simpan.';
+muatBudget();}
+async function ambilBudgetFile(bulan,tahun){
+const j=await baca(namaBG(bulan,tahun));const peta={};
+if(j)for(const r of ambilArray(j)){
+const kode=String(r.kode??r.Kode??r.KODE??r.ledger??'').trim();if(!kode)continue;
+if(!/^[4567]/.test(kode))continue;
+peta[kode]=Number(r.budget??r.BUDGET??r.debet??r.Debet??r.mdebet??0)||0;}
+return peta;}
+async function muatBudget(){
+if(!daftarCOA.length)return;
+const bulan=parseInt($('pilihBulan').value,10),tahun=parseInt($('pilihTahun').value,10);
+const namaBulan=$('pilihBulan').selectedOptions[0].text;
+$('judul').textContent='Budget '+namaBulan+' '+tahun+(companyNama?' - '+companyNama:'');
+const peta=await ambilBudgetFile(bulan,tahun);
+let html='',grupTerakhir=null;
+for(const c of daftarCOA){
+if(c.grup&&c.grup!==grupTerakhir){grupTerakhir=c.grup;html+='<tr><td class="grup" colspan="3">'+esc(c.grup)+'</td></tr>';}
+const nilai=peta[c.kode]||0;
+html+='<tr><td class="kode">'+esc(c.kode)+'</td><td>'+esc(c.ket)+'</td>'+
+'<td><input class="budget" data-kode="'+esc(c.kode)+'" data-ket="'+esc(c.ket)+'" type="number" step="any" value="'+(nilai||'')+'" placeholder="0" oninput="hitungTotal()"></td></tr>';}
+$('tbodyBudget').innerHTML=html;hitungTotal();
+const ada=Object.keys(peta).length;
+$('info').textContent=ada?'✅ Budget '+namaBulan+' '+tahun+' kebaca dari '+namaFolder+'\\'+namaBG(bulan,tahun)+' beb: '+ada+' kode. Ubah terus Simpan kalau mau revisi.'
+:'ℹ️ Budget '+namaBulan+' '+tahun+' belum ada beb, isi terus klik Simpan, nanti jadi '+namaBG(bulan,tahun)+'.';}
+function hitungTotal(){
+let total=0;
+document.querySelectorAll('input.budget').forEach(i=>total+=Number(i.value)||0);
+$('totalBudget').textContent=formatUang(total);}
+async function salinBulanLalu(){
+let bulan=parseInt($('pilihBulan').value,10)-1,tahun=parseInt($('pilihTahun').value,10);
+if(bulan<1){bulan=12;tahun--;}
+const peta=await ambilBudgetFile(bulan,tahun);
+if(!Object.keys(peta).length){alert('Budget bulan lalu ('+namaBG(bulan,tahun)+') belum ada beb.');return;}
+document.querySelectorAll('input.budget').forEach(i=>{const v=peta[i.dataset.kode]||0;i.value=v||'';});
+hitungTotal();
+alert('📋 Kesalin dari '+namaBG(bulan,tahun)+' beb, cek dulu terus klik Simpan ya.');}
+async function simpanBudget(){
+const bulan=parseInt($('pilihBulan').value,10),tahun=parseInt($('pilihTahun').value,10);
+const data=[];
+document.querySelectorAll('input.budget').forEach(i=>{
+const nilai=Number(i.value)||0;
+data.push({kode:i.dataset.kode,ket:i.dataset.ket,budget:nilai,debet:nilai,kredit:0});});
+try{await tulis(namaBG(bulan,tahun),JSON.stringify(data,null,2));
+const terisi=data.filter(d=>d.budget!==0).length;
+$('info').textContent='✅ Budget tersimpan ke '+namaFolder+'\\'+namaBG(bulan,tahun)+' beb: '+terisi+' kode terisi dari '+data.length+' COA.';
+alert('✅ Tersimpan beb: '+namaBG(bulan,tahun)+', '+terisi+' kode terisi. Buka rugi laba, kolom budgetnya harusnya keisi.');}
+catch(e){alert('Gagal simpan beb: '+e.message);}}
+mulai();
+</script>
+</body>
+</html>

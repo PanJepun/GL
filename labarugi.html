@@ -70,7 +70,7 @@ pre.report-text{font-size:8pt;line-height:1.25}
 <div class="form-group"><label>Tahun</label><input type="number" id="pilihTahun" value="2026" style="width:80px"></div>
 <div class="checkbox-group"><input type="checkbox" id="hideZero"><label for="hideZero">Sembunyikan COA nilai 0,00</label></div>
 <button class="btn-primary" onclick="prosesLaporan()">Tampilkan Laporan</button>
-<button class="btn-mts" id="btnLihatMTS" onclick="lihatDataMTS()">👁 Lihat Data MTS</button>
+<button class="btn-mts" id="btnLihatMTS" onclick="lihatDataMTS()">👁 Lihat Data SO</button>
 <button class="btn-print" onclick="cetakPDF()">Cetak / PDF Landscape</button>
 <button class="btn-ungu" onclick="downloadTXT()">Download .TXT</button>
 <button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
@@ -98,14 +98,14 @@ pre.report-text{font-size:8pt;line-height:1.25}
 <tr><td><b>Brs</b></td><td>Nomor baris, otomatis, jangan diisi</td><td>19</td></tr>
 <tr><td><b>Spc</b></td><td>Jorok ke kanan, makin besar makin menjorok</td><td>3</td></tr>
 <tr><td><b>Keterangan</b></td><td>Tulisan yang tampil di laporan</td><td>Entrance Fee</td></tr>
-<tr><td><b>T</b></td><td><b>L</b>=Ledger (ada angka dari MTS), <b>T</b>=Total, <b>J</b>=Judul, <b>D</b>=Periode, <b>G/P</b>=Garis</td><td>L</td></tr>
-<tr><td><b>Ledger</b></td><td>Kode COA, harus sama persis dengan kode di file MTS bulan laporan, contoh Februari 2027 file-nya MTS0227.json. Boleh kode induk, misal 41 akan menarik 4105, 4110, dst</td><td>4105</td></tr>
+<tr><td><b>T</b></td><td><b>L</b>=Ledger (ada angka dari SO), <b>T</b>=Total, <b>J</b>=Judul, <b>D</b>=Periode, <b>G/P</b>=Garis</td><td>L</td></tr>
+<tr><td><b>Ledger</b></td><td>Kode COA, harus sama dengan kode di file SO bulan laporan, contoh Februari 2027 file-nya SO0227.json. Boleh kode induk, misal 41 akan menarik 4105, 4110, dst</td><td>4105</td></tr>
 <tr><td><b>Kd</b></td><td>Untuk T=Total: <b>1</b>=total grup di atasnya, <b>2</b>=laba operasi</td><td>1</td></tr>
 <tr><td><b>B</b></td><td>Untuk total: <b>-</b> kalau grup ini mengurangi laba (biaya), kosong kalau menambah (pendapatan)</td><td>-</td></tr>
 <tr><td><b>Prs</b></td><td>Nomor baris patokan persen, biasanya baris TOTAL SALES</td><td>49</td></tr>
 <tr><td><b>A, C, K, Lh, Ch, Gl, Cl</b></td><td>Ikuti data lama dari Clipper, kosongkan kalau tidak tahu</td><td></td></tr>
 </table>
-<p><b>Cara kerja:</b> baris L mengambil angka dari file MTS bulan laporan sesuai Ledger, budget dari file BG bulan yang sama sesuai Kode yang sama. Persen di sebelah realisasi dibanding TOTAL SALES, persen di sebelah budget = realisasi dibanding budget.</p>
+<p><b>Cara kerja:</b> baris L mengambil mutasi dari file SO bulan laporan sesuai Ledger, debet dari mdebet, kredit dari mkredit. Yearly jumlah SO Januari sampai bulan laporan. Budget dari file BG bulan yang sama sesuai Kode yang sama. Persen di sebelah realisasi dibanding TOTAL SALES, persen di sebelah budget = realisasi dibanding budget.</p>
 <p><b>Tombol:</b> ↑ naik, ↓ turun, + tambah salinan baris di bawahnya, X hapus. Habis mengubah, klik <b>Simpan Master</b> supaya tertulis ke rugilaba.json di folder DATAGLWEB.</p>
 <p><b>Default:</b> kalau setup sudah betul, klik <b>⭐ Simpan sbg Default</b> sekali. Nanti kalau setup rusak / salah edit, klik <b>↩ Reset ke Default</b>, data balik persis seperti saat disimpan jadi default.</p>
 </details>
@@ -123,7 +123,7 @@ pre.report-text{font-size:8pt;line-height:1.25}
 <script>
 window.savedata={folder:null,namaFolder:'',bulan:'',tahun:'',periode:'',company:{nama:'',alamat:'',user:''},
 setPeriode(b,t){this.bulan=String(b).padStart(2,'0');this.tahun=String(t);this.periode=this.bulan+this.tahun.slice(-2);},
-fileMTS(bulan,tahun){return 'MTS'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
+fileSO(bulan,tahun){return 'SO'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
 fileBG(bulan,tahun){return 'BG'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
 async baca(namaFile){
 for(const nama of[namaFile,namaFile.toLowerCase(),namaFile.toUpperCase()]){
@@ -156,7 +156,6 @@ savedata.folder=folder;savedata.namaFolder=folder.name;savedata.setPeriode(perio
 $('pilihBulan').value=parseInt(periode.bulan);$('pilihTahun').value=periode.tahun;
 if(await folder.queryPermission({mode:'readwrite'})!=='granted'){infoSetupTeks='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';$('btnIzinkan').style.display='block';tampilInfo();return;}
 $('btnIzinkan').style.display='none';
-/* HEADER dari Setup Company beb */
 let company=await savedata.baca('company.json');
 if(!company){try{company=JSON.parse(localStorage.getItem('company_login'));}catch(e){}}
 if(company&&company.nama){
@@ -171,32 +170,50 @@ const j=await savedata.baca(nama);
 if(j){setupData=petakanSetupJSON(j);if(setupData.length){infoSetupTeks='✅ '+(savedata.company.nama||'(company belum diisi)')+' - Setup kebaca dari folder '+folder.name+'\\'+nama+' beb: '+setupData.length+' baris.';break;}}}
 if(!setupData||!setupData.length){infoSetupTeks='⚠️ rugilaba.json belum ada isinya di folder '+folder.name+' beb.';tampilInfo();return;}
 tampilInfo();renderMaster();prosesLaporan();}
+/* satu baris file diubah jadi entri debet/kredit beb.
+   Format SO: kode, mdebet, mkredit.
+   Format jurnal MTS: kd_debet, kd_kredit, jumlah, dipecah dua sisi.
+   Format ringkasan lama: Kode, Debet, Kredit, tetap jalan */
+function pecahBaris(semua,b,r){
+if(r.mdebet!==undefined||r.mkredit!==undefined||r.MDEBET!==undefined||r.MKREDIT!==undefined||r.m_debet!==undefined||r.m_kredit!==undefined){
+const o={};for(const k in r)o[k.toUpperCase()]=r[k];
+semua.push({month:b,kode:String(o.KODE??o.COA??'').trim(),
+debet:Number(o.MDEBET??o.M_DEBET??0)||0,
+kredit:Number(o.MKREDIT??o.M_KREDIT??0)||0});
+}else if(r.kd_debet!==undefined||r.kd_kredit!==undefined){
+const jml=Number(r.jumlah??r.Jumlah??r.JUMLAH??0)||0;
+const kdD=String(r.kd_debet??'').trim(),kdK=String(r.kd_kredit??'').trim();
+if(kdD)semua.push({month:b,kode:kdD,debet:jml,kredit:0});
+if(kdK)semua.push({month:b,kode:kdK,debet:0,kredit:jml});
+}else{
+semua.push({month:b,kode:String(r.Kode??r.kode??r.KODE??r.COA??r.coa??'').trim(),debet:Number(r.Debet??r.debet??r.DEBET??0)||0,kredit:Number(r.Kredit??r.kredit??r.KREDIT??0)||0});
+}}
 async function muatMutasiYTD(bulanTarget,tahunTarget){
 const semua=[],fileDibaca=[];
-for(let b=1;b<=bulanTarget;b++){const nama=savedata.fileMTS(b,tahunTarget);const j=await savedata.baca(nama);
+for(let b=1;b<=bulanTarget;b++){const nama=savedata.fileSO(b,tahunTarget);const j=await savedata.baca(nama);
 if(j){const baris=ambilArray(j);fileDibaca.push(nama+' ('+baris.length+')');
-for(const r of baris)semua.push({month:b,kode:String(r.Kode??r.kode??r.KODE??r.COA??r.coa??'').trim(),debet:Number(r.Debet??r.debet??r.DEBET??0)||0,kredit:Number(r.Kredit??r.kredit??r.KREDIT??0)||0});}}
-infoMutasiTeks=fileDibaca.length?'✅ Mutasi otomatis dari folder '+savedata.namaFolder+' beb: '+fileDibaca.join(', '):'⚠️ File mutasi '+savedata.fileMTS(bulanTarget,tahunTarget)+' belum ada di folder '+savedata.namaFolder+' beb.';
+for(const r of baris)pecahBaris(semua,b,r);}}
+infoMutasiTeks=fileDibaca.length?'✅ Mutasi otomatis dari folder '+savedata.namaFolder+' beb: '+fileDibaca.join(', ')+' jadi '+semua.length+' entri debet/kredit.':'⚠️ File saldo '+savedata.fileSO(bulanTarget,tahunTarget)+' belum ada di folder '+savedata.namaFolder+' beb.';
 tampilInfo();return semua;}
 async function muatBudgetYTD(bulanTarget,tahunTarget){
 const semua=[],fileDibaca=[];
 for(let b=1;b<=bulanTarget;b++){const nama=savedata.fileBG(b,tahunTarget);const j=await savedata.baca(nama);
 if(j){const baris=ambilArray(j);fileDibaca.push(nama+' ('+baris.length+')');
-for(const r of baris)semua.push({month:b,kode:String(r.Kode??r.kode??r.KODE??r.COA??r.coa??'').trim(),debet:Number(r.Debet??r.debet??r.DEBET??0)||0,kredit:Number(r.Kredit??r.kredit??r.KREDIT??0)||0});}}
+for(const r of baris)pecahBaris(semua,b,r);}}
 infoBudgetTeks=fileDibaca.length?'✅ Budget otomatis dari folder '+savedata.namaFolder+' beb: '+fileDibaca.join(', '):'⚠️ File budget '+savedata.fileBG(bulanTarget,tahunTarget)+' belum ada di folder '+savedata.namaFolder+' beb, isi di Setup Budget terus Proces ya.';
 tampilInfo();return semua;}
 async function lihatDataMTS(){
 const panel=$('panelMTS');
-if(panel.style.display==='block'){panel.style.display='none';$('btnLihatMTS').textContent='👁 Lihat Data MTS';return;}
+if(panel.style.display==='block'){panel.style.display='none';$('btnLihatMTS').textContent='👁 Lihat Data SO';return;}
 if(!savedata.folder){alert('Folder belum ketitip beb.');return;}
-const nama=savedata.fileMTS(parseInt($('pilihBulan').value,10),parseInt($('pilihTahun').value,10));
-panel.style.display='block';$('btnLihatMTS').textContent='🙈 Sembunyikan Data MTS';
+const nama=savedata.fileSO(parseInt($('pilihBulan').value,10),parseInt($('pilihTahun').value,10));
+panel.style.display='block';$('btnLihatMTS').textContent='🙈 Sembunyikan Data SO';
 panel.innerHTML='<h3>Memuat '+nama+' beb...</h3>';
 try{const j=await savedata.baca(nama);
 if(!j){panel.innerHTML='<h3>⚠️ '+nama+' belum ada / kosong beb.</h3>';return;}
 const baris=ambilArray(j);const kolom=[];
 for(const r of baris)for(const k in r)if(!kolom.includes(k))kolom.push(k);
-const kolomAngka=kolom.filter(k=>/debet|kredit|debit|credit|jumlah|nilai/i.test(k));const total={};
+const kolomAngka=kolom.filter(k=>/debet|kredit|debit|credit|jumlah|nilai|awal|akhir/i.test(k)&&!/^kd_/i.test(k));const total={};
 kolomAngka.forEach(k=>total[k]=0);
 let html='<h3>👁 Isi '+nama+' beb: '+baris.length+' baris</h3><table><thead><tr><th>No</th>';
 for(const k of kolom)html+='<th'+(kolomAngka.includes(k)?' class="angka"':'')+'>'+k+'</th>';
@@ -287,7 +304,9 @@ infoSetupTeks='✅ Setup dimuat manual dari '+f.name+' beb: '+setupData.length+'
 catch(err){alert('File-nya nggak kebaca beb: '+err.message);}};
 rd.readAsText(f);}
 function formatUang(nilai){if(Math.abs(nilai)<0.005)return"0,00";const p=Math.abs(nilai).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return nilai<0?'('+p.join(',')+')':p.join(',');}
-function formatPersen(nilai,pembagi){if(!pembagi||Math.abs(pembagi)<0.005)return"0.00%";const x=(nilai/pembagi)*100;return Math.abs(x)>=1000?"***.**%":x.toFixed(2)+"%";}
+
+function formatPersen(nilai,pembagi){if(!pembagi||Math.abs(pembagi)<0.005)return"0.00%";const x=(nilai/pembagi)*100;return x.toFixed(2)+"%";}
+
 function padRight(s,len){s=String(s);return s.length>=len?s.substring(0,len):s+' '.repeat(len-s.length);}
 function padLeft(s,len){s=String(s);return s.length>=len?s:' '.repeat(len-s.length)+s;}
 function tengah(s,w){s=String(s).trim();return s.length>=w?s.substring(0,w):' '.repeat(Math.floor((w-s.length)/2))+s;}
@@ -341,7 +360,6 @@ else if(tipe==='L'||tipe==='T'){
 if(tipe==='L'&&hideZero&&Math.abs(valM)<0.005&&Math.abs(valY)<0.005&&Math.abs(budM)<0.005&&Math.abs(budY)<0.005)continue;
 const colDesc=padRight(ket.startsWith(' ')?ket:' '.repeat(spc)+ket,30);
 lines.push(colDesc+padLeft(formatUang(valM),16)+padLeft(formatPersen(valM,basisMonthly),8)+padLeft(formatUang(valY),19)+padLeft(formatPersen(valY,basisYearly),8)+padLeft(formatUang(budM),18)+padLeft(formatPersen(valM,budM),8)+padLeft(formatUang(budY),17)+padLeft(formatPersen(valY,budY),10)+"  ");}}
-/* HEADER dari Setup Company beb */
 const headerCompany=[];
 if(savedata.company.nama)headerCompany.push(tengah(savedata.company.nama.toUpperCase(),140));
 if(savedata.company.alamat)headerCompany.push(tengah(savedata.company.alamat,140));

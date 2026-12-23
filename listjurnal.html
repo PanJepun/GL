@@ -55,7 +55,7 @@ td.indent{padding-left:20px;}
     <div class="grid-wrap">
       <table id="tblLayar"><thead><tr><th>Tanggal</th><th>No. Doc</th><th>Keterangan</th><th>Nama Perkiraan</th><th>Debet</th><th>Kredit</th><th>Account</th></tr></thead><tbody id="bodyJurnal"></tbody></table>
     </div>
-    <div style="padding:6px; font-weight:bold; font-size:9pt; display:flex; justify-content:space-between;"><div id="infoFilter"></div><div><span id="totalDebet"></span> | <span id="totalKredit"></span></div></div>
+    <div style="padding:6px; font-weight:bold; font-size:9pt; display:flex; justify-content:space-between;"><div id="infoFilter"></div><div>Debet: <span id="totalDebet"></span> | Kredit: <span id="totalKredit"></span> | <span id="totalSelisih" style="color:#800000;"></span></div></div>
   </div>
 </div>
 
@@ -82,7 +82,7 @@ td.indent{padding-left:20px;}
 
 <script>
 let dataCOA=[],dataMutasi=[],dataGL=[],dataForPrint=[];
-let folderData=null,namaFolder='';
+let folderData=null,namaFolder='',periodeLogin=null,suffixPeriode='';
 const $=id=>document.getElementById(id);
 
 /* ===== folder data, titipan index beb ===== */
@@ -99,9 +99,9 @@ async function mulai(){
   if(!periode)periode=await ambilConfig('periodeLogin');
   if(!folderData||!periode){$('infoFolder').innerText='Belum login beb, balik ke index dulu ya.';setTimeout(()=>window.location.href='index.html',1200);return;}
   namaFolder=folderData.name;
-  let awal=new Date(periode.tahun,parseInt(periode.bulan)-1,1);
-  let akhir=new Date(periode.tahun,parseInt(periode.bulan),0);
-  $('tglAwal').valueAsDate=awal;$('tglAkhir').valueAsDate=akhir;
+  periodeLogin=periode;
+  /* kunci per nama file beb: login Jan 2022 -> suffix 0122 */
+  suffixPeriode=String(periode.bulan).padStart(2,'0')+String(periode.tahun).slice(-2);
   if(await folderData.queryPermission({mode:'readwrite'})!=='granted'){
     $('infoFolder').innerText='Folder: '+namaFolder+' - Chrome minta izin sekali beb, klik tombol kuning.';
     $('btnIzinkan').style.display='inline-block';return;
@@ -110,14 +110,17 @@ async function mulai(){
   await muatDariFolder();
 }
 
-/* scan folder: ACCOUNT.json, GLxxxx.json, MTSxxxx.json beb */
+/* HANYA file bulan login beb: GL0122.json + MTS0122.json */
 async function muatDariFolder(){
   if(!folderData)return;
   dataCOA=[];dataGL=[];dataMutasi=[];
   let fileAccount=[],fileGL=[],fileMTS=[];
+  const namaGL='GL'+suffixPeriode+'.JSON';
+  const namaMTS='MTS'+suffixPeriode+'.JSON';
   for await(const handle of folderData.values()){
     if(handle.kind!=='file'||!/\.json$/i.test(handle.name))continue;
     const nama=handle.name,atas=nama.toUpperCase();
+    if(atas!=='ACCOUNT.JSON'&&atas!==namaGL&&atas!==namaMTS)continue;
     const cocok=nama.match(/(\d{2})(\d{2})\.json$/i);
     const tglFile=cocok?('01/'+cocok[1]+'/20'+cocok[2]):'';
     let isi=null;
@@ -130,7 +133,7 @@ async function muatDariFolder(){
         const kode=String(ambilField(m,['kode','COA','KODE'])||'').trim();
         if(kode)dataCOA.push({kode,nama:String(ambilField(m,['nama','Rekening','REKENING','Keterangan'])||'')});
       });
-    }else if(/^GL\d{4}\.JSON$/.test(atas)){
+    }else if(atas===namaGL){
       fileGL.push(nama+' ('+baris.length+')');
       baris.forEach(m=>{
         const kd=String(ambilField(m,['kd_debet','KodeDebet','KODEDEBET'])||'').trim();
@@ -146,7 +149,7 @@ async function muatDariFolder(){
           key:String(ambilField(m,['key','Key','KEY'])||'')
         });
       });
-    }else if(/^MTS\d{4}\.JSON$/.test(atas)){
+    }else if(atas===namaMTS){
       fileMTS.push(nama+' ('+baris.length+')');
       baris.forEach(m=>{
         const coa=String(ambilField(m,['coa','COA','Kode','KODE','kode'])||'').trim();
@@ -164,24 +167,50 @@ async function muatDariFolder(){
       });
     }
   }
-  $('infoFolder').innerText='✅ Folder '+namaFolder+' beb\nMaster: '+(fileAccount.join(', ')||'belum ada ACCOUNT.json')+
-    '\nJurnal: '+(fileGL.join(', ')||'belum ada GLxxxx.json')+
-    '\nMutasi: '+(fileMTS.join(', ')||'belum ada MTSxxxx.json');
+
+  /* MTS format GL beb? bangun mutasi dari GL aja */
+  if(!dataMutasi.length&&dataGL.length){
+    dataGL.forEach(g=>{
+      if(g.kd_debet)dataMutasi.push({tgl:g.tgl,nodoc:g.nodoc,voucher:g.voucher,coa:g.kd_debet,ket:g.ket,debet:g.jumlah,kredit:0,key:g.key});
+      if(g.kd_kredit)dataMutasi.push({tgl:g.tgl,nodoc:g.nodoc,voucher:g.voucher,coa:g.kd_kredit,ket:g.ket,debet:0,kredit:g.jumlah,key:g.key});
+    });
+  }
+
+  $('infoFolder').innerText='✅ Folder '+namaFolder+' beb | Periode login: '+String(periodeLogin.bulan).padStart(2,'0')+'/'+periodeLogin.tahun+
+    '\nMaster: '+(fileAccount.join(', ')||'belum ada ACCOUNT.json')+
+    '\nJurnal: '+(fileGL.join(', ')||'belum ada GL'+suffixPeriode+'.json')+
+    '\nMutasi: '+(fileMTS.join(', ')||'belum ada MTS'+suffixPeriode+'.json')+
+    '\nBaris mutasi siap tampil: '+dataMutasi.length;
+
+  /* periode toolbar ikut isi file beb, biar semua baris file itu tampil */
+  let tgls=dataMutasi.map(r=>parseTgl(r.tgl)).filter(Boolean).sort((a,b)=>a-b);
+  if(tgls.length){
+    let a=tgls[0],z=tgls[tgls.length-1];
+    $('tglAwal').value=a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0');
+    $('tglAkhir').value=z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0');
+  }
   initCOA();loadData();
 }
+
 function formatTglSlash(s){
   if(!s)return s;
   let p=String(s).trim().split(/[\/\-]/);if(p.length!==3)return s;
   let d,m,y;
-  if(p[0].length===4){y=p[0];m=p[1];d=p[2];}else{d=p[0];m=p[1];y=p[2];}
+  if(p[0].length===4){y=p[0];m=p[1];d=p[2];}
+  else{d=p[0];m=p[1];y=p[2];}
+  if(String(y).length===2)y='20'+y;
   return String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;
 }
 function getNama(kode){let c=dataCOA.find(x=>x.kode==kode);return c?c.nama:kode;}
 function formatR(a){return parseFloat(a||0).toLocaleString('id-ID',{minimumFractionDigits:2});}
 function parseTgl(str){
   if(!str)return null;
-  if(str.includes('-')&&str.split('-')[0].length===4)return new Date(str);
-  let p=str.replace(/\//g,'-').split('-');if(p.length===3)return new Date(p[2],p[1]-1,p[0]);return null;
+  if(str.includes('-')&&str.split('-')[0].length===4){
+    let p=str.split('-');return new Date(p[0],p[1]-1,p[2]);
+  }
+  let p=str.replace(/\//g,'-').split('-');
+  if(p.length===3)return new Date(p[2],p[1]-1,p[0]);
+  return null;
 }
 function formatIndo(d){return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -196,13 +225,14 @@ function initCOA(){
 }
 
 function loadData(){
-  let dAwal=$('tglAwal').value?new Date($('tglAwal').value):null;
-  let dAkhir=$('tglAkhir').value?new Date($('tglAkhir').value):null;
+  let dAwal=$('tglAwal').value?parseTgl($('tglAwal').value):null;
+  let dAkhir=$('tglAkhir').value?parseTgl($('tglAkhir').value):null;
   if(dAkhir)dAkhir.setHours(23,59,59);
   let coaVal=$('filterCOA').value;
 
   let filteredMutasi=[...dataMutasi].filter(r=>{
-    let dr=parseTgl(r.tgl);if(dAwal&&dr<dAwal)return false;if(dAkhir&&dr>dAkhir)return false;
+    let dr=parseTgl(r.tgl);if(!dr)return false;
+    if(dAwal&&dr<dAwal)return false;if(dAkhir&&dr>dAkhir)return false;
     if(coaVal!=='ALL'&&r.coa!==coaVal)return false;return true;
   });
 
@@ -241,10 +271,13 @@ function loadData(){
   $('bodyJurnal').innerHTML=html||'<tr><td colspan=7 style="text-align:center">Tidak ada data beb di periode ini, coba All Data</td></tr>';
   $('totalDebet').innerText=formatR(totD);
   $('totalKredit').innerText=formatR(totK);
-  $('infoFilter').innerText=`Periode: ${dAwal?formatIndo(dAwal):'-'} s/d ${dAkhir?formatIndo(dAkhir):'-'} | COA: ${coaVal} | ${groupKeys.length} transaksi`;
+  let selisih=totD-totK;
+  $('totalSelisih').innerText='Selisih: '+formatR(Math.abs(selisih))+(selisih>0?' (Debet)':selisih<0?' (Kredit)':' (Balance)');
+  $('infoFilter').innerText=`File: MTS${suffixPeriode}.json | Periode: ${dAwal?formatIndo(dAwal):'-'} s/d ${dAkhir?formatIndo(dAkhir):'-'} | COA: ${coaVal} | ${groupKeys.length} transaksi`;
 
   dataForPrint=[...dataGL].filter(r=>{
-    let dr=parseTgl(r.tgl);if(dAwal&&dr<dAwal)return false;if(dAkhir&&dr>dAkhir)return false;
+    let dr=parseTgl(r.tgl);if(!dr)return false;
+    if(dAwal&&dr<dAwal)return false;if(dAkhir&&dr>dAkhir)return false;
     if(coaVal!=='ALL'&&!(r.kd_debet===coaVal||r.kd_kredit===coaVal))return false;
     return true;
   }).sort((a,b)=>{
