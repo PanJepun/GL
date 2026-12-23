@@ -18,7 +18,6 @@ input,select{padding:2px 4px; border:1px inset #808080; font-size:11pt; height:2
 .btn{border:2px outset #C0C0C0; background:#C0C0C0; padding:2px 8px; font-size:9pt; cursor:pointer; margin:1px; height:24px;}
 .btn-small{padding:1px 6px; font-size:8pt; height:20px; background:#E0E0E0;}
 .btn-update{background:#008000; color:white; font-weight:bold;}
-.btn-filter{background:#000080; color:yellow; font-weight:bold;}
 .btn-keluar{background:#FF0000; color:white; font-weight:bold;}
 .btn-top{background:#008080; color:white; font-weight:bold;}
 .btn-bottom{background:#800080; color:white; font-weight:bold;}
@@ -47,6 +46,11 @@ tr:hover{background:#FFFF99;}
 .filter-box{background:#FFFFCC; border:2px outset #808080; padding:4px; display:flex; gap:4px; align-items:center; font-size:11pt;}
 .filter-box select,.filter-box input{font-size:11pt; height:24px;}
 #periodeBulan,#periodeTahun{background:#FFFF99; font-weight:bold;}
+#infoTrial{color:#800080; font-weight:bold;}
+#layarTrial{display:none; position:fixed; inset:0; background:#008080; z-index:9999; align-items:center; justify-content:center;}
+#kotakTrial{background:#C0C0C0; border:3px outset #fff; max-width:460px; margin:20px; text-align:center;}
+#kotakTrial .judul{background:#000080; color:#fff; font-weight:bold; padding:6px 10px; text-align:left;}
+#kotakTrial .isi{padding:24px 20px; font-size:13pt; line-height:1.6;}
 </style>
 </head>
 <body>
@@ -60,6 +64,7 @@ tr:hover{background:#FFFF99;}
     <input type="text" id="periodeTahun" placeholder="2027" style="width:60px;" readonly>
     <span id="infoFilter" style="color:red; font-weight:bold;"></span>
     <span id="infoFile" style="color:blue; font-weight:bold;"></span>
+    <span id="infoTrial"></span>
   </div>
 </h2>
 <div class="top-area">
@@ -94,7 +99,40 @@ tr:hover{background:#FFFF99;}
 </div>
 </div>
 <div id="popupCOA"><h3>PILIH COA [ENTER Pilih] [ESC Tutup] - Double Klik</h3><input type="text" id="cariCOA" placeholder="Cari kode/nama... Enter = pilih paling atas Beb" style="width:98%; margin:2px;"><div style="display:flex; gap:4px; padding:2px; background:#E8E8E8; align-items:center;"><button class="btn" onclick="setFilterChat('')" id="btnChatSemua" style="background:yellow; font-weight:bold;">Semua</button><button class="btn" onclick="setFilterChat('Umum')" id="btnChatUmum" style="background:#E0E0E0;">🟢 Umum Saja</button><button class="btn" onclick="setFilterChat('Khusus')" id="btnChatKhusus" style="background:#E0E0E0;">🔴 Khusus Saja</button><span id="infoChat" style="font-size:10pt; margin-left:6px;"></span></div><div class="tabel-wrap"><table id="tabelPopupCOA"><thead><tr><th>Kode</th><th>Nama</th><th>Khusus / Umum</th></tr></thead><tbody></tbody></table></div><button class="btn" onclick="tutupPopup()">Tutup [ESC]</button></div>
+
+<div id="layarTrial">
+  <div id="kotakTrial">
+    <div class="judul">MASA TRIAL HABIS BEB</div>
+    <div class="isi">
+      ⏰<br>
+      Masa trial Jurnal sudah habis beb.<br>
+      <span id="teksTrial"></span><br>
+      Hubungi admin buat perpanjang ya.
+    </div>
+  </div>
+</div>
+
 <script>
+/* ===== KEY TRIAL BEB, admin aja yang ganti tanggal ini ===== */
+const TRIAL_SAMPAI='2027-06-30';
+function hariIniBeb(){
+  const skrg=new Date();
+  return skrg.getFullYear()+'-'+String(skrg.getMonth()+1).padStart(2,'0')+'-'+String(skrg.getDate()).padStart(2,'0');
+}
+function trialHabis(){ return hariIniBeb()>TRIAL_SAMPAI; }
+function cekTrial(){
+  const p=TRIAL_SAMPAI.split('-');
+  const tglIndo=p[2]+'-'+p[1]+'-'+p[0];
+  if(trialHabis()){
+    document.getElementById('teksTrial').innerText='Berakhir '+tglIndo+'.';
+    document.getElementById('layarTrial').style.display='flex';
+    return false;
+  }
+  const sisa=Math.ceil((new Date(TRIAL_SAMPAI+'T23:59:59')-new Date())/86400000);
+  document.getElementById('infoTrial').innerText='Trial s/d '+tglIndo+' ('+sisa+' hari lagi)';
+  return true;
+}
+
 // ===== PERIODE + FOLDER DARI INDEX.HTML BEB =====
 function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sistem_museum_db',1);req.onupgradeneeded=()=>req.result.createObjectStore('config');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
@@ -106,6 +144,7 @@ function getNamaFileSO(){ return 'SO'+getMMYY()+'.JSON'; }
 function getNamaFileGL(){ return 'GL'+getMMYY()+'.JSON'; }
 function getNamaFileMTS(){ return 'MTS'+getMMYY()+'.JSON'; }
 async function pilihFolderData(){
+  if(!cekTrial())return;
   try{
     folderHandle = await window.showDirectoryPicker();
     document.getElementById('namaFolder').innerText='Folder: '+folderHandle.name;
@@ -135,7 +174,6 @@ async function loadDataPeriode(){
   else { dataGL=[]; dataMutasi=[]; }
 }
 async function saveToStorage(){
-  /* SO TIDAK ditulis di sini beb, SO itu saldo hasil EOM */
   if(folderHandle){ await tulisFile(getNamaFileGL(),dataGL); await tulisFile(getNamaFileMTS(),dataMutasi); }
 }
 let indexEdit=-1,keyEdit='',fieldAktif='',selectedKey='';
@@ -204,6 +242,7 @@ function pilihBarisGL(tr){document.querySelectorAll('#tabelGL tbody tr').forEach
 document.querySelector('#tabelGL tbody').addEventListener('click',e=>{let tr=e.target.closest('tr');if(!tr)return;if(tr.innerText.includes('Klik load lagi'))return;pilihBarisGL(tr);});
 function edit(){if(indexEdit==-1){alert('Klik data dulu Beb');return;}setModeEdit(true);}
 async function simpan(){
+  if(!cekTrial())return;
   if(!document.getElementById('tgl').value){alert('Tanggal wajib');return;}
   let p=parseTglBeb(document.getElementById('tgl').value);
   if(!p||p.m!==periodeAktif.bulan||p.y!==String(periodeAktif.tahun)){alert('Tanggal harus di periode '+periodeAktif.bulan+'-'+periodeAktif.tahun+' beb, sesuai index!');return;}
@@ -221,10 +260,13 @@ async function simpan(){
   document.getElementById('nodoc').value=getNextDoc();setModeEdit(false);}
 function tambah(){batal();}
 function batal(){['voucher','kodedebet','kodekredit','ket'].forEach(id=>document.getElementById(id).value='');document.getElementById('jumlah').value='0,00';document.getElementById('namadebet').value='';document.getElementById('namakredit').value='';document.getElementById('keygl').value='';document.getElementById('keymutasi').value='';indexEdit=-1;keyEdit='';selectedKey='';setModeEdit(false);document.querySelectorAll('#tabelGL tbody tr').forEach(r=>r.classList.remove('selected'));document.getElementById('nodoc').value=getNextDoc();renderTabel();document.getElementById('tgl').focus();}
-async function hapus(){if(indexEdit==-1){alert('Klik dulu Beb');return;}if(confirm('Yakin hapus Beb?')){dataGL=dataGL.filter(x=>x.key!==keyEdit);dataMutasi=dataMutasi.filter(x=>x.key!==keyEdit);await saveToStorage();buildIndexBeb();batal();}}
+async function hapus(){
+  if(!cekTrial())return;
+  if(indexEdit==-1){alert('Klik dulu Beb');return;}
+  if(confirm('Yakin hapus Beb?')){dataGL=dataGL.filter(x=>x.key!==keyEdit);dataMutasi=dataMutasi.filter(x=>x.key!==keyEdit);await saveToStorage();buildIndexBeb();batal();}}
 function keluar(){window.location.href='dashboard.html';}
 window.onload=async function(){
-  /* periode + folder titipan index.html beb */
+  if(!cekTrial())return;
   let periode=null;
   try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
   if(!periode)periode=await ambilConfig('periodeLogin');
