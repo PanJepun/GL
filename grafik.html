@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>GLPro2027 - Laporan Grafik</title>
+<style>
+  *{box-sizing:border-box;font-family:"MS Sans Serif",Tahoma,sans-serif}
+  body{background:#008080;padding:15px;margin:0}
+  .window{border:3px outset #fff;background:#C0C0C0;max-width:1185px;margin:auto;box-shadow:4px 4px 12px rgba(0,0,0,.6)}
+  .title-bar{background:#000080;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;font-weight:bold}
+  h1{font-family:"Times New Roman",serif;text-align:center;font-size:16pt;margin:8px 0 2px}
+  #judulPeriode{text-align:center;margin-bottom:6px}
+  #statusPath{background:#000;color:#10b981;font-size:9pt;padding:4px 8px;margin:0 6px 4px}
+  #btnIzinkan{display:none;margin:0 6px 4px;width:calc(100% - 12px);background:#FFC107;font-weight:bold;padding:5px;cursor:pointer;border:1px outset #fff}
+  .kotak{background:#fff;border:2px inset #fff;margin:6px;padding:14px}
+  .kotak h2{font-size:13pt;margin:0 0 8px}
+  canvas{width:100%;height:auto}
+  .angka{line-height:1.7}
+  .btn-vfp{border:1px outset #fff;background:#D4D0C8;padding:4px 10px;font-weight:bold;cursor:pointer}
+  .toolbar{display:flex;gap:4px;justify-content:flex-end;padding:0 6px 6px}
+  @page{size:A4 landscape;margin:10mm}
+  @media print{
+    body{background:#fff;padding:0}
+    .window{border:none;box-shadow:none;max-width:none}
+    .title-bar,#statusPath,#btnIzinkan,.toolbar{display:none}
+    h1{font-size:15pt;margin:0}
+    #judulPeriode{margin:0 0 4px}
+    .kotak{border:1px solid #999;break-inside:avoid;page-break-inside:avoid;
+           margin:4px 0;padding:8px 12px}
+    .kotak h2{font-size:12pt;margin:0 0 2px}
+    canvas{width:82%;display:block;margin:0 auto}
+    .angka{font-size:10pt;line-height:1.4}
+  }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="title-bar"><span>LAPORAN GRAFIK</span><span>_ □ X</span></div>
+  <h1>LAPORAN GRAFIK</h1>
+  <div id="judulPeriode">Baca folder data beb...</div>
+  <div id="statusPath">Baca folder data beb...</div>
+  <button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+
+  <div class="kotak">
+    <h2>Grafik Laba Rugi</h2>
+    <canvas id="grafikLR" width="1100" height="460"></canvas>
+    <div class="angka" id="ringkasLR"></div>
+  </div>
+
+  <div class="kotak">
+    <h2>Komposisi Pendapatan</h2>
+    <canvas id="grafikPendapatan" width="1100" height="460"></canvas>
+  </div>
+
+  <div class="kotak">
+    <h2>Grafik Neraca</h2>
+    <canvas id="grafikNeraca" width="1100" height="460"></canvas>
+    <div class="angka" id="ringkasNeraca"></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-vfp" onclick="muatDariFolder()">Refresh</button>
+    <button class="btn-vfp" onclick="window.print()">Cetak</button>
+    <button class="btn-vfp" onclick="window.location.href='dashboard.html'">Keluar</button>
+  </div>
+</div>
+
+<script>
+let akun = [];
+let folderHandle = null;
+const statusPath = document.getElementById('statusPath');
+
+/* ===== cara baca folder, sama persis kayak info.html beb ===== */
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req=indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded=function(){req.result.createObjectStore('config');};
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+async function ambilConfig(key){
+  const db=await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req=db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess=function(){resolve(req.result||null);};
+    req.onerror=function(){reject(req.error);};
+  });
+}
+function ambilArray(j){
+  if(Array.isArray(j))return j;
+  if(j&&typeof j==='object')for(const k in j)if(Array.isArray(j[k]))return j[k];
+  return[];
+}
+async function bacaFileJSON(namaList){
+  for(const nama of namaList){
+    try{
+      const h=await folderHandle.getFileHandle(nama);
+      const f=await h.getFile();
+      if(f.size>0) return {nama,isi:ambilArray(JSON.parse(await f.text()))};
+    }catch(e){}
+  }
+  return {nama:namaList[0],isi:[]};
+}
+async function mintaIzin(){
+  if(!folderHandle) return window.location.href='index.html';
+  if(await folderHandle.requestPermission({mode:'readwrite'})==='granted'){
+    document.getElementById('btnIzinkan').style.display='none';
+    muatDariFolder();
+  }else alert('Izin folder ditolak beb.');
+}
+async function muatDariFolder(){
+  const folder=await ambilConfig('folderData');
+  let periode=null;
+  try{periode=JSON.parse(localStorage.getItem('periode_login'));}catch(e){}
+  if(!periode) periode=await ambilConfig('periodeLogin');
+  if(!folder||!periode){
+    statusPath.innerText='Belum login beb, balik ke index dulu ya.';
+    setTimeout(()=>window.location.href='index.html',1200);
+    return;
+  }
+  folderHandle=folder;
+  const bulan=String(periode.bulan).padStart(2,'0');
+  const tahun=String(periode.tahun);
+  const namaFile='so'+bulan+tahun.slice(-2)+'.json';
+
+  if(await folder.queryPermission({mode:'readwrite'})!=='granted'){
+    statusPath.innerText='Folder: '+folder.name+' - Chrome minta izin sekali beb, klik tombol kuning.';
+    document.getElementById('btnIzinkan').style.display='block';
+    return;
+  }
+  document.getElementById('btnIzinkan').style.display='none';
+
+  const hasil=await bacaFileJSON([namaFile,namaFile.toUpperCase()]);
+  akun=hasil.isi;
+
+  const namaBulan=['Januari','Februari','Maret','April','Mei','Juni','Juli',
+    'Agustus','September','Oktober','November','Desember'];
+  document.getElementById('judulPeriode').innerText=
+    'Periode '+namaBulan[+bulan-1]+' '+tahun+' Beb';
+  statusPath.innerText='✅ Baca dari folder '+folder.name+'\\'+hasil.nama+
+    ' ('+akun.length+' akun) Beb';
+  tampil();
+}
+
+/* ===== hitung angka beb ===== */
+function angka(v){
+  if(v===null||v===undefined) return 0;
+  if(typeof v==='number') return v;
+  let t=String(v).replace(/Rp|\s/g,'');
+  const negatif=/^\(.*\)$/.test(t)||t.startsWith('-');
+  t=t.replace(/[()\-]/g,'');
+  if(t.includes(',')) t=t.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,'');
+  const n=parseFloat(t);
+  return isNaN(n)?0:(negatif?-n:n);
+}
+function ambilField(r,daftar){
+  for(const n of daftar){
+    if(r[n]!==undefined&&r[n]!==null&&r[n]!=='') return r[n];
+    const k=Object.keys(r).find(k=>k.toLowerCase()===n.toLowerCase());
+    if(k!==undefined&&r[k]!==''&&r[k]!==null) return r[k];
+  }
+  return '';
+}
+function kode(a){ return String(ambilField(a,['kode','COA','coa','KODE'])).trim(); }
+function namaAkun(a){ return String(ambilField(a,['rekening','REKENING','nama','Nama'])).trim(); }
+function saldo(a){
+  const langsung=ambilField(a,['s_akhir','SAKHIR','sakhir']);
+  if(langsung!=='') return angka(langsung);
+  const sawal=angka(ambilField(a,['s_awal','SAWAL','sawal']));
+  const md=angka(ambilField(a,['m_debet','MDEBET','mdebet']));
+  const mk=angka(ambilField(a,['m_kredit','MKREDIT','mkredit']));
+  return '234'.includes(kode(a).charAt(0)) ? sawal-md+mk : sawal+md-mk;
+}
+function rupiah(n){ return 'Rp '+Math.round(n).toLocaleString('id-ID'); }
+function cari(k){
+  const a=akun.find(x=>kode(x)===k);
+  return a?saldo(a):0;
+}
+function anak(induk,panjang){
+  return akun.filter(a=>kode(a).startsWith(induk)&&kode(a).length===panjang&&saldo(a)!==0)
+    .map(a=>({nama:namaAkun(a)||kode(a),nilai:Math.abs(saldo(a))}));
+}
+function total(induk){
+  const langsung=Math.abs(cari(induk));
+  if(langsung) return langsung;
+  const semuaKode=akun.map(a=>kode(a));
+  const daun=akun.filter(a=>{
+    const k=kode(a);
+    if(!k.startsWith(induk)||k===induk) return false;
+    return !semuaKode.some(lain=>lain.length>k.length&&lain.startsWith(k));
+  });
+  return Math.abs(daun.reduce((s,a)=>s+saldo(a),0));
+}
+function singkat(n){
+  const a=Math.abs(n);
+  if(a>=1e9) return (n/1e9).toFixed(1).replace('.',',')+' M';
+  if(a>=1e6) return (n/1e6).toFixed(1).replace('.',',')+' jt';
+  if(a>=1e3) return Math.round(n/1e3)+' rb';
+  return ''+Math.round(n);
+}
+
+/* ===== gambar grafik beb ===== */
+function grafikBatang(id,data){
+  const c=document.getElementById(id),x=c.getContext('2d');
+  const warna=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2'];
+  x.clearRect(0,0,c.width,c.height);
+  if(!data.length||data.every(d=>!d.nilai)){
+    x.font='16px Arial';x.fillStyle='#111';x.fillText('Data kosong',30,40);return;
+  }
+  const kiri=100,atas=30,lebar=c.width-130,tinggi=c.height-150;
+  let maks=0,min=0;
+  data.forEach(d=>{maks=Math.max(maks,d.nilai);min=Math.min(min,d.nilai);});
+  if(maks===min) maks=min+1;
+  const Y=v=>atas+tinggi-(v-min)/(maks-min)*tinggi;
+  x.font='13px Arial';
+  for(let i=0;i<=4;i++){
+    const v=min+(maks-min)*i/4,yy=Y(v);
+    x.strokeStyle='#e5e7eb';x.beginPath();x.moveTo(kiri,yy);x.lineTo(kiri+lebar,yy);x.stroke();
+    x.fillStyle='#333';x.textAlign='right';x.fillText(singkat(v),kiri-8,yy+4);
+  }
+  x.strokeStyle='#111';x.beginPath();x.moveTo(kiri,Y(0));x.lineTo(kiri+lebar,Y(0));x.stroke();
+  const grup=lebar/data.length,lb=Math.min(90,grup*0.62);
+  data.forEach((d,i)=>{
+    const bx=kiri+i*grup+(grup-lb)/2;
+    x.fillStyle=warna[i%warna.length];
+    x.fillRect(bx,Math.min(Y(d.nilai),Y(0)),lb,Math.abs(Y(0)-Y(d.nilai))||1);
+    x.fillStyle='#111';x.textAlign='center';
+    x.fillText(d.teks||singkat(d.nilai),bx+lb/2,Math.min(Y(d.nilai),Y(0))-6);
+    x.save();x.translate(bx+lb/2,atas+tinggi+12);x.rotate(-Math.PI/6);
+    x.textAlign='right';x.fillStyle='#333';
+    x.fillText(d.nama.length>30?d.nama.slice(0,30)+'…':d.nama,0,0);
+    x.restore();
+  });
+}
+function grafikLingkaran(id,data){
+  const c=document.getElementById(id),x=c.getContext('2d');
+  const warna=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#0f766e','#9333ea'];
+  x.clearRect(0,0,c.width,c.height);
+  data=data.filter(d=>d.nilai>0).sort((a,b)=>b.nilai-a.nilai).slice(0,10);
+  if(!data.length){
+    x.font='16px Arial';x.fillStyle='#111';x.fillText('Data kosong',30,40);return;
+  }
+  const totalNilai=data.reduce((s,d)=>s+d.nilai,0);
+  let sudut=-Math.PI/2;
+  data.forEach((d,i)=>{
+    const besar=d.nilai/totalNilai*Math.PI*2;
+    x.fillStyle=warna[i%warna.length];
+    x.beginPath();x.moveTo(300,230);x.arc(300,230,190,sudut,sudut+besar);
+    x.closePath();x.fill();sudut+=besar;
+    const ly=45+i*38;
+    x.fillRect(560,ly-13,16,16);
+    x.fillStyle='#111';x.font='15px Arial';x.textAlign='left';
+    x.fillText(d.nama+'  '+(d.nilai/totalNilai*100).toFixed(1).replace('.',',')+'%',590,ly);
+  });
+}
+
+function tampil(){
+  const pendapatan=total('4'),biaya=total('5'),laba=pendapatan-biaya;
+  grafikBatang('grafikLR',[
+    {nama:'PENDAPATAN',nilai:pendapatan},
+    {nama:'BIAYA',nilai:biaya},
+    {nama:laba>=0?'LABA':'RUGI',nilai:Math.abs(laba),teks:singkat(laba)}
+  ]);
+  document.getElementById('ringkasLR').innerHTML=
+    'Pendapatan: <b>'+rupiah(pendapatan)+'</b><br>'+
+    'Biaya: <b>'+rupiah(biaya)+'</b><br>'+
+    (laba>=0?'Laba':'Rugi')+': <b>'+rupiah(Math.abs(laba))+'</b>';
+
+  grafikLingkaran('grafikPendapatan',anak('4',3));
+
+  const aset=total('1'),kewajiban=total('2'),modal=total('3');
+  grafikBatang('grafikNeraca',[
+    {nama:'ASET',nilai:aset},
+    {nama:'KEWAJIBAN',nilai:kewajiban},
+    {nama:'MODAL',nilai:modal},
+    {nama:'KEWAJIBAN + MODAL',nilai:kewajiban+modal}
+  ]);
+  document.getElementById('ringkasNeraca').innerHTML=
+    'Aset: <b>'+rupiah(aset)+'</b><br>'+
+    'Kewajiban + Modal: <b>'+rupiah(kewajiban+modal)+'</b><br>'+
+    'Selisih: <b>'+rupiah(aset-(kewajiban+modal))+'</b>';
+}
+
+window.onload=muatDariFolder;
+</script>
+</body>
+</html>
