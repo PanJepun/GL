@@ -73,6 +73,7 @@ pre.report-text{font-size:8pt;line-height:1.25}
 <button class="btn-mts" id="btnLihatMTS" onclick="lihatDataMTS()">👁 Lihat Data SO</button>
 <button class="btn-print" onclick="cetakPDF()">Cetak / PDF Landscape</button>
 <button class="btn-ungu" onclick="downloadTXT()">Download .TXT</button>
+<button class="btn-print" onclick="exportExcel()">📥 Export Excel</button>
 <button id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
 <button class="btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
 </div>
@@ -207,6 +208,7 @@ function bukaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function ambilConfig(key){const db=await bukaDB();return new Promise((resolve,reject)=>{const req=db.transaction('config','readonly').objectStore('config').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
 function ambilArray(j){if(Array.isArray(j))return j;if(j&&typeof j==='object'){if(Array.isArray(j.data))return j.data;if(Array.isArray(j.baris))return j.baris;for(const k in j)if(Array.isArray(j[k]))return j[k];}return[];}
 let setupData=null,infoSetupTeks='',infoMutasiTeks='',infoBudgetTeks='';
+let lrExcelRows=[];
 function tampilInfo(){$('infoSetup').textContent=[infoSetupTeks,infoMutasiTeks,infoBudgetTeks].filter(Boolean).join('\n');}
 function petakanSetupJSON(json){return ambilArray(json).map((r,idx)=>({
 BRS:Number(r.nourut??r.brs??r.BRS??idx+1)||idx+1,SPC:Number(r.spc??r.SPC??0)||0,
@@ -304,6 +306,22 @@ if(!pre){alert('Tampilkan laporannya dulu beb.');return;}
 const blob=new Blob([pre.textContent.replace(/\r?\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);
 a.download='Profit_Loss_'+$('pilihBulan').value+'_'+$('pilihTahun').value+'.txt';a.click();URL.revokeObjectURL(a.href);}
+/* ===== EXPORT EXCEL beb, file sendiri LABA_RUGI_MMYY.xls ===== */
+function exportExcel(){
+if(!lrExcelRows.length){alert('Tampilkan laporannya dulu beb.');return;}
+const esc2=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const sel=v=>typeof v==="number"
+  ? '<Cell><Data ss:Type="Number">'+v+'</Data></Cell>'
+  : '<Cell><Data ss:Type="String">'+esc2(v)+'</Data></Cell>';
+const isi='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>'
+  +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+  +'<Worksheet ss:Name="Laba Rugi"><Table>'
+  +lrExcelRows.map(r=>"<Row>"+r.map(sel).join("")+"</Row>").join("")
+  +"</Table></Worksheet></Workbook>";
+const blob=new Blob([isi],{type:"application/vnd.ms-excel"});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='LABA_RUGI_'+String($('pilihBulan').value).padStart(2,'0')+String($('pilihTahun').value).slice(-2)+'.xls';
+a.click();URL.revokeObjectURL(a.href);}
 function tampilTab(n){
 $('tabLaporan').style.display=n===1?'block':'none';
 $('tabMaster').style.display=n===2?'block':'none';
@@ -421,11 +439,19 @@ const prsPatokan=(hasilBaris.find(x=>x.prs>0)||{}).prs||0;
 const barisPatokan=hasilBaris.find(x=>x.brs===prsPatokan);
 if(barisPatokan){basisMonthly=barisPatokan.valM;basisYearly=barisPatokan.valY;}
 else if(prsPatokan){infoMutasiTeks+='\n⚠️ Baris patokan persen '+prsPatokan+' nggak ketemu di setup beb, persen jadi 0.';tampilInfo();}
+/* susun baris Excel beb, 9 kolom persis laporan */
+const pct=(v,p)=>p&&Math.abs(p)>=0.005?(v/p)*100:0;
+lrExcelRows=[];
+if(savedata.company.nama)lrExcelRows.push([savedata.company.nama.toUpperCase()]);
+if(savedata.company.alamat)lrExcelRows.push([savedata.company.alamat]);
+lrExcelRows.push([$('judulLaporan').value]);
+lrExcelRows.push(['Periode '+namaBulanList[bulanTarget]+' '+tahunTarget]);
+lrExcelRows.push(["DESCRIPTION","MONTHLY","%","YEARLY","%","BUDGET MONTHLY","%","BUDGET YEARLY","%"]);
 const lines=[];
 for(const item of hasilBaris){const{brs,spc,ket,tipe,kd,valM,valY,budM,budY}=item;
 if(brs>=9&&brs<=15){if(brs===9)lines.push("D E S C R I P T I O N         ");
 else if(brs===12)lines.push("                                         MONTLY   %                    YEARLY  %                     MONTLY   %                    YEARLY   %                    ");continue;}
-if(tipe==='J')lines.push(' '.repeat(spc)+ket);
+if(tipe==='J'){lines.push(' '.repeat(spc)+ket);if(brs>15)lrExcelRows.push([ket.trim()]);}
 else if(tipe==='D')lines.push('                               Periode '+namaBulanList[bulanTarget]+' '+tahunTarget);
 else if(tipe==='G'){const ch=ket.trim()?ket.trim()[0]:'-';lines.push(ch.repeat(kd>0?kd:140));}
 else if(tipe==='P'){if(brs!==94)lines.push(
@@ -436,7 +462,8 @@ padLeft('-----------------',17));}
 else if(tipe==='L'||tipe==='T'){
 if(tipe==='L'&&hideZero&&Math.abs(valM)<0.005&&Math.abs(valY)<0.005&&Math.abs(budM)<0.005&&Math.abs(budY)<0.005)continue;
 const colDesc=padRight(ket.startsWith(' ')?ket:' '.repeat(spc)+ket,30);
-lines.push(colDesc+padLeft(formatUang(valM),16)+padLeft(formatPersen(valM,basisMonthly),8)+padLeft(formatUang(valY),19)+padLeft(formatPersen(valY,basisYearly),8)+padLeft(formatUang(budM),18)+padLeft(formatPersen(valM,budM),8)+padLeft(formatUang(budY),17)+padLeft(formatPersen(valY,budY),10)+"  ");}}
+lines.push(colDesc+padLeft(formatUang(valM),16)+padLeft(formatPersen(valM,basisMonthly),8)+padLeft(formatUang(valY),19)+padLeft(formatPersen(valY,basisYearly),8)+padLeft(formatUang(budM),18)+padLeft(formatPersen(valM,budM),8)+padLeft(formatUang(budY),17)+padLeft(formatPersen(valY,budY),10)+"  ");
+lrExcelRows.push([ket.trim(),valM,pct(valM,basisMonthly),valY,pct(valY,basisYearly),budM,pct(valM,budM),budY,pct(valY,budY)]);}}
 const headerCompany=[];
 if(savedata.company.nama)headerCompany.push(tengah(savedata.company.nama.toUpperCase(),140));
 if(savedata.company.alamat)headerCompany.push(tengah(savedata.company.alamat,140));

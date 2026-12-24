@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -73,6 +72,7 @@ pre.report-text{font-size:7.5pt;line-height:1.25;letter-spacing:0;overflow:visib
 <button class="btn btn-orange" id="btnLihatSO" onclick="lihatDataSO()">👁 Lihat Data SO</button>
 <button class="btn btn-green" onclick="cetakPDF()">Cetak / PDF Portrait</button>
 <button class="btn btn-purple" onclick="downloadTXT()">Download .TXT</button>
+<button class="btn btn-green" onclick="exportExcel()">📥 Export Excel</button>
 <button class="btn" id="btnIzinkan" onclick="mintaIzin()">🔓 Izinkan Folder</button>
 <button class="btn btn-abu" onclick="window.location.href='dashboard.html'">Kembali Dashboard</button>
 </div>
@@ -167,6 +167,7 @@ kanan:[
 {tipe:"LR_INI",label:" - Profit [PERIODE]",coa:"33"},{tipe:"GARIS_SUB",label:"",coa:""},
 {tipe:"SUBTOTAL",label:"   Total Capital",coa:""},{tipe:"GARIS_DBL",label:"",coa:""}]};
 let masterSetup=JSON.parse(localStorage.getItem('master_neraca_v1'))||JSON.parse(JSON.stringify(DEFAULT_SYSTEM_NERACA));
+let neracaExcelRows=[];
 const $=id=>document.getElementById(id);
 window.savedata={folder:null,namaFolder:'',company:{nama:'',alamat:'',user:''},
 fileSO(bulan,tahun){return 'SO'+String(bulan).padStart(2,'0')+String(tahun).slice(-2)+'.json';},
@@ -299,6 +300,22 @@ if(!pre){alert('Tampilkan neracanya dulu beb.');return;}
 const blob=new Blob([pre.textContent.replace(/\r?\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);
 a.download='Balance_Sheet_'+$('pilihBulan').value+'_'+$('pilihTahun').value+'.txt';a.click();URL.revokeObjectURL(a.href);}
+/* ===== EXPORT EXCEL beb, file sendiri NERACA_MMYY.xls ===== */
+function exportExcel(){
+if(!neracaExcelRows.length){alert('Tampilkan neracanya dulu beb.');return;}
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const sel=v=>typeof v==="number"
+  ? '<Cell><Data ss:Type="Number">'+v+'</Data></Cell>'
+  : '<Cell><Data ss:Type="String">'+esc(v)+'</Data></Cell>';
+const isi='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>'
+  +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+  +'<Worksheet ss:Name="Neraca"><Table>'
+  +neracaExcelRows.map(r=>"<Row>"+r.map(sel).join("")+"</Row>").join("")
+  +"</Table></Worksheet></Workbook>";
+const blob=new Blob([isi],{type:"application/vnd.ms-excel"});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download='NERACA_'+String($('pilihBulan').value).padStart(2,'0')+String($('pilihTahun').value).slice(-2)+'.xls';
+a.click();URL.revokeObjectURL(a.href);}
 function formatUang(nilai){if(Math.abs(nilai)<0.005)return"0,00";const p=Math.abs(nilai).toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return nilai<0?'('+p.join(',')+')':p.join(',');}
 function padRight(s,len){s=String(s);return s.length>=len?s.substring(0,len):s+' '.repeat(len-s.length);}
 function padLeft(s,len){s=String(s);return s.length>=len?s:' '.repeat(len-s.length)+s;}
@@ -308,7 +325,7 @@ async function prosesNeraca(){
 if(!savedata.folder)return;
 const{nama,bulan,tahun,baris:soData}=await muatSO();
 if(!soData){$('hasilNeraca').innerHTML='<p style="text-align:center;color:#c62828">⚠️ '+nama+' belum ada di folder '+savedata.namaFolder+' beb.</p>';
-$('debugBox').textContent='DEBUG: '+nama+' nggak ketemu beb.';return;}
+$('debugBox').textContent='DEBUG: '+nama+' nggak ketemu beb.';neracaExcelRows=[];return;}
 const namaBulanID=["","JANUARI","PEBRUARI","MARET","APRIL","MEI","JUNI","JULI","AGUSTUS","SEPTEMBER","OKTOBER","NOPEMBER","DESEMBER"];
 const namaBulanEN=["","January","February","March","April","May","June","July","August","September","October","November","December"];
 const tglLaporanStr=new Date(tahun,bulan,0).getDate()+' '+namaBulanID[bulan]+' '+tahun;
@@ -339,20 +356,21 @@ else if(/^[567]/.test(row.kode))lrDariMutasi-=(row.m_debet-row.m_kredit);}
 if(!ada33)lrBulanIni=lrDariMutasi;
 function barisAngka(label,teksAngka){return padRight(label,LEBAR_LABEL)+padLeft(teksAngka,LEBAR_ANGKA)+" ";}
 function bangunSisi(daftarBaris,isSisiKanan,sisiNama){
-const hasil=[];let akGrup=0,subTerakhir=0,akKurang=0,grandTotal=0;
+const hasil=[],rows=[];let akGrup=0,subTerakhir=0,akKurang=0,grandTotal=0;
+const catat=(label,val)=>rows.push({label:String(label).trim(),val:val===undefined?null:val});
 daftarBaris.forEach((item,idx)=>{
 const tipe=item.tipe,label=item.label||'';
-if(tipe==='KOSONG')hasil.push(" ".repeat(LEBAR_SISI));
-else if(tipe==='HEADER'||tipe==='SUBHEADER'||tipe==='GARIS_K')hasil.push(" "+padRight(label,LEBAR_SISI-1));
-else if(tipe==='GARIS_SUB')hasil.push(" ".repeat(LEBAR_LABEL)+"-".repeat(LEBAR_ANGKA)+" ");
-else if(tipe==='GARIS_DBL')hasil.push(" ".repeat(LEBAR_LABEL)+"=".repeat(LEBAR_ANGKA)+" ");
-else if(tipe==='AKUN'){const val=ambilSaldoBaris(sisiNama,idx,isSisiKanan,false);akGrup+=val;hasil.push(barisAngka(label,formatUang(val)));}
-else if(tipe==='AKUN_KURANG'){const val=Math.abs(ambilSaldoBaris(sisiNama,idx,false,true));akKurang+=val;hasil.push(barisAngka(label,val>0.005?'('+formatUang(val)+')':"0,00"));}
-else if(tipe==='LR_LALU'){akGrup+=lrBulanLalu;hasil.push(barisAngka(label,formatUang(lrBulanLalu)));}
-else if(tipe==='LR_INI'){akGrup+=lrBulanIni;hasil.push(barisAngka(label.replace('[PERIODE]',periodeIniStr).replace('xxx',''),formatUang(lrBulanIni)));}
-else if(tipe==='SUBTOTAL'){subTerakhir=akGrup;grandTotal+=subTerakhir;hasil.push(barisAngka(label,formatUang(subTerakhir)));akGrup=0;akKurang=0;}
-else if(tipe==='NET_VALUE'){const nett=subTerakhir-akKurang;grandTotal=grandTotal-subTerakhir+nett;hasil.push(barisAngka(label,formatUang(nett)));akKurang=0;}});
-return{lines:hasil,grandTotal};}
+if(tipe==='KOSONG'){hasil.push(" ".repeat(LEBAR_SISI));catat('');}
+else if(tipe==='HEADER'||tipe==='SUBHEADER'||tipe==='GARIS_K'){hasil.push(" "+padRight(label,LEBAR_SISI-1));catat(label);}
+else if(tipe==='GARIS_SUB'){hasil.push(" ".repeat(LEBAR_LABEL)+"-".repeat(LEBAR_ANGKA)+" ");catat('');}
+else if(tipe==='GARIS_DBL'){hasil.push(" ".repeat(LEBAR_LABEL)+"=".repeat(LEBAR_ANGKA)+" ");catat('');}
+else if(tipe==='AKUN'){const val=ambilSaldoBaris(sisiNama,idx,isSisiKanan,false);akGrup+=val;hasil.push(barisAngka(label,formatUang(val)));catat(label,val);}
+else if(tipe==='AKUN_KURANG'){const val=Math.abs(ambilSaldoBaris(sisiNama,idx,false,true));akKurang+=val;hasil.push(barisAngka(label,val>0.005?'('+formatUang(val)+')':"0,00"));catat(label,-val);}
+else if(tipe==='LR_LALU'){akGrup+=lrBulanLalu;hasil.push(barisAngka(label,formatUang(lrBulanLalu)));catat(label,lrBulanLalu);}
+else if(tipe==='LR_INI'){akGrup+=lrBulanIni;const lbl=label.replace('[PERIODE]',periodeIniStr).replace('xxx','');hasil.push(barisAngka(lbl,formatUang(lrBulanIni)));catat(lbl,lrBulanIni);}
+else if(tipe==='SUBTOTAL'){subTerakhir=akGrup;grandTotal+=subTerakhir;hasil.push(barisAngka(label,formatUang(subTerakhir)));catat(label,subTerakhir);akGrup=0;akKurang=0;}
+else if(tipe==='NET_VALUE'){const nett=subTerakhir-akKurang;grandTotal=grandTotal-subTerakhir+nett;hasil.push(barisAngka(label,formatUang(nett)));catat(label,nett);akKurang=0;}});
+return{lines:hasil,rows,grandTotal};}
 const sisiKiri=bangunSisi(masterSetup.kiri,false,'kiri');
 const sisiKanan=bangunSisi(masterSetup.kanan,true,'kanan');
 const maxBaris=Math.max(sisiKiri.lines.length,sisiKanan.lines.length);
@@ -373,6 +391,19 @@ output.push('|'+barisAngka("  TOTAL ASSET",formatUang(sisiKiri.grandTotal))+'|'+
 const selisih=sisiKiri.grandTotal-sisiKanan.grandTotal;
 output.push('|'+barisAngka("  SELISIH (HARUS 0)",formatUang(selisih))+'|'+barisAngka(Math.abs(selisih)<0.005?"  -> BALANCE":"  -> TIDAK BALANCE!","")+'|');
 output.push("=".repeat(totalWidth));
+/* susun baris Excel beb, kiri kanan sejajar kayak laporan */
+neracaExcelRows=[];
+if(savedata.company.nama)neracaExcelRows.push([savedata.company.nama.toUpperCase(),"","",""]);
+if(savedata.company.alamat)neracaExcelRows.push([savedata.company.alamat,"","",""]);
+neracaExcelRows.push([masterSetup.judul,"","",""]);
+neracaExcelRows.push(['PER '+tglLaporanStr,"","",""]);
+neracaExcelRows.push(["DESCRIPTION","AMOUNT (Rp)","DESCRIPTION","AMOUNT (Rp)"]);
+for(let i=0;i<maxBaris;i++){
+const k=sisiKiri.rows[i]||{label:'',val:null};
+const n=sisiKanan.rows[i]||{label:'',val:null};
+neracaExcelRows.push([k.label,k.val??"",n.label,n.val??""]);}
+neracaExcelRows.push(["TOTAL ASSET",sisiKiri.grandTotal,"TOTAL LIAB. & CAPITAL",sisiKanan.grandTotal]);
+neracaExcelRows.push(["SELISIH (HARUS 0)",selisih,Math.abs(selisih)<0.005?"BALANCE":"TIDAK BALANCE!",""]);
 $('hasilNeraca').innerHTML='<pre class="report-text">'+output.join('\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';
 $('infoSetup').textContent='✅ '+(savedata.company.nama||'(company belum diisi)')+' - Saldo otomatis dari '+savedata.namaFolder+'\\'+nama+' ('+soData.length+' baris) beb.';
 $('debugBox').textContent='Profit Bln Ini (33 s_akhir-s_awal+m_debet-m_kredit): '+formatUang(lrBulanIni)+' | Profit Lalu (33 s_awal-m_debet+m_kredit): '+formatUang(lrBulanLalu)+' | Cek mutasi 4-5-6-7: '+formatUang(lrDariMutasi)+'\n'

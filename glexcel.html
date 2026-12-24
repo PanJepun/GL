@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GL & Trial Balance - Sistem Museum</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f6f9;margin:0;padding:20px;color:#333}
+.box{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:16px}
+label{font-size:13px;font-weight:600;color:#555}
+input,select,button{padding:9px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px;margin:4px 6px 4px 0}
+button{border:none;font-weight:600;cursor:pointer;color:#fff;background:#1a73e8}
+button.hijau{background:#2e7d32}
+button.abu{background:#6c757d}
+button.aktif{outline:3px solid #f0c040;filter:brightness(1.15)}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th,td{border:1px solid #ddd;padding:6px}
+th{background:#2e7d32;color:#fff}
+#cardTB th{background:#1a73e8}
+td.r{text-align:right}
+tr.awal{background:#fffbe6;font-weight:bold}
+tr.kepala{background:#e8f5e9;font-weight:bold}
+#cardTB tr.kepala{background:#e3f0fd}
+#info{color:#b00;font-size:13px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#info .chip{background:#fdecea;border:1px solid #f5c6c0;padding:2px 8px;border-radius:20px;font-size:12px}
+#infoFolder{background:#fffbe6;border:1px solid #f0c040;padding:12px;border-radius:4px;font-size:13px;white-space:pre-wrap}
+.card{display:none}
+.card.tampil{display:block}
+.card h3{margin-top:0}
+#isiPreview{background:#111;color:#0f0;padding:14px;border-radius:6px;
+  font-family:Consolas,'Courier New',monospace;font-size:12px;
+  overflow:auto;max-height:70vh;white-space:pre}
+@media print{
+  body *{display:none}
+  #cardPreview,#cardPreview *{display:block}
+  #cardPreview button{display:none}
+  #isiPreview{background:#fff;color:#000;max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2 style="margin-top:0">🏛️ GL & Trial Balance</h2>
+  <div id="infoFolder">Memeriksa folder data beb...</div>
+  <button id="btnIzinkan" class="abu" style="display:none" onclick="mintaIzin()">🔓 Izinkan Akses Folder</button>
+  <br>
+  <label>Bulan Awal</label><select id="bln1"></select>
+  <label>Bulan Akhir</label><select id="bln2"></select>
+  <label>Tahun</label><input id="tahun" type="number" style="width:90px">
+  <label>Kode</label><input id="cari" placeholder="kosong = semua" style="width:140px">
+  <br>
+  <button id="btnGL" class="hijau" onclick="proses('gl')">▶ Gabung Data GL</button>
+  <button id="btnTB" onclick="proses('tb')">▶ Gabung Data Trial Balanced</button>
+  <button class="hijau" onclick="exportExcel()">📥 Export Excel</button>
+  <button class="abu" onclick="printText()">🖨️ Preview Text</button>
+  <button class="abu" onclick="location.href='dashboard.html'">← Dashboard</button>
+  <div id="info"></div>
+</div>
+
+<div id="cardGL" class="box card">
+  <h3>📗 Data GL</h3>
+  <table>
+  <thead><tr>
+    <th>Kode</th><th>Nama</th><th>Tgl</th><th>Doc</th><th>Ket</th>
+    <th>Debet</th><th>Kredit</th><th>Saldo</th>
+  </tr></thead>
+  <tbody id="isiGL"></tbody>
+  </table>
+</div>
+
+<div id="cardTB" class="box card">
+  <h3>📘 Trial Balance</h3>
+  <table>
+  <thead><tr>
+    <th>Kode</th><th>Nama</th><th>S.awal</th>
+    <th>Debet</th><th>KREDIT</th><th>Saldo Akhir</th>
+  </tr></thead>
+  <tbody id="isiTB"></tbody>
+  </table>
+</div>
+
+<div id="cardPreview" class="box card">
+  <h3>🖨️ Preview Text File</h3>
+  <button class="hijau" onclick="downloadText()">📥 Download TXT</button>
+  <button onclick="printPreview()">🖨️ Print</button>
+  <button class="abu" onclick="cardPreview.classList.remove('tampil')">✕ Tutup</button>
+  <pre id="isiPreview"></pre>
+</div>
+
+<script>
+let folderHandle=null;
+let glRows=[], tbRows=[], modeTerakhir="gl";
+let textTerakhir="", namaTextTerakhir="";
+
+const namaBulan=["January","February","March","April","May","June","July","August","September","October","November","December"];
+for(let i=1;i<=12;i++){
+  bln1.innerHTML+=`<option value="${i}">${namaBulan[i-1]}</option>`;
+  bln2.innerHTML+=`<option value="${i}">${namaBulan[i-1]}</option>`;
+}
+const rp=n=>Number(n||0).toLocaleString("id-ID",{minimumFractionDigits:2});
+const pad=n=>String(n).padStart(2,"0");
+
+function urutCOA(a,b){
+  const ka=String(a), kb=String(b);
+  if(ka[0]!==kb[0]) return ka[0].localeCompare(kb[0]);
+  return ka.localeCompare(kb);
+}
+
+function bukaDB(){
+  return new Promise(function(resolve,reject){
+    const req=indexedDB.open('sistem_museum_db',1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore('config'); };
+    req.onsuccess=function(){ resolve(req.result); };
+    req.onerror=function(){ reject(req.error); };
+  });
+}
+async function ambilConfig(key){
+  const db=await bukaDB();
+  return new Promise(function(resolve,reject){
+    const req=db.transaction('config','readonly').objectStore('config').get(key);
+    req.onsuccess=function(){ resolve(req.result||null); };
+    req.onerror=function(){ reject(req.error); };
+  });
+}
+
+async function cekFolderAwal(){
+  try{
+    const p=JSON.parse(localStorage.getItem('periode_login')||'null');
+    if(p){ bln1.value=1; bln2.value=p.bulan; tahun.value=p.tahun; }
+    else { const s=new Date(); bln1.value=1; bln2.value=s.getMonth()+1; tahun.value=s.getFullYear(); }
+  }catch(e){}
+  try{ folderHandle=await ambilConfig('folderData'); }
+  catch(e){ folderHandle=null; }
+  if(!folderHandle){
+    infoFolder.textContent='⚠️ Folder data belum dipilih beb, balik ke index dulu ya.';
+    return;
+  }
+  const izin=await folderHandle.queryPermission({mode:'readwrite'});
+  if(izin==='granted'){
+    infoFolder.textContent='✅ Data kesimpen di folder: '+folderHandle.name;
+  }else{
+    infoFolder.textContent='📁 Data kesimpen di folder: '+folderHandle.name+'\nChrome minta izin lagi beb, klik Izinkan Akses Folder.';
+    btnIzinkan.style.display='';
+  }
+}
+
+async function mintaIzin(){
+  if(!folderHandle){ location.href='index.html'; return; }
+  const izin=await folderHandle.requestPermission({mode:'readwrite'});
+  if(izin==='granted'){
+    btnIzinkan.style.display='none';
+    infoFolder.textContent='✅ Data kesimpen di folder: '+folderHandle.name;
+  }else alert('Izin folder ditolak beb, sistem nggak bisa baca data.');
+}
+
+async function ambilJSON(namaFile){
+  try{
+    const handle=await folderHandle.getFileHandle(namaFile);
+    const file=await handle.getFile();
+    if(file.size===0) return [];
+    const j=JSON.parse(await file.text());
+    return Array.isArray(j)?j:(j.data||[]);
+  }catch(e){ return null; }
+}
+
+function kunciTgl(t){
+  const p=String(t).split(/[\/\-]/);
+  return p.length==3?p[2]+"-"+pad(p[1])+"-"+pad(p[0]):String(t);
+}
+
+async function muat(){
+  let b1=+bln1.value, b2=+bln2.value;
+  if(b1>b2)[b1,b2]=[b2,b1];
+  const th=String(tahun.value).slice(-2);
+  let tidakAda=[];
+
+  const akun={};
+  for(let i=b1;i<=b2;i++){
+    const namaSO='SO'+pad(i)+th+'.json';
+    const dataSO=await ambilJSON(namaSO);
+    if(!dataSO){ tidakAda.push(namaSO); continue; }
+    dataSO.forEach(r=>{
+      const kode=String(r.kode||"").trim();
+      if(!kode) return;
+      if(!akun[kode]) akun[kode]={
+        nama:r.rekening||"", sawal:Number(r.s_awal)||0,
+        m_debet:0, m_kredit:0, s_akhir:0
+      };
+      akun[kode].nama=r.rekening||akun[kode].nama;
+      akun[kode].m_debet +=Number(r.m_debet)||0;
+      akun[kode].m_kredit+=Number(r.m_kredit)||0;
+      akun[kode].s_akhir  =Number(r.s_akhir)||0;
+    });
+  }
+
+  let data=[];
+  for(let i=b1;i<=b2;i++){
+    const nama='GL'+pad(i)+th+'.json';
+    const rows=await ambilJSON(nama);
+    if(!rows){ tidakAda.push(nama); continue; }
+    rows.forEach(r=>{
+      const jumlah=Number(r.jumlah)||0;
+      if(r.kd_debet) data.push({
+        tgl:r.tgl, doc:r.nodoc, voucher:r.voucher||"", ket:r.ket||"",
+        kode:String(r.kd_debet).trim(), debet:jumlah, kredit:0
+      });
+      if(r.kd_kredit) data.push({
+        tgl:r.tgl, doc:r.nodoc, voucher:r.voucher||"", ket:r.ket||"",
+        kode:String(r.kd_kredit).trim(), debet:0, kredit:jumlah
+      });
+    });
+  }
+
+  const filter=cari.value.trim();
+  if(filter) data=data.filter(r=>r.kode===filter);
+  info.innerHTML=tidakAda.length
+    ? "<span>Di-skip karena belum ada:</span>" +
+      tidakAda.map(n=>`<span class="chip">${n}</span>`).join("")
+    : "";
+  return {akun,data};
+}
+
+async function proses(mode){
+  if(!folderHandle){ alert('Balik ke index dulu beb, pilih folder di sana.'); return; }
+  let izin=await folderHandle.queryPermission({mode:'readwrite'});
+  if(izin!=='granted'){ await mintaIzin();
+    izin=await folderHandle.queryPermission({mode:'readwrite'});
+    if(izin!=='granted') return;
+  }
+  modeTerakhir=mode;
+  cardGL.classList.toggle('tampil',mode==='gl');
+  cardTB.classList.toggle('tampil',mode==='tb');
+  cardPreview.classList.remove('tampil');
+  btnGL.classList.toggle('aktif',mode==='gl');
+  btnTB.classList.toggle('aktif',mode==='tb');
+
+  info.textContent="Memproses...";
+  const {akun,data}=await muat();
+  if(mode==="gl") tampilGL(akun,data);
+  else tampilTB(akun);
+}
+
+function tampilGL(akun,data){
+  data.sort((a,b)=>
+    urutCOA(a.kode,b.kode) ||
+    kunciTgl(a.tgl).localeCompare(kunciTgl(b.tgl)) ||
+    (a.doc-b.doc)
+  );
+  glRows=[];
+  let html="", xkode="", saldo=0;
+  data.forEach(r=>{
+    const nama=(akun[r.kode]||{}).nama||"";
+    if(xkode!==r.kode){
+      xkode=r.kode;
+      saldo=(akun[xkode]||{}).sawal||0;
+      html+=`<tr class="kepala"><td colspan="8">${r.kode} ${nama}</td></tr>`;
+      html+=`<tr class="awal"><td>${r.kode}</td><td>${nama}</td><td></td><td></td>
+        <td>Saldo Awal</td><td class="r"></td><td class="r"></td>
+        <td class="r">${rp(saldo)}</td></tr>`;
+      glRows.push([r.kode,nama,"","","Saldo Awal","","",saldo]);
+    }
+    saldo+=r.debet-r.kredit;
+    glRows.push([r.kode,nama,r.tgl,r.doc,r.ket,r.debet||"",r.kredit||"",saldo]);
+    html+=`<tr><td>${r.kode}</td><td>${nama}</td><td>${r.tgl}</td><td>${r.doc}</td>
+      <td>${r.ket}</td>
+      <td class="r">${r.debet?rp(r.debet):""}</td>
+      <td class="r">${r.kredit?rp(r.kredit):""}</td>
+      <td class="r">${rp(saldo)}</td></tr>`;
+  });
+  isiGL.innerHTML=html||`<tr><td colspan="8">Data kosong beb</td></tr>`;
+}
+
+function tampilTB(akun){
+  const filter=cari.value.trim();
+  tbRows=[];
+  let html="";
+  Object.keys(akun)
+    .filter(k=>!filter||k===filter)
+    .sort(urutCOA)
+    .forEach(k=>{
+      const r=akun[k];
+      const akhir=r.sawal+r.m_debet-r.m_kredit;
+      tbRows.push([k,r.nama,r.sawal,r.m_debet,r.m_kredit,akhir]);
+      html+=`<tr><td>${k}</td><td>${r.nama}</td>
+        <td class="r">${rp(r.sawal)}</td>
+        <td class="r">${rp(r.m_debet)}</td>
+        <td class="r">${rp(r.m_kredit)}</td>
+        <td class="r">${rp(akhir)}</td></tr>`;
+    });
+  isiTB.innerHTML=html||`<tr><td colspan="6">Data kosong beb</td></tr>`;
+}
+
+// ===== EXPORT EXCEL, sendiri-sendiri ngikut card yang tampil =====
+function exportExcel(){
+  const rows = modeTerakhir==="gl" ? glRows : tbRows;
+  if(!rows.length){
+    alert('Proses dulu beb, datanya masih kosong.');
+    return;
+  }
+  const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const sel=v=> typeof v==="number"
+    ? `<Cell><Data ss:Type="Number">${v}</Data></Cell>`
+    : `<Cell><Data ss:Type="String">${esc(v)}</Data></Cell>`;
+  const sheet=(nama,header,rows)=>
+    `<Worksheet ss:Name="${nama}"><Table>`+
+    "<Row>"+header.map(sel).join("")+"</Row>"+
+    rows.map(r=>"<Row>"+r.map(sel).join("")+"</Row>").join("")+
+    "</Table></Worksheet>";
+
+  const isiSheet = modeTerakhir==="gl"
+    ? sheet("Data GL",["Kode","Nama","Tgl","Doc","Ket","Debet","Kredit","Saldo"],glRows)
+    : sheet("Trial Balance",["Kode","Nama","S.awal","Debet","KREDIT","Saldo Akhir"],tbRows);
+
+  const isi=
+    `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>`+
+    `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" `+
+    `xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">`+
+    isiSheet+
+    `</Workbook>`;
+
+  const namaFile=(modeTerakhir==="gl"?"GL":"TRIAL_BALANCE")+
+    `_${pad(bln1.value)}${String(tahun.value).slice(-2)}-${pad(bln2.value)}${String(tahun.value).slice(-2)}.xls`;
+  download(new Blob([isi],{type:"application/vnd.ms-excel"}),namaFile);
+}
+
+function download(blob,namaFile){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=namaFile;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ===== PREVIEW TEXT FILE, kayak Laba Rugi / Neraca =====
+function printText(){
+  const rows = modeTerakhir==="gl" ? glRows : tbRows;
+  if(!rows.length){
+    alert('Proses dulu beb, datanya masih kosong.');
+    return;
+  }
+  const kiri =(s,n)=>String(s??"").slice(0,n).padEnd(n);
+  const kanan=(s,n)=>String(s??"").slice(0,n).padStart(n);
+  const uang =v=> v===""||v===undefined ? "" : rp(v);
+  const garis=n=>"=".repeat(n);
+  const strip=n=>"-".repeat(n);
+  const periode=`${namaBulan[bln1.value-1]} - ${namaBulan[bln2.value-1]} ${tahun.value}`;
+  let t=[];
+
+  if(modeTerakhir==="gl"){
+    const L=132;
+    t.push("MUSEUM PURI LUKISAN");
+    t.push("GENERAL LEDGER");
+    t.push("Periode : "+periode);
+    t.push(garis(L));
+    t.push(kiri("Kode",8)+kiri("Nama",28)+kiri("Tgl",12)+kanan("Doc",6)+" "+
+           kiri("Ket",30)+kanan("Debet",18)+kanan("Kredit",18)+kanan("Saldo",18));
+    t.push(strip(L));
+    let xkode="";
+    rows.forEach(r=>{
+      if(r[0]!==xkode){ xkode=r[0]; t.push(""); }
+      t.push(kiri(r[0],8)+kiri(r[1],28)+kiri(r[2],12)+kanan(r[3],6)+" "+
+             kiri(r[4],30)+kanan(uang(r[5]),18)+kanan(uang(r[6]),18)+kanan(uang(r[7]),18));
+    });
+    t.push(garis(L));
+  }else{
+    const L=118;
+    t.push("MUSEUM PURI LUKISAN");
+    t.push("TRIAL BALANCE");
+    t.push("Periode : "+periode);
+    t.push(garis(L));
+    t.push(kiri("Kode",8)+kiri("Nama",34)+kanan("S.awal",19)+
+           kanan("Debet",19)+kanan("KREDIT",19)+kanan("Saldo Akhir",19));
+    t.push(strip(L));
+    let ts=0,td=0,tk=0,ta=0;
+    rows.forEach(r=>{
+      ts+=r[2]; td+=r[3]; tk+=r[4]; ta+=r[5];
+      t.push(kiri(r[0],8)+kiri(r[1],34)+kanan(uang(r[2]),19)+
+             kanan(uang(r[3]),19)+kanan(uang(r[4]),19)+kanan(uang(r[5]),19));
+    });
+    t.push(strip(L));
+    t.push(kiri("",8)+kiri("TOTAL",34)+kanan(uang(ts),19)+
+           kanan(uang(td),19)+kanan(uang(tk),19)+kanan(uang(ta),19));
+    t.push(garis(L));
+  }
+
+  namaTextTerakhir=(modeTerakhir==="gl"?"GL":"TRIAL_BALANCE")+
+    `_${pad(bln1.value)}${String(tahun.value).slice(-2)}-${pad(bln2.value)}${String(tahun.value).slice(-2)}.txt`;
+  textTerakhir=t.join("\r\n");
+
+  isiPreview.textContent=textTerakhir;
+  cardPreview.classList.add('tampil');
+  cardPreview.scrollIntoView({behavior:'smooth'});
+}
+
+function downloadText(){
+  if(!textTerakhir) return;
+  download(new Blob([textTerakhir],{type:"text/plain"}),namaTextTerakhir);
+}
+
+function printPreview(){
+  window.print();
+}
+
+cekFolderAwal();
+</script>
+</body>
+</html>
